@@ -1,3 +1,5 @@
+
+
 {% liquid
   assign block_settings = block.settings
   assign product = closest.product
@@ -31,6 +33,7 @@
     assign svg_filled_stars = rating | floor | plus: decimal_rounded
   %}
 
+  <a href="#reviews" class="review-anchor-link" aria-label="{{ 'accessibility.scroll_to_reviews' | t: default: 'Scroll to reviews' }}">
   <div
     class="rating-wrapper justify-{{ block_settings.alignment }} rating-color--{{ block_settings.rating_color }}"
     {{ block.shopify_attributes }}
@@ -99,6 +102,7 @@
       </p>
     {%- endif -%}
   </div>
+  </a>
 {%- endif -%}
 
 {% stylesheet %}
@@ -154,7 +158,77 @@
   .filled-star {
     fill: var(--star-fill-color);
   }
+
+  .review-anchor-link {
+    text-decoration: none;
+    display: inline-block;
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const reviewAnchorLinks = document.querySelectorAll('.review-anchor-link[href="#reviews"]');
+    
+    if (!reviewAnchorLinks.length) return;
+
+    /**
+     * Checks if user prefers reduced motion
+     * @returns {boolean}
+     */
+    const prefersReducedMotion = () => {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+
+    /**
+     * Smoothly scrolls to the reviews section
+     * @param {Event} event - The click event
+     */
+    const handleReviewAnchorClick = (event) => {
+      const targetId = event.currentTarget.getAttribute('href');
+      if (!targetId || !targetId.startsWith('#')) return;
+
+      const targetElement = document.querySelector(targetId);
+      if (!targetElement) return;
+
+      event.preventDefault();
+
+      const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+      const offset = 0; // You can adjust this if you need offset for fixed headers
+
+      const elementPosition = targetElement.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: behavior
+      });
+
+      // Update URL hash without triggering scroll
+      if (history.pushState) {
+        history.pushState(null, null, targetId);
+      } else {
+        window.location.hash = targetId;
+      }
+    };
+
+    // Attach event listeners to all review anchor links
+    reviewAnchorLinks.forEach(link => {
+      link.addEventListener('click', handleReviewAnchorClick);
+    });
+
+    // Handle initial page load with hash
+    if (window.location.hash === '#reviews') {
+      const reviewsSection = document.querySelector('#reviews');
+      if (reviewsSection) {
+        // Small delay to ensure page is fully loaded
+        requestAnimationFrame(() => {
+          const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+          reviewsSection.scrollIntoView({ behavior, block: 'start' });
+        });
+      }
+    }
+  })();
+{% endjavascript %}
 
 {% schema %}
 {

@@ -1,3 +1,4 @@
+
 {% liquid
   assign block_settings = block.settings
   assign product = closest.product
@@ -110,6 +111,45 @@
     </div>
   {%- endif -%}
 </span>
+
+{% liquid
+  assign showFinalSale = false
+  if product.compare_at_price > product.price
+    assign showFinalSale = true
+  endif
+  
+  assign timedBadgeHasSale = false
+  if product.metafields.custom.timed_badge and product.metafields.custom.timed_badge.value != blank
+    assign nowEpoch = 'now' | date: '%s'
+    for timedBadge in product.metafields.custom.timed_badge.value
+      assign startEpoch = timedBadge.start_date | date: '%s'
+      assign endEpoch = timedBadge.end_date | date: '%s'
+      assign isActiveWindow = false
+      if startEpoch != blank and endEpoch != blank
+        if nowEpoch >= startEpoch and nowEpoch < endEpoch
+          assign isActiveWindow = true
+        endif
+      endif
+      assign isOverride = false
+      if timedBadge.label != blank and product.tags contains timedBadge.label
+        assign isOverride = true
+      endif
+      if isActiveWindow or isOverride
+        if timedBadge.show_final_sale_notice == true
+          assign timedBadgeHasSale = true
+          break
+        endif
+      endif
+    endfor
+  endif
+  
+  if timedBadgeHasSale
+    assign showFinalSale = true
+  endif
+%}
+{% if showFinalSale %}
+<div style="width: 100%; justify-content: center; text-align: center; margin: 0px !important; padding: 0px !important; margin-top: -20px !important; color: #911B1B; font-size: 16px">Final Sale</div>
+{% endif %}
 
 {% if block_settings.show_pickup_availability %}
   <script

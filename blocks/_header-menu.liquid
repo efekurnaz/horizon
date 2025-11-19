@@ -1,3 +1,4 @@
+
 {%- doc -%}
   Renders a header menu block.
 
@@ -16,6 +17,39 @@
   elsif block_settings.menu_style == 'collection_images' and block_settings.collection_title_case == 'uppercase'
     assign title_case_style = ' --title-case: uppercase;'
   endif
+
+  # Parse badge settings
+  assign new_links = badge_new_links | default: '' | split: ',' 
+  assign coming_soon_links = badge_coming_soon_links | default: '' | split: ','
+  assign early_access_links = badge_early_access_links | default: '' | split: ','
+
+  # Clean up whitespace from link names
+  assign new_links_cleaned = ''
+  for link_name in new_links
+    assign cleaned = link_name | strip
+    if cleaned != blank
+      assign new_links_cleaned = new_links_cleaned | append: cleaned | append: '||'
+    endif
+  endfor
+  assign new_links_array = new_links_cleaned | split: '||'
+
+  assign coming_soon_links_cleaned = ''
+  for link_name in coming_soon_links
+    assign cleaned = link_name | strip
+    if cleaned != blank
+      assign coming_soon_links_cleaned = coming_soon_links_cleaned | append: cleaned | append: '||'
+    endif
+  endfor
+  assign coming_soon_links_array = coming_soon_links_cleaned | split: '||'
+
+  assign early_access_links_cleaned = ''
+  for link_name in early_access_links
+    assign cleaned = link_name | strip
+    if cleaned != blank
+      assign early_access_links_cleaned = early_access_links_cleaned | append: cleaned | append: '||'
+    endif
+  endfor
+  assign early_access_links_array = early_access_links_cleaned | split: '||'
 %}
 
 {% case variant %}
@@ -29,7 +63,10 @@
       {% render 'header-drawer',
         class: 'header__drawer--mobile',
         linklist: block_settings.menu,
-        data_header_drawer_type: 'mobile-drawer'
+        data_header_drawer_type: 'mobile-drawer',
+        new_links_array: new_links_array,
+        coming_soon_links_array: coming_soon_links_array,
+        early_access_links_array: early_access_links_array
       %}
     </div>
 
@@ -71,7 +108,7 @@
       style="--submenu-animation-speed: {{ animation_speed }}ms;{{ title_case_style }}"
     >
       <div class="header-menu__inner">
-        {%- render 'header-menu' %}
+        {%- render 'header-menu', new_links_array: new_links_array, coming_soon_links_array: coming_soon_links_array, early_access_links_array: early_access_links_array %}
       </div>
 
       <script
@@ -117,6 +154,54 @@
     overflow-x: auto;
     mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
     padding-block: var(--padding-2xs);
+  }
+
+  /* Navigation badges */
+  .nav-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 8px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .nav-badge--new {
+    background-color: #290803;
+    color: #ffffff;
+  }
+
+  .nav-badge--coming-soon {
+    background-color: #ffffff;
+    color: #290803;
+    border: 1px solid #290803;
+    border-radius: 0;
+  }
+
+  .nav-badge--early-access {
+    background-color: #422e2a;
+    color: #ffffff;
+  }
+
+  .nav-badge--early-access {
+    background-color: #422e2a;
+    color: #ffffff;
+  }
+
+  /* Mobile navigation bar badge sizing */
+  .menu-list--mobile .nav-badge {
+    font-size: 0.5rem;
+    padding: 2px 6px;
+  }
+
+  /* Mobile drawer badge styling */
+  .menu-drawer__menu-item-text .nav-badge {
+    font-size: 0.5rem;
+    padding: 2px 6px;
+    margin-left: 4px;
   }
 
   header-menu {
@@ -187,7 +272,20 @@
     visibility: hidden;
   }
 
+  /* efe */
+  .mega-menu__link-title {
+    letter-spacing: 0.03rem;
+    font-size: 0.875rem;
+  }
+  .mega-menu__link--parent .mega-menu__link-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+
   .menu-list__link {
+    /* efe */
+    letter-spacing: 0.03rem;
+    /* efe end */
     font-family: var(--menu-top-level-font-family);
     font-style: var(--menu-top-level-font-style);
     font-weight: var(--menu-top-level-font-weight);
@@ -656,7 +754,7 @@
           "label": "t:options.auto"
         },
         {
-          "value": "4 / 5",
+          "value": "2 / 3",
           "label": "t:options.portrait"
         },
         {
@@ -664,7 +762,7 @@
           "label": "t:options.square"
         }
       ],
-      "default": "4 / 5",
+      "default": "2 / 3",
       "visible_if": "{{ block.settings.menu_style == 'featured_products' }}"
     },
     {
@@ -675,6 +773,10 @@
         {
           "value": "adapt",
           "label": "t:options.auto"
+        },
+        {
+          "value": "2 / 3",
+          "label": "t:options.portrait"
         },
         {
           "value": "16 / 9",

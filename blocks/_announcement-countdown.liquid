@@ -1,0 +1,624 @@
+{%- assign block_settings = block.settings -%}
+{%- assign plain_text = block_settings.text | strip_newlines | strip_html | strip -%}
+{%- assign block_index = section.blocks | find_index: 'id', block.id -%}
+
+{%- unless plain_text == '' -%}
+  <slideshow-slide
+    ref="slides[]"
+    class="
+      announcement-bar__slide
+      text-block
+      text-block--{{ block.id }}
+      text-block--align-center
+      text-block--full-width
+      custom-typography
+      {% if block_settings.font_size != "" %}custom-font-size{% endif %}
+      {% comment %} {% if block_settings.weight != "" %}custom-font-weight{% endif %} {% endcomment %}
+    "
+    style="
+      {% render 'typography-style', settings: block_settings, preset: 'custom' %}
+      --width: 100%;
+      --text-align: center;
+      --line-height: 1;
+      {% if block_settings.icon_image %}
+        --icon-image: url('{{ block_settings.icon_image | image_url: width: 24 }}');
+      {% endif %}
+    "
+    {{ block.shopify_attributes }}
+    aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
+  >
+    <div class="announcement-bar__content">
+      {% if block_settings.icon_image %}
+        <div
+          class="announcement-bar__icon"
+          role="img"
+          aria-label="{{ block_settings.icon_image.alt | default: 'decoration' }}"
+        ></div>
+      {% endif %}
+      {% if block_settings.side_text != blank %}
+        <p class="announcement-bar__side-text announcement-bar__side-text--left">
+          {{ block_settings.side_text }}
+        </p>
+      {% endif %}
+      
+      {% if block_settings.icon_image %}
+        <div
+          class="announcement-bar__icon"
+          role="img"
+          aria-label="{{ block_settings.icon_image.alt | default: 'decoration' }}"
+        ></div>
+      {% endif %}
+
+      <div class="announcement-bar__main-content">
+        {% if block_settings.show_countdown %}
+          <div class="announcement-countdown-wrapper">
+            <countdown-timer
+              data-date="{{ block_settings.end_date | default: '' }}"
+              data-secondary-date="{{ block_settings.secondary_end_date }}"
+              data-hide_block="{{ block_settings.hide_block_when_timer_expires }}"
+              data-post_timer_text="{{ block_settings.post_timer_text }}"
+              data-animate="{{ block_settings.animate | default: true, allow_false: true }}"
+              class="announcement-countdown-timer"
+            >
+              <div class="countdown-timer__container">
+                <div class="countdown-timer__group">
+                  <div class="countdown-timer__digit-wrapper">
+                    <div class="countdown-timer__digit-display">
+                      <span class="countdown-timer__digit-inner">
+                        <span class="countdown-timer__digit-half countdown-timer__digit-half--right js-first-number-output"></span>
+                        <span class="countdown-timer__digit-half countdown-timer__digit-half--left js-second-number-output"></span>
+                      </span>
+                    </div>
+                    <span class="countdown-timer__label js-text-output"></span>
+                  </div>
+                  <div class="countdown-timer__separator js-semicolon">:</div>
+                </div>
+              </div>
+            </countdown-timer>
+          </div>
+        {% endif %}
+        <p class="announcement-bar__text">
+          {{ block.settings.text }}
+        </p>
+      </div>
+
+      {% if block_settings.icon_image %}
+        <div
+          class="announcement-bar__icon"
+          role="img"
+          aria-label="{{ block_settings.icon_image.alt | default: 'decoration' }}"
+        ></div>
+      {% endif %}
+
+      {% if block_settings.side_text != blank %}
+        <p class="announcement-bar__side-text announcement-bar__side-text--right">
+          {{ block_settings.side_text }}
+        </p>
+      {% endif %}
+      {% if block_settings.icon_image %}
+        <div
+          class="announcement-bar__icon"
+          role="img"
+          aria-label="{{ block_settings.icon_image.alt | default: 'decoration' }}"
+        ></div>
+      {% endif %}
+    </div>
+
+    {% if block_settings.link != blank %}
+      <a
+        class="announcement-bar__link"
+        href="{{ block_settings.link }}"
+      >
+        <span class="visually-hidden">
+          {{ block_settings.text | strip_html }}
+        </span>
+      </a>
+    {% endif %}
+  </slideshow-slide>
+{%- endunless -%}
+
+{% stylesheet %}
+  .text-block {
+    width: var(--width);
+    max-width: 100%;
+  }
+
+  .text-block > * {
+    width: var(--width);
+    max-width: var(--max-width, 100%);
+    text-align: var(--text-align);
+  }
+
+  .text-block:not(.text-block--full-width).rte,
+  .text-block:not(.text-block--full-width).paragraph {
+    /* Safari doesn't support pretty, so fallback to balance */
+    text-wrap: balance;
+    text-wrap: pretty;
+  }
+
+  .text-block:not(.text-block--full-width).h1,
+  .text-block:not(.text-block--full-width).h2,
+  .text-block:not(.text-block--full-width).h3,
+  .text-block:not(.text-block--full-width).h4,
+  .text-block:not(.text-block--full-width).h5,
+  .text-block:not(.text-block--full-width).h6 {
+    text-wrap: balance;
+  }
+
+  /* Hide underline unless text is using paragraph styles. */
+  .text-block:is(.h1, .h2, .h3, .h4, .h5, .h6) a {
+    text-decoration-color: transparent;
+  }
+
+  .text-block h1,
+  .text-block.h1 > * {
+    margin-block: var(--font-h1--spacing);
+  }
+
+  .text-block h2,
+  .text-block.h2 > * {
+    margin-block: var(--font-h2--spacing);
+  }
+
+  .text-block h3,
+  .text-block.h3 > * {
+    margin-block: var(--font-h3--spacing);
+  }
+
+  .text-block h4,
+  .text-block.h4 > * {
+    margin-block: var(--font-h4--spacing);
+  }
+
+  .text-block h5,
+  .text-block.h5 > * {
+    margin-block: var(--font-h5--spacing);
+  }
+
+  .text-block h6,
+  .text-block.h6 > * {
+    margin-block: var(--font-h6--spacing);
+  }
+
+  .text-block > *:first-child {
+    margin-block-start: 0;
+  }
+
+  .text-block > *:last-child {
+    margin-block-end: 0;
+  }
+
+  .text-block--align-center,
+  .text-block--align-center > * {
+    margin-inline: auto;
+  }
+
+  .text-block--align-right,
+  .text-block--align-right > * {
+    margin-inline-start: auto;
+  }
+
+  /* Announcement countdown specific styles */
+  .announcement-bar__content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 16px;
+  }
+
+  .announcement-bar__main-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    justify-content: center;
+    max-width: fit-content;
+  }
+
+  .announcement-countdown-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .announcement-bar__icon {
+    width: 16px;
+    height: 14px;
+    background-image: var(--icon-image);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+  }
+
+  .announcement-bar__text {
+    font-weight: 600;
+  }
+
+  .announcement-bar__side-text {
+    font-weight: 600;
+    white-space: nowrap;
+    margin-block: 0 !important;
+  }
+
+  /* Override countdown timer internal styles with section typography */
+  .announcement-countdown-timer {
+    display: flex !important;
+    align-items: center !important;
+    font-family: var(--font-family) !important;
+    font-size: var(--font-size) !important;
+    font-weight: 600 !important;
+    color: var(--color) !important;
+    line-height: var(--line-height) !important;
+    letter-spacing: var(--letter-spacing) !important;
+    text-transform: var(--text-transform) !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__container {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__group {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__digit-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__digit-display {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: var(--font-family) !important;
+    font-size: var(--font-size) !important;
+    font-weight: 600 !important;
+    color: var(--color) !important;
+    line-height: var(--line-height) !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__digit-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    font-family: var(--font-family) !important;
+    font-size: var(--font-size) !important;
+    font-weight: 600 !important;
+    color: var(--color) !important;
+    line-height: var(--line-height) !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__digit-half {
+    display: inline-block !important;
+    font-family: var(--font-family) !important;
+    font-size: var(--font-size) !important;
+    font-weight: 600 !important;
+    color: var(--color) !important;
+    line-height: var(--line-height) !important;
+  }
+
+  .announcement-countdown-timer .countdown-timer__label {
+    display: none !important; /* Hide time unit labels (D, H, M, S) */
+  }
+
+  .announcement-countdown-timer .countdown-timer__separator {
+    font-family: var(--font-family) !important;
+    font-size: var(--font-size) !important;
+    font-weight: var(--font-weight) !important;
+    color: var(--color) !important;
+    line-height: var(--line-height) !important;
+  }
+
+  /* Hide days and hours if they're 0 */
+  .announcement-countdown-timer [data-unit="days"]:has(.js-first-number-output:empty),
+  .announcement-countdown-timer [data-unit="days"]:has(.js-first-number-output:contains("0")),
+  .announcement-countdown-timer [data-unit="hours"]:has(.js-first-number-output:empty),
+  .announcement-countdown-timer [data-unit="hours"]:has(.js-first-number-output:contains("0")) {
+    display: none !important;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .announcement-bar__content {
+      gap: 0.75rem;
+    }
+
+    .announcement-bar__icon {
+      width: 16px;
+      height: 14px;
+    }
+
+    /* Hide outer icons and texts on mobile */
+    .announcement-bar__content > .announcement-bar__icon:first-child,
+    .announcement-bar__content > .announcement-bar__icon:last-child,
+    .announcement-bar__side-text--left,
+    .announcement-bar__side-text--right {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Announcement + Timer",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "Limited Time Offer - Sale Ends Soon!"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon image",
+      "info": "Small icon displayed on both sides of the announcement"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "side_text",
+      "label": "Side text",
+      "info": "Text displayed on the outer sides of the icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show countdown timer",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "Primary end date",
+      "info": "When this timer ends, it will switch to the secondary timer"
+    },
+    {
+      "type": "text",
+      "id": "secondary_end_date",
+      "label": "Secondary end date",
+      "info": "Timer will count down to this date after the primary timer expires"
+    },
+    {
+      "type": "select",
+      "id": "hide_block_when_timer_expires",
+      "label": "When timer expires...",
+      "options": [
+        {
+          "value": "true",
+          "label": "Hide block"
+        },
+        {
+          "value": "false",
+          "label": "Leave timer at zero"
+        }
+      ],
+      "default": "false"
+    },
+    {
+      "type": "text",
+      "id": "post_timer_text",
+      "label": "Post timer text",
+      "info": "Blank state is '0d:00h:00m:00s'"
+    },
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "Animate countdown",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.typography"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "t:settings.font",
+      "options": [
+        {
+          "value": "var(--font-body--family)",
+          "label": "t:options.body"
+        },
+        {
+          "value": "var(--font-subheading--family)",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "var(--font-heading--family)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--font-accent--family)",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "var(--font-body--family)"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.default"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        },
+        {
+          "value": "3.5rem",
+          "label": "56px"
+        },
+        {
+          "value": "4.5rem",
+          "label": "72px"
+        },
+        {
+          "value": "5.5rem",
+          "label": "88px"
+        },
+        {
+          "value": "7.5rem",
+          "label": "120px"
+        },
+        {
+          "value": "9.5rem",
+          "label": "152px"
+        },
+        {
+          "value": "11.5rem",
+          "label": "184px"
+        }
+      ],
+      "default": "0.75rem"
+    },
+    {
+      "type": "select",
+      "id": "weight",
+      "label": "t:settings.weight",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.default"
+        },
+        {
+          "value": "100",
+          "label": "t:options.thin"
+        },
+        {
+          "value": "300",
+          "label": "t:options.light"
+        },
+        {
+          "value": "400",
+          "label": "t:options.regular"
+        },
+        {
+          "value": "500",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "600",
+          "label": "t:options.semibold"
+        },
+        {
+          "value": "700",
+          "label": "t:options.bold"
+        },
+        {
+          "value": "900",
+          "label": "t:options.black"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "select",
+      "id": "letter_spacing",
+      "label": "t:settings.letter_spacing",
+      "options": [
+        {
+          "value": "tight",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "loose",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement + Timer"
+    }
+  ]
+}
+{% endschema %}

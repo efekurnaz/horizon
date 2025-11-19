@@ -31,11 +31,6 @@
     data-disable-animation-on-desktop="true"
     data-close-with-escape="true"
   {% endif %}
-  open-by-default-on-mobile
-  {% if filter_style == 'vertical' %}
-    open
-    open-by-default-on-desktop
-  {% endif %}
   data-filter-param-name="{{ filter.param_name | escape | replace: '.', '-' }}"
 >
   <details
@@ -63,7 +58,7 @@
                   echo active_value_count
                 elsif active_value_count > 0 and active_value_count <= 3
                   for value in filter.active_values
-                    render 'swatch', swatch: value.swatch, mode: 'filter'
+                    render 'swatch', swatch: value.swatch, mode: 'filter', name: value.label
                   endfor
                 endif
               -%}
@@ -294,7 +289,7 @@
                           {% endif %}
                           ref="facetInputs[]"
                         >
-                        {% render 'swatch', swatch: value.swatch, mode: 'filter' %}
+                        {% render 'swatch', swatch: value.swatch, mode: 'filter', name: value.label %}
                         {% if is_disabled %}
                           <svg
                             aria-hidden="true"
@@ -779,5 +774,12 @@
 
   .variant-option--images:not(:has(input:disabled)) .facets__image-label:hover {
     font-weight: 500;
+  }
+
+  /* Improved strikethrough visibility for unavailable filter swatches */
+  .facets .variant-strikethrough {
+    stroke: rgb(var(--color-foreground-rgb) / 0.75);
+    stroke-width: 1px;
+    opacity: 0.9;
   }
 {% endstylesheet %}

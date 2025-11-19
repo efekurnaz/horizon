@@ -1,3 +1,5 @@
+
+
 {%- liquid
   assign block_settings = block.settings
   assign product_resource = closest.product
@@ -34,6 +36,7 @@
   endcapture
 %}
 
+{% unless template.suffix == 'no-add' and section.index0 == 0 %}
 <product-price
   class="text-block {{ text_block_classes }} text-{{ block_settings.alignment }} {{ block_settings.type_preset | default: 'paragraph' }} spacing-style"
   data-block-id="{{ block.id }}"
@@ -48,7 +51,8 @@
   {% render 'price',
     show_unit_price: true,
     product_resource: product_resource,
-    show_sale_price_first: block_settings.show_sale_price_first
+    show_sale_price_first: block_settings.show_sale_price_first,
+    check_combined_listing_siblings: block_settings.check_combined_listing_siblings
   %}
 
   {% if block_settings.show_tax_info %}
@@ -81,6 +85,7 @@
     </div>
   {%- endif -%}
 </product-price>
+{% endunless %}
 
 {% # theme-check-disable %}
 {% stylesheet %}
@@ -127,6 +132,12 @@
       "id": "show_tax_info",
       "label": "t:settings.show_tax_info",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "check_combined_listing_siblings",
+      "label": "Show price ranges for combined listing siblings",
+      "default": true
     },
     {
       "type": "header",
@@ -238,12 +249,24 @@
           "label": "10px"
         },
         {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
           "value": "0.75rem",
           "label": "12px"
         },
         {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
           "value": "0.875rem",
           "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
         },
         {
           "value": "1rem",

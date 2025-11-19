@@ -1,3 +1,5 @@
+
+
 {% assign block_settings = block.settings %}
 
 {% if block_settings.image_ratio == 'custom' %}
@@ -6,7 +8,7 @@
 {% endif %}
 
 {% liquid
-  assign ratio = 1
+  assign ratio = 0.6667
   assign block_ratio = block_settings.image_ratio
 
   if block_settings.collection.image and block_ratio == 'portrait'

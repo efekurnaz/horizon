@@ -8,6 +8,134 @@
   {% render 'product-card-badges', product: product, settings: settings %}
 {%- enddoc -%}
 
+{% liquid
+  if product.metafields.custom.drop_date != blank
+    assign available = product.metafields.custom.drop_date | date: '%s'
+    assign now = 'now' | date: '%s'
+    if now > available
+      assign days = now | minus: available | divided_by: 86400.00
+      if days < 7 
+        assign showNewBadge = true
+      endif
+    endif
+  endif
+
+  assign restocked = false
+  if product.metafields.custom.restocked
+    assign restocked = true
+  endif
+
+  assign earlyAccess = false
+  if product.tags contains 'membership_early_access' or product.tags contains 'early_access'
+    assign earlyAccess = true
+  endif
+
+  assign insiderExclusive = false
+  if product.tags contains 'insider-exclusive'
+    assign insiderExclusive = true
+  endif
+
+  assign hasDropDate = false
+  if product.metafields.custom.drop_date_badge != blank
+    assign hasDropDate = true
+  endif
+
+  assign isNew = false
+  if product.metafields.custom.drop_date != blank
+    assign available = product.metafields.custom.drop_date | date: '%s'
+    assign now = 'now' | date: '%s'
+    if now > available
+      assign days = now | minus: available | divided_by: 86400.00
+      if days < 7
+        assign isNew = true
+      endif
+    endif
+  endif
+
+  assign comingSoon = false
+  if product.tags contains 'coming-soon'
+    assign comingSoon = true
+  endif
+
+  assign comparePrice = 0.0
+
+  assign isPreOrder = false
+  if product.tags contains 'pre-order'
+    assign isPreOrder = true
+  endif
+
+  if product.metafields.custom.show_sale
+    assign highestPrice = product.price | times: 1.0
+    assign productDiscount = 0
+    for otherProduct in product.metafields.custom.product_colors.value
+      assign thisComparePrice = otherProduct.compare_at_price_max | times: 1.0
+      assign thisPrice = otherProduct.price | times: 1.0
+      if thisComparePrice > comparePrice
+        assign comparePrice = thisComparePrice
+      endif
+      if thisPrice > highestPrice
+        assign highestPrice = thisPrice
+      endif
+    endfor
+
+    if comparePrice > highestPrice
+      assign productDiscount = comparePrice | minus: product.price | divided_by: comparePrice | times: 100 | round: 0
+      assign productDiscountAmount = productDiscount
+      if productDiscount != 0
+        assign productDiscount = 'save ' | append: productDiscount | append: '%'
+      endif
+    elsif highestPrice != product.price
+      assign productDiscount = highestPrice | minus: product.price | divided_by: highestPrice | times: 100 | round: 0
+      assign productDiscountAmount = productDiscount
+      if productDiscount != 0
+        assign productDiscount = 'save ' | append: productDiscount | append: '%'
+      endif
+    endif
+  endif
+
+    # Timed badge (Deal of the Day) via metaobject references
+    assign timedDealLabel = false
+    assign timedBadgeBackgroundColor = blank
+    assign timedBadgeTextColor = blank
+    assign timedBadgeBorderColor = blank
+    assign nowEpoch = 'now' | date: '%s'
+
+    if product.metafields.custom.timed_badge and product.metafields.custom.timed_badge.value != blank
+      for timedBadge in product.metafields.custom.timed_badge.value
+        assign startEpoch = timedBadge.start_date | date: '%s'
+        assign endEpoch = timedBadge.end_date | date: '%s'
+
+        assign isActiveWindow = false
+        if startEpoch != blank and endEpoch != blank
+          if nowEpoch >= startEpoch and nowEpoch < endEpoch
+            assign isActiveWindow = true
+          endif
+        endif
+
+        assign isOverride = false
+        if timedBadge.label != blank and product.tags contains timedBadge.label
+          assign isOverride = true
+        endif
+
+        if isActiveWindow or isOverride
+          if timedBadge.label != blank
+            assign timedDealLabel = timedBadge.label
+            if timedBadge.background_color != blank
+              assign timedBadgeBackgroundColor = timedBadge.background_color
+            endif
+            if timedBadge.text_color != blank
+              assign timedBadgeTextColor = timedBadge.text_color
+            endif
+            if timedBadge.border_color != blank
+              assign timedBadgeBorderColor = timedBadge.border_color
+            endif
+            break
+          endif
+        endif
+      endfor
+    endif
+%}
+
 <div
   class="product-badges product-badges--{{ settings.badge_position }}"
   style="
@@ -15,20 +143,87 @@
     --badge-font-family: var(--font-{{ settings.badge_font_family }}--family); --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight); --badge-text-transform: {{ settings.badge_text_transform }};
   "
 >
-  {%- if product.available == false or product.compare_at_price > product.price and product.available -%}
-    <div
-      class="
-        product-badges__badge product-badges__badge--rectangle
-        {% if product.available == false %} color-{{ settings.badge_sold_out_color_scheme }}{% elsif product.compare_at_price > product.price %} color-{{ settings.badge_sale_color_scheme }}{% endif %}
-      "
-    >
-      {%- if product.available == false -%}
-        {{ 'content.product_badge_sold_out' | t }}
-      {%- elsif product.compare_at_price > product.price -%}
-        {{ 'content.product_badge_sale' | t }}
-      {%- endif -%}
+  {% unless comingSoon %}
+    {%- if product.available == false or product.compare_at_price > product.price and product.available -%}
+      {%- unless timedDealLabel and product.available -%}
+      <div
+        class="
+          product-badges__badge product-badges__badge--rectangle
+          {% if product.available == false %} color-{{ settings.badge_sold_out_color_scheme }}{% elsif product.compare_at_price > product.price %} product-badges__badge--sale{% endif %}
+        "
+      >
+        {%- if product.available == false -%}
+          {{ 'content.product_badge_sold_out' | t | upcase }}
+        {%- elsif product.compare_at_price > product.price -%}
+          {{ 'content.product_badge_sale' | t | upcase }}
+        {%- endif -%}
+      </div>
+    {%- endunless -%}
+    {%- endif -%}
+  {% endunless %}
+  {%- if earlyAccess -%}
+    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sold_out_color_scheme }}">
+      EARLY ACCESS
+    </div>
+  {%- elsif showNewBadge -%}
+      <div
+        class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sale_color_scheme }}"
+      >
+        NEW
+      </div>
+  {%- endif -%}
+
+  {%- if restocked -%}
+    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sale_color_scheme }}">
+      RESTOCKED
     </div>
   {%- endif -%}
+
+    {% if timedDealLabel %}
+      <div
+        class="product-badges__badge product-badges__badge--rectangle product-badges__badge--deal"
+        {% if timedBadgeBackgroundColor != blank or timedBadgeTextColor != blank or timedBadgeBorderColor != blank %}
+          style="
+            {% if timedBadgeBackgroundColor != blank %}background-color: {{ timedBadgeBackgroundColor }} !important;{% endif %}
+            {% if timedBadgeTextColor != blank %}color: {{ timedBadgeTextColor }} !important;{% endif %}
+            {% if timedBadgeBorderColor != blank %}border: 1px solid {{ timedBadgeBorderColor }} !important;{% endif %}
+          "
+        {% endif %}
+      >
+        {{ timedDealLabel | upcase }}
+      </div>
+    {% endif %}
+
+  {%- if comingSoon -%}
+    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sold_out_color_scheme }}">
+      COMING SOON
+    </div>
+  {%- endif -%}
+
+  {%- if isPreOrder -%}
+    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sold_out_color_scheme }}">
+      PREORDER
+    </div>
+  {%- endif -%}
+
+  {% comment %}Hide yellow sale badge with espresso text - duplicate badge{% endcomment %}
+  {% if false and showSaleBadge and timedDealLabel == false %}
+    <div class="product-badges__badge product-badges__badge--sale" style="background-color: #F7DB99; border: 2px solid #290803; color: #290803; text-transform: uppercase;">
+      SALE
+    </div>
+  {% endif %}
+
+  {% if hasDropDate %}
+    <div class="product-badges__badge product-badges__badge--rectangle color-{{ settings.badge_sold_out_color_scheme }}">
+      {{ product.metafields.custom.drop_date_badge | upcase }}
+    </div>
+  {% endif %}
+  
+  {% if insiderExclusive %}
+    <div class="product-badges__badge product-badges__badge--rectangle product-badges__badge--insider-exclusive">
+      INSIDER EXCLUSIVE
+    </div>
+  {% endif %}
 </div>
 
 {% stylesheet %}
@@ -66,12 +261,29 @@
     font-size: var(--badge-font-size);
     font-family: var(--badge-font-family);
     font-weight: var(--badge-font-weight);
-    text-transform: var(--badge-text-transform);
+    text-transform: uppercase;
     border-radius: var(--badge-border-radius);
   }
 
   .product-badges__badge--rectangle {
     padding-block: var(--badge-rectangle-padding-block);
     padding-inline: var(--badge-rectangle-padding-inline);
+  }
+
+
+  .product-badges__badge--sale {
+    background-color: #4A2C2A !important;
+    color: #FFFFFF !important;
+  }
+
+  .product-badges__badge--deal {
+    background-color: #C2CCD6 !important;
+    color: #290803 !important;
+    border: 1px solid #290803 !important;
+  }
+
+  .product-badges__badge--insider-exclusive {
+    background-color: #4A2C2A !important;
+    color: #FFFFFF !important;
   }
 {% endstylesheet %}

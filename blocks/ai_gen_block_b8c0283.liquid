@@ -1,0 +1,193 @@
+{% doc %}
+  @prompt
+    create an image block that pulls the image from the products images.  It should always render the second to last image from the products images., add an override input for which image to pull.  This should be an integer input where I can select which number image to render if I want to.  If there is no value in this field, it should default to the second to last image.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-image-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    position: relative;
+  }
+
+  .ai-product-image__wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: {{ block.settings.border_radius }}px;
+    {% if block.settings.border_width > 0 %}
+      border: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+    {% endif %}
+  }
+
+  .ai-product-image__image-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: {{ block.settings.image_fit }};
+    aspect-ratio: {{ block.settings.aspect_ratio }};
+  }
+
+  .ai-product-image__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 0;
+    padding-bottom: calc(100% / {{ block.settings.aspect_ratio }});
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-product-image__placeholder-{{ ai_gen_id }} svg {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #888888;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-image__wrapper-{{ ai_gen_id }} {
+      border-radius: {{ block.settings.border_radius | divided_by: 2 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-product-image-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-image__wrapper-{{ ai_gen_id }}">
+    {% if product.images.size > 0 %}
+      {% liquid
+        assign image_position = block.settings.image_position | plus: 0
+        
+        if image_position == 0 or image_position > product.images.size
+          assign second_last_image_index = product.images.size | minus: 2
+          if second_last_image_index < 0
+            assign second_last_image_index = 0
+          endif
+          assign selected_image = product.images[second_last_image_index]
+        else
+          assign image_index = image_position | minus: 1
+          assign selected_image = product.images[image_index]
+        endif
+      %}<img
+        src="{{ selected_image | image_url: width: 2000 }}"
+        alt="{{ selected_image.alt | default: product.title | escape }}"
+        loading="lazy"
+        class="ai-product-image__image-{{ ai_gen_id }}"
+        width="{{ selected_image.width }}"
+        height="{{ selected_image.height }}"
+      >
+    {% else %}
+      <div class="ai-product-image__placeholder-{{ ai_gen_id }}">
+        {{ 'product-apparel-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Image Selector",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image Selection"
+    },
+    {
+      "type": "text",
+      "id": "image_position",
+      "label": "Image position (optional)",
+      "info": "Enter a number to select a specific image (1 for first image, 2 for second, etc.). Leave empty to use the second-to-last image."
+    },
+    {
+      "type": "header",
+      "content": "Image Settings"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        {
+          "value": "1",
+          "label": "1:1 (Square)"
+        },
+        {
+          "value": "1.33",
+          "label": "4:3"
+        },
+        {
+          "value": "1.78",
+          "label": "16:9"
+        },
+        {
+          "value": "0.8",
+          "label": "4:5 (Portrait)"
+        },
+        {
+          "value": "0.56",
+          "label": "9:16 (Portrait)"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "header",
+      "content": "Border Settings"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Image Selector"
+    }
+  ]
+}
+{% endschema %}

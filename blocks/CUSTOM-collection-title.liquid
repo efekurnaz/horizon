@@ -1,0 +1,341 @@
+{% comment %}
+  Renders a clickable collection title based on a product's metafield.
+  The collection is specified in the product's 'custom.collection_label' metafield.
+  If the metafield is missing, empty, or invalid, this block renders nothing.
+  Styling options are similar to the product title, with a specific color setting for the 'Custom' preset.
+{% endcomment %}
+
+{% assign collection_title_to_render = '' %}
+{% assign collection_link_url_to_render = '' %}
+{% assign render_the_link = false %}
+
+{% assign selected_product = block.settings.product %}
+
+{% if selected_product != blank %}
+  {% assign collection_metafield = selected_product.metafields.custom.collection_label %}
+  {% if collection_metafield and collection_metafield.value != blank %}
+    {% assign collection_object_from_metafield = collection_metafield.value %}
+
+    {% comment %}
+      Check if the collection object from the metafield has a title and URL.
+      This implicitly validates if it's a usable collection object for a collection reference type metafield.
+    {% endcomment %}
+    {% if collection_object_from_metafield.title
+      and collection_object_from_metafield.title != blank
+      and collection_object_from_metafield.url
+      and collection_object_from_metafield.url != blank
+    %}
+      {% assign collection_title_to_render = collection_object_from_metafield.title %}
+      {% assign collection_link_url_to_render = collection_object_from_metafield.url %}
+      {% assign render_the_link = true %}
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+{% comment %}
+  If render_the_link is true, we have valid data and will render the link.
+  Otherwise, this block will output nothing, effectively being an "empty block".
+{% endcomment %}
+
+{%- if render_the_link -%}
+  <a
+    href="{{ collection_link_url_to_render }}"
+    class="custom-collection-label-link"
+    {% if block.settings.type_preset == 'custom' and block.settings.custom_link_font_color != blank %}
+      style="color: {{ block.settings.custom_link_font_color }};"
+    {% endif %}
+  >
+    {%- render 'text', fallback_text: collection_title_to_render, block: block -%}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collection Label",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "The collection label is sourced from this product's 'custom.collection_label' (collection reference type) metafield. If the metafield is missing, empty, or links to an invalid collection, this block will be empty."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "options": [
+        { "value": "fit-content", "label": "Fit content" },
+        { "value": "100%", "label": "Fill container" }
+      ],
+      "default": "fit-content"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "Max width",
+      "options": [
+        { "value": "narrow", "label": "Narrow" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "left",
+      "visible_if": "{{ block.settings.width == '100%' }}"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "Preset",
+      "options": [
+        { "value": "rte", "label": "Default (RTE)" },
+        { "value": "paragraph", "label": "Paragraph" },
+        { "value": "h1", "label": "Heading 1" },
+        { "value": "h2", "label": "Heading 2" },
+        { "value": "h3", "label": "Heading 3" },
+        { "value": "h4", "label": "Heading 4" },
+        { "value": "h5", "label": "Heading 5" },
+        { "value": "h6", "label": "Heading 6" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "paragraph",
+      "info": "Edit presets in Theme settings > Typography."
+    },
+    {
+      "type": "select",
+      "id": "custom_html_tag",
+      "label": "HTML Tag (if preset is 'Custom')",
+      "info": "Select the HTML tag for the text. The 'text' snippet should handle applying this tag.",
+      "options": [
+        { "value": "p", "label": "Paragraph <p>" },
+        { "value": "h1", "label": "Heading 1 <h1>" },
+        { "value": "h2", "label": "Heading 2 <h2>" },
+        { "value": "h3", "label": "Heading 3 <h3>" },
+        { "value": "h4", "label": "Heading 4 <h4>" },
+        { "value": "h5", "label": "Heading 5 <h5>" },
+        { "value": "h6", "label": "Heading 6 <h6>" },
+        { "value": "div", "label": "Division <div>" },
+        { "value": "span", "label": "Span <span>" }
+      ],
+      "default": "span",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "Font family",
+      "options": [
+        { "value": "var(--font-body--family)", "label": "Body" },
+        { "value": "var(--font-subheading--family)", "label": "Subheading" },
+        { "value": "var(--font-heading--family)", "label": "Heading" },
+        { "value": "var(--font-accent--family)", "label": "Accent" }
+      ],
+      "default": "var(--font-body--family)",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "Font size",
+      "options": [
+        { "value": "", "label": "Default" },
+        { "value": "0.625rem", "label": "10px" },
+        { "value": "0.75rem", "label": "12px" },
+        { "value": "0.875rem", "label": "14px" },
+        { "value": "1rem", "label": "16px" },
+        { "value": "1.125rem", "label": "18px" },
+        { "value": "1.25rem", "label": "20px" },
+        { "value": "1.5rem", "label": "24px" },
+        { "value": "2rem", "label": "32px" },
+        { "value": "2.5rem", "label": "40px" },
+        { "value": "3rem", "label": "48px" },
+        { "value": "3.5rem", "label": "56px" },
+        { "value": "4.5rem", "label": "72px" },
+        { "value": "5.5rem", "label": "88px" },
+        { "value": "7.5rem", "label": "120px" },
+        { "value": "9.5rem", "label": "152px" },
+        { "value": "11.5rem", "label": "184px" }
+      ],
+      "default": "1rem",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font Weight",
+      "options": [
+        { "value": "", "label": "Default" },
+        { "value": "300", "label": "Light (300)" },
+        { "value": "400", "label": "Normal (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-bold (600)" },
+        { "value": "700", "label": "Bold (700)" },
+        { "value": "800", "label": "Extra-bold (800)" },
+        { "value": "900", "label": "Black (900)" }
+      ],
+      "default": "",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "line_height",
+      "label": "Line height",
+      "options": [
+        { "value": "tight", "label": "Tight" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "loose", "label": "Loose" }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "letter_spacing",
+      "label": "Letter spacing",
+      "options": [
+        { "value": "tight", "label": "Tight" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "loose", "label": "Loose" }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "Text case",
+      "options": [
+        { "value": "none", "label": "Default" },
+        { "value": "uppercase", "label": "Uppercase" }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "text_decoration",
+      "label": "Text Decoration (Effect)",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "underline", "label": "Underline" },
+        { "value": "overline", "label": "Overline" },
+        { "value": "line-through", "label": "Line-through" }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}",
+      "info": "This styles the text rendered by the 'text' snippet. The link itself may have theme default decoration (e.g., underline); control that via theme CSS if needed."
+    },
+    {
+      "type": "select",
+      "id": "wrap",
+      "label": "Text wrap",
+      "options": [
+        { "value": "pretty", "label": "Pretty" },
+        { "value": "balance", "label": "Balance" },
+        { "value": "nowrap", "label": "No wrap" }
+      ],
+      "default": "pretty",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "Color",
+      "options": [
+        { "value": "var(--color-foreground)", "label": "Text" },
+        { "value": "var(--color-foreground-heading)", "label": "Heading" },
+        { "value": "var(--color-primary)", "label": "Link" }
+      ],
+      "default": "var(--color-foreground)",
+      "visible_if": "{{ block.settings.type_preset != 'rte' and block.settings.type_preset != 'custom' }}",
+      "info": "Applies to text for non-RTE presets, excluding 'Custom'. For 'Custom' preset, use 'Font Color' below. For 'Default (RTE)', color is from rich text editor content."
+    },
+    {
+      "type": "color",
+      "id": "custom_link_font_color",
+      "label": "Font Color",
+      "default": "#000000",
+      "info": "Applies to the collection link text when 'Type preset' is 'Custom'.",
+      "visible_if": "{{ block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "background",
+      "label": "Show background",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "alpha": true,
+      "default": "#00000026",
+      "visible_if": "{{ block.settings.background }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "default": 0,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "visible_if": "{{ block.settings.background }}"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "Left",
+      "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "Right",
+      "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Label",
+      "category": "Product",
+      "settings": {
+        "product": "{{ closest.product }}"
+      }
+    }
+  ]
+}
+{% endschema %}

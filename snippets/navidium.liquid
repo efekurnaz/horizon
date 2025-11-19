@@ -1,0 +1,122 @@
+<style>
+  .nvd-mini {
+    width: 100%;
+  }
+  .nvd-mini button{
+    display:none !important;
+  }
+  div#nvd-standard-widget-container {
+    gap: 0px !important;
+}
+  .nvd-price-skeleton:after {
+    opacity: 1;
+    animation: text-shimmer var(--shimmer-speed) infinite linear;
+    color:gray;
+    width:2px;
+    height:2px;
+}
+  div#nvd-standard-widget-container,
+  .nvd-title,
+  .nvd-subtitle,
+  .nvd-subtitle span {
+    background: inherit !important;
+    color: inherit !important;
+  }
+  #nvd-without-checkout-btn {
+    background: transparent;
+    text-align: center;
+    text-decoration: underline;
+    border: none !important;
+  }
+  #nvd-with-checkout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  div#nvd-standard-widget-container {
+    min-width: 100%;
+    padding-bottom: 0px !important;
+  }
+
+  div#nvd-standard-widget-contents {
+    align-items: center !important;
+    margin-bottom: 6px;
+    flex: 1;
+    width: 100%;
+  }
+
+  button#nvd-with-checkout-btn {
+    font-size: 1rem !important;
+  }
+
+  div#cart-drawer-subtotal div:last-child {
+    margin-top: 0px !important;
+  }
+
+  div#nvd-standard-widget-content {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  p.nvd-title {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    color: inherit !important;
+  }
+
+  p.nvd-title span {
+    font-weight: 400;
+    display: flex;
+    justify-content: space-between;
+    color: inherit !important;
+
+  }
+  p.nvd-title span span {
+    font-weight: 700;
+    color: inherit !important;
+  }
+
+  #cart-drawer-subtotal:has(.nvd-mini div) .nvd-border {
+    display: block !important;
+  }
+  div#nvd-standard-widget-logo {
+    display: none;
+  }
+
+  div#nvd-standard-widget-container {
+    padding: 0px !important;
+  }
+
+  span.nvd-subtitle {
+    font-size: 11px;
+  }
+
+  div#nvd-standard-widget-content {
+    position: relative;
+    margin-bottom: 2px;
+  }
+  div#nvd-standard-widget-container {
+    border: none !important;
+  }
+
+  span.nvd-subtitle span {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  p.nvd-title,
+  .nvd-subtitle span {
+    font-weight: 700 !important;
+    font-size: 13px !important;
+  }
+  @media only screen and (max-width: 768px) {
+    p.nvd-title,
+    .nvd-subtitle span {
+      font-weight: 700 !important;
+      font-size: 13px !important;
+    }
+  }
+</style>

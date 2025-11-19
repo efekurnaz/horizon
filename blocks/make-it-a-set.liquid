@@ -1,0 +1,186 @@
+{% if product.tags contains 'make-it-a-set' %}
+  {% liquid
+    assign heading = block.settings.heading
+    assign text = block.settings.text
+    assign button_label = block.settings.button_label
+    assign has_content = false
+    if heading != blank or text != blank or button_label != blank
+      assign has_content = true
+    endif
+  %}
+
+  <div class="make-it-a-set{% unless has_content %} make-it-a-set--no-content{% endunless %}" {{ block.shopify_attributes }}>
+    {% if heading != blank %}
+      <h2>{{ heading }}</h2>
+    {% endif %}
+    {% if text != blank %}
+      <p>{{ text }}</p>
+    {% endif %}
+    {% if button_label != blank %}
+      <button
+        class="button--underlined"
+        on:click="#MakeItASetDrawer-{{ section.id }}/open"
+      >
+        {{ button_label }}
+      </button>
+    {% endif %}
+  </div>
+  {% render 'make-it-a-set-drawer', product: closest.product %}
+{% endif %}
+{% unless product.tags contains 'make-it-a-set' %}
+  <style>
+    #shopify-block-{{ block.id }} {
+      display: none;
+    }
+  </style>
+  {% endunless %}
+
+{% stylesheet %}
+  .close-pit {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 100;
+    border-radius: 50%;
+    border: 1px solid #270802;
+    color: #270802;
+    background: transparent;
+    height: 26px;
+    width: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .close-pit .svg-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .close-pit svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .close-pit:hover {
+    cursor: pointer;
+    background: #270802;
+    color: white;
+  }
+
+  .make-it-a-set-related-section {
+    position: relative;
+  }
+
+  @media screen and (max-width: 640px) {
+    .close-pit {
+      top: 0;
+      right: 0;
+    }
+
+    .cart__ctas .cart__checkout-button {
+      font-size: 11px !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .make-it-a-set {
+    border: var(--style-border-width) solid var(--color-border);
+    border-radius: var(--style-border-radius);
+    padding: var(--padding-lg);
+    margin-top: 0;
+    background-color: var(--color-background);
+  }
+
+  .make-it-a-set--no-content {
+    padding: 0;
+    border: none;
+    background-color: transparent;
+  }
+
+  .make-it-a-set h2 {
+    margin: 0 0 var(--margin-sm) 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .make-it-a-set p {
+    margin: 0 0 var(--margin-md) 0;
+    color: rgb(var(--color-foreground-rgb) / 0.8);
+    line-height: 1.5;
+  }
+
+  .make-it-a-set .button--underlined {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-foreground);
+    font-size: var(--font-size-base);
+    text-decoration: underline;
+    cursor: pointer;
+    transition: opacity var(--animation-speed) var(--animation-easing);
+  }
+
+  .make-it-a-set .button--underlined:hover {
+    opacity: 0.7;
+  }
+
+  /* Mobile positioning - under accordion */
+  @media screen and (max-width: 749px) {
+    .make-it-a-set {
+      order: 10; /* Ensures it appears after accordion on mobile */
+    }
+  }
+
+  .make-it-a-set-drawer__summary .cart__checkout-button {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .make-it-a-set-drawer__content * {
+    letter-spacing: 0.03rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Make it a Set",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_pull_it_all_together",
+      "label": "Show Pull it all together button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Make it a Set"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Build your look with our complementary products.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Build My Look"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Make it a Set"
+    }
+  ]
+}
+{% endschema %}

@@ -51,33 +51,53 @@
           {% for _id in order_ids %}
             {% assign int_id = _id | times: 1 %}
             {% assign product = products | find: 'id', int_id %}
-            <li
-              class="predictive-search-results__card predictive-search-results__card--product"
-              ref="recentlyViewedItems[]"
-            >
-              {% render 'resource-card',
-                resource_type: 'product',
-                resource: product,
-                image_width: 500,
-                image_hover: true,
-                image_aspect_ratio: '4 / 5'
-              %}
-            </li>
+            {% liquid
+              # Filter out GWP products from predictive search
+              assign product_tags_joined = product.tags | join: '|' | downcase
+              assign is_gwp = false
+              if product_tags_joined contains 'birthday_2025_gwp'
+                assign is_gwp = true
+              endif
+            %}
+            {% unless is_gwp %}
+              <li
+                class="predictive-search-results__card predictive-search-results__card--product"
+                ref="recentlyViewedItems[]"
+              >
+                {% render 'resource-card',
+                  resource_type: 'product',
+                  resource: product,
+                  image_width: 500,
+                  image_hover: true,
+                  image_aspect_ratio: '2 / 3'
+                %}
+              </li>
+            {% endunless %}
           {% endfor %}
         {% else %}
           {% for product in products limit: limit %}
-            <li
-              class="predictive-search-results__card predictive-search-results__card--product"
-              ref="recentlyViewedItems[]"
-            >
-              {% render 'resource-card',
-                resource_type: 'product',
-                resource: product,
-                image_width: 500,
-                image_hover: true,
-                image_aspect_ratio: '4 / 5'
-              %}
-            </li>
+            {% liquid
+              # Filter out GWP products from predictive search
+              assign product_tags_joined = product.tags | join: '|' | downcase
+              assign is_gwp = false
+              if product_tags_joined contains 'birthday_2025_gwp'
+                assign is_gwp = true
+              endif
+            %}
+            {% unless is_gwp %}
+              <li
+                class="predictive-search-results__card predictive-search-results__card--product"
+                ref="recentlyViewedItems[]"
+              >
+                {% render 'resource-card',
+                  resource_type: 'product',
+                  resource: product,
+                  image_width: 500,
+                  image_hover: true,
+                  image_aspect_ratio: '2 / 3'
+                %}
+              </li>
+            {% endunless %}
           {% endfor %}
         {% endif %}
       </ul>
@@ -95,18 +115,28 @@
         assign limit = limit | default: 8
       %}
       {% for product in products limit: limit %}
-        <li
-          class="predictive-search-results__card predictive-search-results__card--product"
-          ref="resultsItems[]"
-        >
-          {% render 'resource-card',
-            resource_type: 'product',
-            resource: product,
-            image_width: 500,
-            image_hover: true,
-            image_aspect_ratio: '4 / 5'
-          %}
-        </li>
+        {% liquid
+          # Filter out GWP products from predictive search
+          assign product_tags_joined = product.tags | join: '|' | downcase
+          assign is_gwp = false
+          if product_tags_joined contains 'birthday_2025_gwp'
+            assign is_gwp = true
+          endif
+        %}
+        {% unless is_gwp %}
+          <li
+            class="predictive-search-results__card predictive-search-results__card--product"
+            ref="resultsItems[]"
+          >
+            {% render 'resource-card',
+              resource_type: 'product',
+              resource: product,
+              image_width: 500,
+              image_hover: true,
+              image_aspect_ratio: '2 / 3'
+            %}
+          </li>
+        {% endunless %}
       {% endfor %}
     </ul>
   {% endif %}

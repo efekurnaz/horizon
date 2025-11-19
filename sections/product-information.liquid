@@ -1,3 +1,5 @@
+
+
 {% liquid
   if section.settings.desktop_media_position == 'left'
     assign render_order = 'media,product-details'
@@ -279,6 +281,26 @@
   body:has(#header-group #header-component[data-sticky-state='active']) .product-details.sticky-content--desktop {
     --sticky-header-offset: var(--header-height);
   }
+
+[data-oke-widget] * {
+  --oke-stars-foregroundColor: rgb(35, 10, 4) !important;
+  --oke-stars-borderColor: rgb(35, 10, 4) !important;
+  letter-spacing: 0.03rem;
+  font-weight: 500 !important;
+  color: var(--color, var(--font-h3-color)) !important;
+
+  button#filter-toggle, .oke-showMore-button {
+    background-color: rgb(35, 10, 4) !important;
+    color: rgb(210, 205, 197) !important;
+    border-radius: 0px !important;
+  }
+}
+.okeReviews[data-oke-container].oke-w, div.okeReviews.oke-w {
+  max-width: unset !important;
+}
+.oke-w-controls {
+  padding: 0px !important;
+}
 {% endstylesheet %}
 
 {% schema %}

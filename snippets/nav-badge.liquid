@@ -1,0 +1,48 @@
+{% doc %}
+  Renders a navigation badge for a menu link
+  
+  @param link_title {String} The menu link title to check
+  @param new_links {Array} Array of link names that should show "New" badge
+  @param coming_soon_links {Array} Array of link names that should show "Coming Soon" badge
+  @param early_access_links {Array} Array of link names that should show "Early Access" badge
+{% enddoc %}
+
+{% liquid
+  assign show_new = false
+  assign show_coming_soon = false
+  assign show_early_access = false
+  assign link_title_lower = link_title | downcase
+  
+  for new_link in new_links
+    assign new_link_lower = new_link | downcase
+    if new_link_lower == link_title_lower
+      assign show_new = true
+      break
+    endif
+  endfor
+  
+  for coming_soon_link in coming_soon_links
+    assign coming_soon_link_lower = coming_soon_link | downcase
+    if coming_soon_link_lower == link_title_lower
+      assign show_coming_soon = true
+      break
+    endif
+  endfor
+  
+  for early_access_link in early_access_links
+    assign early_access_link_lower = early_access_link | downcase
+    if early_access_link_lower == link_title_lower
+      assign show_early_access = true
+      break
+    endif
+  endfor
+%}
+
+{% if show_new %}
+  <span class="nav-badge nav-badge--new">{{ 'navigation.badges.new' | t }}</span>
+{% elsif show_coming_soon %}
+  <span class="nav-badge nav-badge--coming-soon">{{ 'navigation.badges.coming_soon' | t }}</span>
+{% elsif show_early_access %}
+  <span class="nav-badge nav-badge--early-access">{{ 'navigation.badges.early_access' | t }}</span>
+{% endif %}
+

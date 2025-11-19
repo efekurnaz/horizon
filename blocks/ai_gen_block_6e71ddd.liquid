@@ -1,0 +1,913 @@
+{% doc %}
+  @prompt
+    create a block for a custom accordion where i can link pages and give me the ability to add toggle to go between an inches and centimeters versions of a page, allow me the ability to change how much of the screen the section takes up. allow me to add a title to the overall size guide accordion as well as the expanded accordion
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-custom-accordion-wrapper-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: {% if block.settings.section_width == 'full' %}100%{% elsif block.settings.section_width == 'wide' %}1200px{% elsif block.settings.section_width == 'medium' %}800px{% else %}600px{% endif %};
+    margin: 0 auto;
+    padding: 0 20px;}
+
+  .ai-accordion-main-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.main_title_size }}px;
+    font-weight: {{ block.settings.main_title_weight }};
+    color: {{ block.settings.main_title_color }};
+    text-align: {{ block.settings.main_title_alignment }};
+    margin: 0 0 {{ block.settings.main_title_margin }}px 0;}
+
+  .ai-custom-accordion-{{ ai_gen_id }} {
+    border: 1px solid {{ block.settings.border_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    background-color: {{ block.settings.background_color }};
+    overflow: hidden;
+  }
+
+  .ai-accordion-expanded-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.expanded_title_size }}px;
+    font-weight: {{ block.settings.expanded_title_weight }};
+    color: {{ block.settings.expanded_title_color }};
+    text-align: {{ block.settings.expanded_title_alignment }};
+    margin: 0 0 {{ block.settings.expanded_title_margin }}px 0;padding: {{ block.settings.padding }}px {{ block.settings.padding }}px 0;
+    display: none;
+  }
+
+  .ai-accordion-expanded-title-{{ ai_gen_id }}.visible {
+    display: block;
+  }
+
+  .ai-accordion-item-{{ ai_gen_id }} {
+    border-bottom: 1px solid {{ block.settings.border_color }};}
+
+  .ai-accordion-item-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .ai-accordion-header-{{ ai_gen_id }} {
+    width: 100%;
+    padding: {{ block.settings.padding }}px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-accordion-header-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.hover_color }};
+  }
+
+  .ai-accordion-header-{{ ai_gen_id }}[aria-expanded="true"] {
+    background-color: {{ block.settings.active_color }};
+  }
+
+  .ai-accordion-icon-{{ ai_gen_id }} {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;flex-shrink: 0;
+  }
+
+  .ai-accordion-header-{{ ai_gen_id }}[aria-expanded="true"] .ai-accordion-icon-{{ ai_gen_id }} {
+    transform: rotate(180deg);
+  }
+
+  .ai-accordion-content-{{ ai_gen_id }} {
+    padding: 0 {{ block.settings.padding }}px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+
+  .ai-accordion-content-{{ ai_gen_id }}.active {
+    max-height: 1000px;
+    padding: {{ block.settings.padding }}px;
+  }
+
+  .ai-accordion-inner-content-{{ ai_gen_id }} {
+    color: {{ block.settings.content_text_color }};
+    font-size: {{ block.settings.content_font_size }}px;
+    line-height: 1.5;
+  }
+
+  .ai-unit-toggle-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap:8px;
+    margin-bottom: 16px;
+    padding: 8px;
+    background-color: {{ block.settings.toggle_background }};
+    border-radius: {{ block.settings.toggle_border_radius }}px;
+    border: 1px solid {{ block.settings.border_color }};
+  }
+
+  .ai-unit-toggle-label-{{ ai_gen_id }} {
+    font-size:14px;
+    color: {{ block.settings.text_color }};
+    font-weight:500;
+  }
+
+  .ai-unit-toggle-switch-{{ ai_gen_id }} {
+    position: relative;
+    width: 50px;
+    height: 24px;
+    background-color: {{ block.settings.switch_background }};
+    border-radius:12px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-unit-toggle-switch-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.switch_active_color }};
+  }
+
+  .ai-unit-toggle-slider-{{ ai_gen_id }} {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .ai-unit-toggle-switch-{{ ai_gen_id }}.active .ai-unit-toggle-slider-{{ ai_gen_id }} {
+    transform: translateX(26px);
+  }
+
+  .ai-unit-labels-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: {{ block.settings.content_text_color }};
+  }
+
+  .ai-unit-label-{{ ai_gen_id }} {
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-unit-label-{{ ai_gen_id }}.inactive {
+    opacity: 0.5;
+  }
+
+  .ai-page-content-{{ ai_gen_id }} {
+    margin-top: 16px;
+  }
+
+  .ai-page-content-{{ ai_gen_id }} h1,
+  .ai-page-content-{{ ai_gen_id }} h2,
+  .ai-page-content-{{ ai_gen_id }} h3,
+  .ai-page-content-{{ ai_gen_id }} h4,
+  .ai-page-content-{{ ai_gen_id }} h5,
+  .ai-page-content-{{ ai_gen_id }} h6 {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+
+  .ai-page-content-{{ ai_gen_id }} p {
+    margin-bottom: 12px;
+  }
+
+  .ai-page-content-{{ ai_gen_id }} ul,
+  .ai-page-content-{{ ai_gen_id }} ol {
+    margin-bottom: 12px;padding-left: 20px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-custom-accordion-wrapper-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+    
+    .ai-accordion-main-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.main_title_size }}px * 0.8);
+    }
+    
+    .ai-accordion-expanded-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.expanded_title_size }}px * 0.8);
+    }
+  }
+{% endstyle %}
+
+<div class="ai-custom-accordion-wrapper-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.main_title != blank %}
+    <h2 class="ai-accordion-main-title-{{ ai_gen_id }}">{{ block.settings.main_title }}</h2>
+  {% endif %}<custom-accordion-{{ ai_gen_id }} class="ai-custom-accordion-{{ ai_gen_id }}">
+    {% if block.settings.expanded_title != blank %}
+      <h3 class="ai-accordion-expanded-title-{{ ai_gen_id }}" data-expanded-title>{{ block.settings.expanded_title }}</h3>
+    {% endif %}
+
+    {% if block.settings.show_unit_toggle %}
+      <div class="ai-unit-toggle-{{ ai_gen_id }}">
+        <span class="ai-unit-toggle-label-{{ ai_gen_id }}">{{ block.settings.toggle_label }}</span>
+        <div class="ai-unit-toggle-switch-{{ ai_gen_id }}" data-toggle>
+          <div class="ai-unit-toggle-slider-{{ ai_gen_id }}"></div>
+        </div><div class="ai-unit-labels-{{ ai_gen_id }}">
+          <span class="ai-unit-label-{{ ai_gen_id }}" data-unit="inches">{{ block.settings.inches_label }}</span>
+          <span class="ai-unit-label-{{ ai_gen_id }} inactive" data-unit="cm">{{ block.settings.cm_label }}</span>
+        </div>
+      </div>
+    {% endif %}
+
+    {% for i in (1..5) %}
+      {% liquid
+        assign item_enabled_key = 'item_' | append: i | append: '_enabled'
+        assign item_title_key = 'item_' | append: i | append: '_title'
+        assign item_page_inches_key = 'item_' | append: i | append: '_page_inches'
+        assign item_page_cm_key = 'item_' | append: i | append: '_page_cm'
+        assign item_custom_content_key = 'item_' | append: i | append: '_custom_content'
+
+        assign item_enabled = block.settings[item_enabled_key]
+        assign item_title = block.settings[item_title_key]
+        assign item_page_inches = block.settings[item_page_inches_key]
+        assign item_page_cm = block.settings[item_page_cm_key]
+        assign item_custom_content = block.settings[item_custom_content_key]
+      %}
+
+      {% if item_enabled and item_title != blank %}
+        <div class="ai-accordion-item-{{ ai_gen_id }}" data-accordion-item="{{ i }}">
+          <button
+            class="ai-accordion-header-{{ ai_gen_id }}"
+            aria-expanded="false"
+            aria-controls="accordion-content-{{ ai_gen_id }}-{{ i }}"
+            data-accordion-trigger="{{ i }}"
+          >
+            <span>{{ item_title }}</span>
+            <svg
+              class="ai-accordion-icon-{{ ai_gen_id }}"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6,9 12,15 18,9"></polyline>
+            </svg>
+          </button>
+          <div
+            class="ai-accordion-content-{{ ai_gen_id }}"
+            id="accordion-content-{{ ai_gen_id }}-{{ i }}"
+            data-accordion-content="{{ i }}"
+          ><div class="ai-accordion-inner-content-{{ ai_gen_id }}">
+              {% if block.settings.show_unit_toggle and item_page_inches != blank and item_page_cm != blank %}
+                <div class="ai-page-content-{{ ai_gen_id }}" data-content="inches">
+                  {{ item_page_inches.content }}
+                </div>
+                <div class="ai-page-content-{{ ai_gen_id }}" data-content="cm" style="display: none;">
+                  {{ item_page_cm.content }}
+                </div>
+              {% elsif item_page_inches != blank %}
+                <div class="ai-page-content-{{ ai_gen_id }}">
+                  {{ item_page_inches.content }}
+                </div>
+              {% elsif item_custom_content != blank %}
+                <div class="ai-page-content-{{ ai_gen_id }}">
+                  {{ item_custom_content }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </custom-accordion-{{ ai_gen_id }}>
+</div><script>
+  (function() {
+    class CustomAccordion{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentUnit = 'inches';
+        this.hasExpandedItems = false;
+      }
+
+      connectedCallback() {
+        this.setupAccordion();this.setupUnitToggle();
+      }
+
+      setupAccordion() {
+        const triggers = this.querySelectorAll('[data-accordion-trigger]');
+        triggers.forEach(trigger => {
+          trigger.addEventListener('click', () => {
+            const itemId = trigger.getAttribute('data-accordion-trigger');
+            const content = this.querySelector(`[data-accordion-content="${itemId}"]`);
+            const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+            if (isExpanded) {
+              this.closeAccordionItem(trigger, content);
+            } else {
+              this.closeAllAccordionItems();
+              this.openAccordionItem(trigger, content);
+            }
+            
+            this.updateExpandedTitleVisibility();
+          });
+        });
+      }
+
+      setupUnitToggle() {
+        const toggle = this.querySelector('[data-toggle]');
+        if (!toggle) return;
+
+        toggle.addEventListener('click', () => {
+          this.toggleUnit();
+        });
+      }
+
+      toggleUnit() {
+        const toggle = this.querySelector('[data-toggle]');
+        const inchesLabel = this.querySelector('[data-unit="inches"]');
+        const cmLabel = this.querySelector('[data-unit="cm"]');
+        
+        if (this.currentUnit === 'inches') {
+          this.currentUnit = 'cm';
+          toggle.classList.add('active');
+          inchesLabel.classList.add('inactive');
+          cmLabel.classList.remove('inactive');
+        } else {
+          this.currentUnit = 'inches';
+          toggle.classList.remove('active');
+          inchesLabel.classList.remove('inactive');
+          cmLabel.classList.add('inactive');
+        }
+
+        this.updateContentDisplay();
+      }
+
+      updateContentDisplay() {
+        const inchesContent = this.querySelectorAll('[data-content="inches"]');
+        const cmContent = this.querySelectorAll('[data-content="cm"]');
+
+        if (this.currentUnit === 'inches') {
+          inchesContent.forEach(content => content.style.display = 'block');
+          cmContent.forEach(content => content.style.display = 'none');
+        } else {
+          inchesContent.forEach(content => content.style.display = 'none');
+          cmContent.forEach(content => content.style.display = 'block');
+        }
+      }
+
+      updateExpandedTitleVisibility() {
+        const expandedTitle = this.querySelector('[data-expanded-title]');
+        if (!expandedTitle) return;
+
+        const hasOpenItems = this.querySelector('[aria-expanded="true"]') !== null;
+        if (hasOpenItems) {
+          expandedTitle.classList.add('visible');
+        } else {
+          expandedTitle.classList.remove('visible');
+        }
+      }
+
+      openAccordionItem(trigger, content) {
+        trigger.setAttribute('aria-expanded', 'true');
+        content.classList.add('active');}
+
+      closeAccordionItem(trigger, content) {
+        trigger.setAttribute('aria-expanded', 'false');
+        content.classList.remove('active');
+      }
+
+      closeAllAccordionItems() {
+        const triggers = this.querySelectorAll('[data-accordion-trigger]');
+        const contents = this.querySelectorAll('[data-accordion-content]');
+
+        triggers.forEach(trigger => {
+          trigger.setAttribute('aria-expanded', 'false');});
+
+        contents.forEach(content => {
+          content.classList.remove('active');
+        });
+      }
+    }
+
+    customElements.define('custom-accordion-{{ ai_gen_id }}', CustomAccordion{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Custom Accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "narrow",
+          "label": "Narrow (600px)"
+        },
+        {
+          "value": "medium",
+          "label": "Medium (800px)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (1200px)"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "header",
+      "content": "Main Title"
+    },
+    {
+      "type": "text",
+      "id": "main_title",
+      "label": "Main title",
+      "default": "Size Guide"
+    },
+    {
+      "type": "range",
+      "id": "main_title_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Main title size",
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "main_title_weight",
+      "label": "Main title weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "main_title_color",
+      "label": "Main title color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "main_title_alignment",
+      "label": "Main title alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "main_title_margin",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Main title bottom margin",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Expanded Title"
+    },
+    {
+      "type": "text",
+      "id": "expanded_title",
+      "label": "Expanded title",
+      "default": "Measurement Details"
+    },
+    {
+      "type": "range",
+      "id": "expanded_title_size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Expanded title size",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "expanded_title_weight",
+      "label": "Expanded title weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "color",
+      "id": "expanded_title_color",
+      "label": "Expanded title color",
+      "default": "#333333"
+    },
+    {
+      "type": "select",
+      "id": "expanded_title_alignment",
+      "label": "Expanded title alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "expanded_title_margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Expanded title bottom margin",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Unit Toggle"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_unit_toggle",
+      "label": "Show unit toggle",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "toggle_label",
+      "label": "Toggle label",
+      "default": "Units:"
+    },
+    {
+      "type": "text",
+      "id": "inches_label",
+      "label": "Inches label",
+      "default": "Inches"
+    },
+    {
+      "type": "text",
+      "id": "cm_label",
+      "label": "Centimeters label",
+      "default": "CM"
+    },
+    {
+      "type": "header",
+      "content": "Accordion Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "content_text_color",
+      "label": "Content text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Hover background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "active_color",
+      "label": "Active background color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Header font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Content font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Header font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Toggle Style"
+    },
+    {
+      "type": "color",
+      "id": "toggle_background",
+      "label": "Toggle background color",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "switch_background",
+      "label": "Switch background color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "switch_active_color",
+      "label": "Switch active color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "range",
+      "id": "toggle_border_radius",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Toggle border radius",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Accordion Item1"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_1_enabled",
+      "label": "Enable item 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "item_1_title",
+      "label": "Title",
+      "default": "Size Guide"
+    },
+    {
+      "type": "page",
+      "id": "item_1_page_inches",
+      "label": "Inches page"
+    },
+    {
+      "type": "page",
+      "id": "item_1_page_cm",
+      "label": "Centimeters page"
+    },
+    {
+      "type": "richtext",
+      "id": "item_1_custom_content",
+      "label": "Custom content"
+    },
+    {
+      "type": "header",
+      "content": "Accordion Item 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_2_enabled",
+      "label": "Enable item 2",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_2_title",
+      "label": "Title"
+    },
+    {
+      "type": "page",
+      "id": "item_2_page_inches",
+      "label": "Inches page"
+    },
+    {
+      "type": "page",
+      "id": "item_2_page_cm",
+      "label": "Centimeters page"
+    },
+    {
+      "type": "richtext",
+      "id": "item_2_custom_content",
+      "label": "Custom content"
+    },
+    {
+      "type": "header",
+      "content": "Accordion Item 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_3_enabled",
+      "label": "Enable item 3",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_3_title",
+      "label": "Title"
+    },
+    {
+      "type": "page",
+      "id": "item_3_page_inches",
+      "label": "Inches page"
+    },
+    {
+      "type": "page",
+      "id": "item_3_page_cm",
+      "label": "Centimeters page"
+    },
+    {
+      "type": "richtext",
+      "id": "item_3_custom_content",
+      "label": "Custom content"
+    },
+    {
+      "type": "header",
+      "content": "Accordion Item 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_4_enabled",
+      "label": "Enable item 4",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_4_title",
+      "label": "Title"
+    },
+    {
+      "type": "page",
+      "id": "item_4_page_inches",
+      "label": "Inches page"
+    },
+    {
+      "type": "page",
+      "id": "item_4_page_cm",
+      "label": "Centimeters page"
+    },
+    {
+      "type": "richtext",
+      "id": "item_4_custom_content",
+      "label": "Custom content"
+    },
+    {
+      "type": "header",
+      "content": "Accordion Item 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_5_enabled",
+      "label": "Enable item 5",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_5_title",
+      "label": "Title"
+    },
+    {
+      "type": "page",
+      "id": "item_5_page_inches",
+      "label": "Inches page"
+    },
+    {
+      "type": "page",
+      "id": "item_5_page_cm",
+      "label": "Centimeters page"
+    },
+    {
+      "type": "richtext",
+      "id": "item_5_custom_content",
+      "label": "Custom content"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Accordion"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

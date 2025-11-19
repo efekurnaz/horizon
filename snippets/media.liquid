@@ -99,6 +99,13 @@
     }
   }
 
+  /* Fix for jeans template fabric love reasons - prevent head/feet cropping */
+  .media-with-content .media-block:has(img[src*='fabric_love_reason_image']) .media-block__media,
+  .template-product-jeans .media-with-content .media-block .media-block__media {
+    object-fit: contain;
+    object-position: center center;
+  }
+
   deferred-media[class].media-block__media
     :is(.deferred-media__poster-button img, .deferred-media__poster-button ~ video) {
     object-fit: var(--video-position, 'cover');

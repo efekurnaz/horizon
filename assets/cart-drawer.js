@@ -34,6 +34,11 @@ class CartDrawerComponent extends DialogComponent {
       const cta = installmentsContent?.querySelector('#shopify-installments-cta');
       cta?.addEventListener('click', this.closeDialog, { once: true });
     });
+    console.log("Opening Cart Drawer",typeof nvd_mini)
+    if(typeof nvd_mini === 'function'){
+      console.log("CALLING NVD MINI")
+      nvd_init()
+    }
   }
 
   close() {

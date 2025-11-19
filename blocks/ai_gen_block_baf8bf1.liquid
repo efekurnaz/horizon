@@ -1,0 +1,538 @@
+{% doc %}
+  @prompt
+    create a block like this 
+    {% comment %}
+      Section: Weather Temperature Bar
+      Description: Displays a temperature range and weather condition bar.
+      Author: You
+    {% endcomment %}
+    
+    <style>
+    .weather-temp-bar {
+      font-family: Arial, sans-serif;
+      padding: 1em;
+    }
+    
+    .weather-temp-bar h3 {
+      font-weight: bold;
+      margin-bottom: 0.5em;
+    }
+    
+    .temp-scale, .condition-scale {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1em;
+    }
+    
+    .temp-bar, .condition-bar {
+      height: 12px;
+      width: 100%;
+      background: linear-gradient(to right, #eee, #ccc, #999, #000);
+      margin-top: 0.5em;
+      position: relative;
+    }
+    
+    .temp-labels, .condition-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85em;
+      margin-top: 4px;
+      color: #333;
+    }
+    
+    .condition-bars {
+      display: flex;
+      margin-top: 0.5em;
+      gap: 8px;
+    }
+    
+    .condition {
+      flex: 1;
+      text-align: center;
+      font-size: 0.8em;
+    }
+    
+    .condition .bar {
+      height: 12px;
+      margin-bottom: 4px;
+      background-color: #000;
+      opacity: 0.8;
+    }
+    </style>
+    
+    <div class="weather-temp-bar">
+      <h3>{{ section.settings.temp_title }}</h3>
+      <div class="temp-scale">
+        <div class="temp-bar"></div>
+      </div>
+      <div class="temp-labels">
+        <span>-10°C</span><span>0°C</span><span>10°C</span><span>20°C</span><span>30°C</span>
+      </div>
+    
+      <h3>{{ section.settings.conditions_title }}</h3>
+      <div class="condition-bars">
+        {% for i in (1..4) %}
+          <div class="condition">
+            <div class="bar" style="width:100%; opacity:{{ section.settings['condition_' | append: i | append: '_opacity'] }};"></div>
+            <div>{{ section.settings['condition_' | append: i | append: '_label'] }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    {% schema %}
+    {
+      "name": "Weather & Temperature Block",
+      "tag": "section",
+      "settings": [
+        {
+          "type": "text",
+          "id": "temp_title",
+          "label": "Temperature Range Title",
+          "default": "Temperature Range"
+        },
+        {
+          "type": "text",
+          "id": "conditions_title",
+          "label": "Weather Conditions Title",, make it full page width
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-weather-temp-bar-{{ ai_gen_id }} {
+    font-family: {{ settings.type_body_font.family }}, Arial, sans-serif;
+    padding: {{ block.settings.padding }}px;
+    background-color: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    color: {{ block.settings.text_color }};
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    box-sizing: border-box;
+  }
+
+  .ai-weather-temp-bar-content-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-weather-temp-bar-{{ ai_gen_id }} h3 {
+    font-weight: bold;
+    margin-bottom: 0.5em;
+    margin-top: 0;
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+  }
+
+  .ai-temp-scale-{{ ai_gen_id }}, .ai-condition-scale-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1em;
+  }
+
+  .ai-temp-bar-{{ ai_gen_id }} {
+    height: {{ block.settings.bar_height }}px;
+    width: 100%;
+    background: linear-gradient(to right, {{ block.settings.temp_color_cold }}, {{ block.settings.temp_color_cool }}, {{ block.settings.temp_color_warm }}, {{ block.settings.temp_color_hot }});
+    margin-top: 0.5em;
+    position: relative;
+    border-radius: {{ block.settings.bar_border_radius }}px;
+  }
+
+  .ai-temp-labels-{{ ai_gen_id }}, .ai-condition-labels-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    font-size: {{ block.settings.label_size }}px;
+    margin-top: 4px;
+    color: {{ block.settings.label_color }};
+  }
+
+  .ai-condition-bars-{{ ai_gen_id }} {
+    display: flex;
+    margin-top: 0.5em;
+    gap: {{ block.settings.condition_gap }}px;
+  }
+
+  .ai-condition-{{ ai_gen_id }} {
+    flex: 1;
+    text-align: center;
+    font-size: {{ block.settings.condition_label_size }}px;
+  }
+
+  .ai-condition-{{ ai_gen_id }} .ai-bar-{{ ai_gen_id }} {
+    height: {{ block.settings.condition_bar_height }}px;
+    margin-bottom: 4px;
+    background-color: {{ block.settings.condition_bar_color }};
+    border-radius: {{ block.settings.bar_border_radius }}px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-weather-temp-bar-content-{{ ai_gen_id }} {
+      padding: 0 15px;
+    }
+    
+    .ai-temp-labels-{{ ai_gen_id }}, .ai-condition-labels-{{ ai_gen_id }} {
+      font-size: {{ block.settings.label_size | times: 0.9 }}px;
+    }
+    
+    .ai-condition-{{ ai_gen_id }} {
+      font-size: {{ block.settings.condition_label_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-weather-temp-bar-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-weather-temp-bar-content-{{ ai_gen_id }}">
+    {% if block.settings.temp_title != blank %}
+      <h3>{{ block.settings.temp_title }}</h3>
+    {% endif %}
+    
+    <div class="ai-temp-scale-{{ ai_gen_id }}">
+      <div class="ai-temp-bar-{{ ai_gen_id }}"></div>
+    </div>
+    
+    <div class="ai-temp-labels-{{ ai_gen_id }}">
+      <span>{{ block.settings.temp_min }}°{{ block.settings.temp_unit }}</span>
+      <span>{{ block.settings.temp_low }}°{{ block.settings.temp_unit }}</span>
+      <span>{{ block.settings.temp_mid }}°{{ block.settings.temp_unit }}</span>
+      <span>{{ block.settings.temp_high }}°{{ block.settings.temp_unit }}</span>
+      <span>{{ block.settings.temp_max }}°{{ block.settings.temp_unit }}</span>
+    </div>
+
+    {% if block.settings.conditions_title != blank %}
+      <h3>{{ block.settings.conditions_title }}</h3>
+    {% endif %}
+    
+    <div class="ai-condition-bars-{{ ai_gen_id }}">
+      {% for i in (1..4) %}
+        {% assign condition_label_key = 'condition_' | append: i | append: '_label' %}
+        {% assign condition_opacity_key = 'condition_' | append: i | append: '_opacity' %}
+        {% assign condition_label = block.settings[condition_label_key] %}
+        {% assign condition_opacity = block.settings[condition_opacity_key] %}
+        
+        {% if condition_label != blank %}
+          <div class="ai-condition-{{ ai_gen_id }}">
+            <div class="ai-bar-{{ ai_gen_id }}" style="opacity: {{ condition_opacity | divided_by: 100.0 }};"></div>
+            <div>{{ condition_label }}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Weather temperature bar",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "temp_title",
+      "label": "Temperature range title",
+      "default": "Temperature Range"
+    },
+    {
+      "type": "text",
+      "id": "conditions_title",
+      "label": "Weather conditions title",
+      "default": "Weather Conditions"
+    },
+    {
+      "type": "header",
+      "content": "Temperature scale"
+    },
+    {
+      "type": "select",
+      "id": "temp_unit",
+      "label": "Temperature unit",
+      "options": [
+        {
+          "value": "C",
+          "label": "Celsius (°C)"
+        },
+        {
+          "value": "F",
+          "label": "Fahrenheit (°F)"
+        }
+      ],
+      "default": "C"
+    },
+    {
+      "type": "range",
+      "id": "temp_min",
+      "min": -50,
+      "max": 50,
+      "step": 5,
+      "label": "Minimum temperature",
+      "default": -10
+    },
+    {
+      "type": "range",
+      "id": "temp_low",
+      "min": -40,
+      "max": 60,
+      "step": 5,
+      "label": "Low temperature",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "temp_mid",
+      "min": -30,
+      "max": 70,
+      "step": 5,
+      "label": "Mid temperature",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "temp_high",
+      "min": -20,
+      "max": 80,
+      "step": 5,
+      "label": "High temperature",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "temp_max",
+      "min": -10,
+      "max": 90,
+      "step": 5,
+      "label": "Maximum temperature",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Temperature colors"
+    },
+    {
+      "type": "color",
+      "id": "temp_color_cold",
+      "label": "Cold color",
+      "default": "#87CEEB"
+    },
+    {
+      "type": "color",
+      "id": "temp_color_cool",
+      "label": "Cool color",
+      "default": "#90EE90"
+    },
+    {
+      "type": "color",
+      "id": "temp_color_warm",
+      "label": "Warm color",
+      "default": "#FFD700"
+    },
+    {
+      "type": "color",
+      "id": "temp_color_hot",
+      "label": "Hot color",
+      "default": "#FF6347"
+    },
+    {
+      "type": "header",
+      "content": "Weather conditions"
+    },
+    {
+      "type": "text",
+      "id": "condition_1_label",
+      "label": "Condition 1 label",
+      "default": "Sunny"
+    },
+    {
+      "type": "range",
+      "id": "condition_1_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Condition 1 intensity",
+      "default": 80
+    },
+    {
+      "type": "text",
+      "id": "condition_2_label",
+      "label": "Condition 2 label",
+      "default": "Cloudy"
+    },
+    {
+      "type": "range",
+      "id": "condition_2_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Condition 2 intensity",
+      "default": 60
+    },
+    {
+      "type": "text",
+      "id": "condition_3_label",
+      "label": "Condition 3 label",
+      "default": "Rainy"
+    },
+    {
+      "type": "range",
+      "id": "condition_3_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Condition 3 intensity",
+      "default": 40
+    },
+    {
+      "type": "text",
+      "id": "condition_4_label",
+      "label": "Condition 4 label",
+      "default": "Stormy"
+    },
+    {
+      "type": "range",
+      "id": "condition_4_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Condition 4 intensity",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "condition_bar_color",
+      "label": "Condition bar color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "bar_border_radius",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Bar border radius",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Label size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "condition_label_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Condition label size",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Temperature bar height",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "condition_bar_height",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Condition bar height",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "condition_gap",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Condition gap",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Weather temperature bar"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

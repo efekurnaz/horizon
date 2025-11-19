@@ -8,8 +8,11 @@
   {{- block.shopify_attributes -}}
 >
   {% if shop.customer_accounts_enabled %}
-    {% render 'account-popover' %}
-    {% render 'account-drawer' %}
+    {% comment %} {% render 'account-popover' %}
+    {% render 'account-drawer' %} {% endcomment %}
+     <div class="account-actions" style="background-color: transparent !important;">
+     {% render 'account-button' %}
+    </div>
   {% endif %}
 
   {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
@@ -141,6 +144,7 @@
     flex-direction: column;
     padding-inline: var(--cart-drawer-padding);
     overflow-y: auto;
+    padding-top: .5rem;
 
     @media screen and (min-width: 750px) {
       padding-inline: var(--cart-drawer-padding-desktop);

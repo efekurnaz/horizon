@@ -9,7 +9,29 @@
 
 {% liquid
   assign block_settings = block.settings
-  assign plain_text = block_settings.text | strip_newlines | strip_html | strip
+  
+  # Calculate free shipping threshold for dynamic replacement in text
+  assign visitorCountry = localization.country.iso_code | handleize
+  assign freeShippingThreshold = shop.metaobjects.country[localization.country.iso_code].free_shipping_threshold | times: 100
+  
+  if visitorCountry != 'us'
+    assign freeShippingThreshold = all_products['international-free-shipping'].price
+  endif
+  
+  # Format threshold as money for display
+  assign freeShippingThresholdFormatted = freeShippingThreshold | money_without_trailing_zeros
+  
+  # Replace $148 or $148+ with calculated threshold in text
+  assign processed_text = block_settings.text
+  if processed_text contains '$148'
+    # Replace $148+ first (more specific pattern)
+    assign thresholdWithPlus = freeShippingThresholdFormatted | append: '+'
+    assign processed_text = processed_text | replace: '$148+', thresholdWithPlus
+    # Then replace remaining $148 instances
+    assign processed_text = processed_text | replace: '$148', freeShippingThresholdFormatted
+  endif
+  
+  assign plain_text = processed_text | strip_newlines | strip_html | strip
   assign text_width = width | default: block_settings.width
 
   if block_settings.font_size contains 'heading-lg' or block_settings.font_size contains 'heading-xl'
@@ -41,6 +63,9 @@
     endif
     if block_settings.background
       echo ' text-block--background '
+    endif
+    if block_settings.border
+      echo ' text-block--border '
     endif
     if is_rte
       echo ' rte '
@@ -87,7 +112,7 @@
   </div>
 {% elsif plain_text != blank %}
   <{{ element }} {{ attributes }}>
-    {{ block.settings.text }}
+    {{ processed_text }}
   </{{ element }}>
 {% endif %}
 
@@ -209,6 +234,10 @@
     padding-block-end: max(var(--text-padding), var(--padding-block-end, 0));
     padding-inline-start: max(var(--text-padding), var(--padding-inline-start, 0));
     padding-inline-end: max(var(--text-padding), var(--padding-inline-end, 0));
+  }
+
+  .text-block--border {
+    border: 1px solid currentColor;
   }
 
   .custom-color,

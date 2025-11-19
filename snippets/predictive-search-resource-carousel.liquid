@@ -4,15 +4,40 @@
   @param {string} title - The title of the carousel.
   @param {object} resources - The resources to display.
   @param {string} resource_type - The type of resource to display.
+  @param {boolean} filter_hidden - Whether to filter out collections with hide_from_search metafield.
 {%- enddoc -%}
 
 {% liquid
-  capture slides
+  assign visible_resources_count = 0
+  if filter_hidden and resource_type == 'collection'
     for resource in resources
-      capture children
-        render 'resource-card', resource_type: resource_type, resource: resource, image_aspect_ratio: '4 / 5', collection_thumbnails: 'multiple'
-      endcapture
-      render 'slideshow-slide', index: forloop.index0, children: children, class: 'predictive-search-results__card'
+      if resource.metafields.custom.hide_from_search == true
+        continue
+      endif
+      assign visible_resources_count = visible_resources_count | plus: 1
+    endfor
+  else
+    assign visible_resources_count = resources.size
+  endif
+
+  capture slides
+    assign slide_index = 0
+    for resource in resources
+      if filter_hidden and resource_type == 'collection'
+        if resource.metafields.custom.hide_from_search == true
+          continue
+        endif
+        capture children
+          render 'resource-card', resource_type: resource_type, resource: resource, image_aspect_ratio: '2 / 3', collection_thumbnails: 'multiple'
+        endcapture
+        render 'slideshow-slide', index: slide_index, children: children, class: 'predictive-search-results__card'
+        assign slide_index = slide_index | plus: 1
+      else
+        capture children
+          render 'resource-card', resource_type: resource_type, resource: resource, image_aspect_ratio: '2 / 3', collection_thumbnails: 'multiple'
+        endcapture
+        render 'slideshow-slide', index: forloop.index0, children: children, class: 'predictive-search-results__card'
+      endif
     endfor
   endcapture
 %}
@@ -26,7 +51,7 @@
       {{ title }}
     </h4>
 
-    {% if resources.size >= 4 %}
+    {% if visible_resources_count >= 4 %}
       {%- render 'slideshow-controls',
         show_arrows: true,
         icon_style: 'chevron',
@@ -37,7 +62,7 @@
 {% endcapture %}
 
 {% assign slideshow_class = 'predictive-search-results__list predictive-search-results__wrapper list-unstyled slideshow--single-media' %}
-{% if resources.size >= 4 %}
+{% if visible_resources_count >= 4 %}
   {% assign slideshow_class = 'predictive-search-results__list predictive-search-results__wrapper list-unstyled' %}
 {% endif %}
 
@@ -46,7 +71,7 @@
   header: header,
   infinite: false,
   slides: slides,
-  slide_count: resources.size,
+  slide_count: visible_resources_count,
   icon_style: 'chevron',
   slideshow_gutters: 'start end'
 %}

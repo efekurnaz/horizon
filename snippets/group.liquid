@@ -4,11 +4,12 @@
   @param {string} children - The DOM content of the group block.
   @param {object} settings - The settings of the group block.
   @param {string} shopify_attributes - String with Shopify attributes for the editor.
+  @param {object} [nested_blocks] - Nested blocks within the group block.
   @param {string} [class] - Custom classes for the group block.
   @param {string} [style] - Custom inline styles for the group block.
 
   @example
-  {% render 'group', children: children, settings: block.settings, shopify_attributes: block.shopify_attributes %}
+  {% render 'group', children: children, settings: block.settings, shopify_attributes: block.shopify_attributes, nested_blocks: block.blocks %}
 {%- enddoc -%}
 
 <div
@@ -20,6 +21,7 @@
     spacing-style
     size-style
     {% if settings.inherit_color_scheme == false %} color-{{ settings.color_scheme }}{% endif %}
+    {{ settings.class }}
     {{ class }}
   "
   style="
@@ -53,6 +55,12 @@
     {% if settings.toggle_overlay %}
       {% render 'overlay', settings: settings, layer: '0' %}
     {% endif %}
+    
+    {%- for nested_block in nested_blocks -%}
+      {%- if nested_block.type == 'badge' -%}
+        {% render 'badge', block: nested_block %}
+      {%- endif -%}
+    {%- endfor -%}
   </div>
 
   <div
@@ -86,5 +94,28 @@
   /* Needs the .group-block__link ~ to be specific enough to take effect. */
   .group-block__link ~ .group-block-content--design-mode {
     pointer-events: auto;
+  }
+
+  /* Mobile: Reduce padding for hero banner groups with bottom-left alignment */
+  @media screen and (max-width: 749px) {
+    /* Target group blocks with bottom-aligned content and reduce padding */
+    /* This brings hero banner text (like "Explore Slinky Rib" and "Explore Men") tighter to the bottom-left corner on mobile */
+    
+    /* Primary approach using :has() selector (supported in modern browsers) */
+    .group-block:has(.layout-panel-flex--column.group-block-content[style*="--vertical-alignment: flex-end"]),
+    .group-block:has(.layout-panel-flex--column.group-block-content[style*="--vertical-alignment-mobile: flex-end"]) {
+      /* Override padding CSS variables on the group block itself to reduce spacing */
+      --padding-block-end: max(16px, calc(var(--spacing-scale) * 20px)) !important;
+      --padding-inline-start: max(16px, calc(var(--spacing-scale) * 20px)) !important;
+    }
+
+    /* Fallback: Target group blocks with fill height that contain column-layout content */
+    /* This ensures the padding reduction applies even if :has() is not supported */
+    /* Note: This is a broader selector, but :has() should work in all modern browsers */
+    .group-block--height-fill:has(.layout-panel-flex--column) {
+      /* Reduce padding for hero banners on mobile - this will apply to bottom-aligned content */
+      --padding-block-end: max(16px, calc(var(--spacing-scale) * 20px)) !important;
+      --padding-inline-start: max(16px, calc(var(--spacing-scale) * 20px)) !important;
+    }
   }
 {% endstylesheet %}

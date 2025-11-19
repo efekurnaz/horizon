@@ -1,0 +1,20 @@
+{%- doc -%}
+  Returns appropriate button class based on variant parameter.
+  
+  @param {string} variant - Button variant: 'primary' or 'outline'
+  
+  @example
+  {% render 'button-variants', variant: 'primary' %}
+  {% render 'button-variants', variant: 'outline' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = variant | default: 'primary'
+  
+  if variant == 'outline'
+    echo 'button-secondary'
+  else
+    echo 'button'
+  endif
+-%}
+

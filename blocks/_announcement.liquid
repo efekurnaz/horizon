@@ -1,4 +1,18 @@
-{%- assign block_settings = block.settings -%}
+
+{%- liquid
+  assign block_settings = block.settings
+  
+  # Calculate free shipping threshold for use in announcement text
+  assign visitorCountry = localization.country.iso_code | handleize
+  assign freeShippingThreshold = shop.metaobjects.country[localization.country.iso_code].free_shipping_threshold | times: 100
+  
+  if visitorCountry != 'us'
+    assign freeShippingThreshold = all_products['international-free-shipping'].price
+  endif
+  
+  # Format threshold as money for display
+  assign freeShippingThresholdFormatted = freeShippingThreshold | money_without_trailing_zeros
+-%}
 {%- assign plain_text = block_settings.text | strip_newlines | strip_html | strip -%}
 {%- assign block_index = section.blocks | find_index: 'id', block.id -%}
 
@@ -25,7 +39,15 @@
     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
   >
     <p class="announcement-bar__text">
-      {{ block.settings.text }}
+      {%- liquid
+        # Process text and replace [threshold] placeholder with calculated value
+        assign announcement_text = block.settings.text
+        # Replace [threshold] placeholder with the formatted threshold
+        if announcement_text contains '[threshold]'
+          assign announcement_text = announcement_text | replace: '[threshold]', freeShippingThresholdFormatted
+        endif
+      -%}
+      {{ announcement_text }}
     </p>
 
     {% if block_settings.link != blank %}
@@ -132,7 +154,8 @@
       "type": "inline_richtext",
       "id": "text",
       "label": "t:settings.text",
-      "default": "t:text_defaults.shop_our_latest_arrivals"
+      "default": "t:text_defaults.shop_our_latest_arrivals",
+      "info": "Free shipping threshold is automatically calculated. Use [threshold] as a placeholder in your text (e.g., 'Free Shipping on Orders Over [threshold]'). The threshold varies by country (US uses metaobject, international uses product price)."
     },
     {
       "type": "url",
@@ -181,12 +204,24 @@
           "label": "10px"
         },
         {
+          "value": "0.6875rem",
+          "label": "11px"
+        },
+        {
           "value": "0.75rem",
           "label": "12px"
         },
         {
+          "value": "0.8125rem",
+          "label": "13px"
+        },
+        {
           "value": "0.875rem",
           "label": "14px"
+        },
+        {
+          "value": "0.9375rem",
+          "label": "15px"
         },
         {
           "value": "1rem",

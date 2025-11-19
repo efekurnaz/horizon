@@ -1,3 +1,5 @@
+
+
 {% render 'cart-products' %}
 
 {% stylesheet %}
@@ -60,6 +62,12 @@
       "id": "vendor",
       "label": "t:settings.vendor",
       "default": false
+    },
+    {
+      "type": "url",
+      "id": "continue_shopping_url",
+      "label": "Continue shopping URL",
+      "info": "URL for the continue shopping button when cart is empty. Defaults to all products collection if not set."
     },
     {
       "type": "header",

@@ -1,0 +1,373 @@
+<div class="section">
+  <div class="rivo-content-wrapper" id="rivo-membership-product-add">
+    <div class="rivo-lp-content">
+      <div class="rivo-membership-product-grid">
+        <div class="rivo-membership-product-grid-item rivo-membership-product-details">
+          <h2 class="rivo-membership-product-title">{{ section.settings.rivo_product_title }}</h2>
+          <p class="rivo-membership-product-price">{{ section.settings.rivo_product_price }}</p>
+          {% comment %} <hr class="product-info__separator"> {% endcomment %}
+          <p class="rivo-membership-product-description">{{ section.settings.rivo_product_description }}</p>
+
+          <div id="rivo-membership-product-benefits">
+            {% comment %}
+              App blocks for rewards/loyalty programs
+              This allows apps to inject content here dynamically
+            {% endcomment %}
+            {% for block in section.blocks %}
+              <div class="account-app-block" {{ block.shopify_attributes }}>
+                {% render block %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <button
+            type="button"
+            id="RivoMembershipButton-{{ section.id }}"
+            class="rivo-membership-product-button {{ section.settings.rivo_button_class }}"
+            style="background-color: {{ section.settings.rivo_button_bg }};"
+            data-product-image="{{ section.settings.rivo_product_image | image_url: width: 200 }}"
+          >
+            {{ section.settings.rivo_button_text }}
+          </button>
+        </div>
+        <div class="rivo-membership-product-grid-item rivo-membership-product-image">
+          {% if section.settings.rivo_product_image != blank %}
+            <img src="{{ section.settings.rivo_product_image | image_url: width: 1600, height: 1200, format: 'webp' }}"
+              alt="Nuuds Membership Product"
+              width="800"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            >
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+        .rivo-membership-product-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          {% comment %} gap: 5rem; {% endcomment %}
+          width: 100%;
+          margin: 0 auto;
+          align-items: start;
+          {% comment %} max-width: 1500px; {% endcomment %}
+        }
+
+        .rivo-membership-product-grid-item {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 1rem;
+          text-align: left;
+        }
+
+        .rivo-membership-product-image img {
+          width: 100%;
+          height: auto;
+          border-radius: var(--rounded);
+          object-fit: contain;
+          display: block;
+        }
+
+        .rivo-membership-product-details {
+          height: 100%; 
+        }
+
+        .rivo-membership-product-title {
+          color: var(--rivo-primary-color);
+          {% comment %} font-size: 3rem; {% endcomment %}
+          {% comment %} font-weight: 800; {% endcomment %}
+          line-height: 1.1;
+        }
+
+        .rivo-membership-product-price {
+          font-size: 16px;
+          font-weight: bold;
+          color: var(--rivo-primary-color);
+        }
+
+        .rivo-membership-product-description {
+          font-size: 14px;
+          color: var(--rivo-primary-color);
+          max-width: 450px;
+        }
+
+        .rivo-membership-product-button {
+          display: inline-block;
+          text-decoration: none;
+          border: none;
+          cursor: pointer;
+        }
+        
+        .rivo-membership-product-button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        @media (min-width: 768px) {
+          .rivo-membership-product-grid .button {
+            max-width: 250px;
+          }
+          .rivo-membership-product-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+          }
+        }
+
+        #rivo-membership-product-benefits {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+          padding: 0;
+        }
+
+        #rivo-membership-product-benefits .rivo-content-wrapper {
+          padding: 0;
+        }
+
+        #rivo-membership-product-benefits .rivo-card {
+          background: var(--rivo-secondary-color);
+          padding-top: 15px;
+          padding-bottom: 15px;
+          min-height: 35px;
+          justify-content: center;
+        }
+
+        #rivo-membership-product-benefits .rivo-lp-cards-container {
+          margin-top: 0;
+          margin-bottom: 0;
+        }
+
+        #rivo-membership-product-benefits .rivo-card-title {
+          font-size: 14px;
+        }
+
+        #rivo-membership-product-benefits .rivo-lp-section-title,
+        #rivo-membership-product-benefits .rivo-card-icon,
+        #rivo-membership-product-benefits .rivo-card-description {
+          display: none;
+        }
+
+
+    @media screen and (max-width: 1500px) {
+      #rivo-membership-product-benefits .rivo-card {
+        flex-basis: 45%;
+      }
+    }
+
+    @media screen and (max-width: 1000px) {
+      .rivo-membership-product-grid {
+        {% comment %} grid-template-columns: 1fr; {% endcomment %}
+        gap: 2rem;
+      }
+      #rivo-membership-product-benefits .rivo-card {
+        min-width: 100%;
+      }
+      .rivo-membership-product-image img {
+        max-height: 500px;
+      }
+    }
+  /* --- Hide the section for Members --- */
+  {% if customer and customer.tags contains 'Rivo Subscriber' %}
+    #rivo-membership-product-add {
+      display: none;
+    }
+  {% endif %}
+</style>
+
+<script type="module">
+  import { CartAddEvent } from '@theme/events';
+
+  // Product image from section settings (fallback for app-injected buttons)
+  const sectionProductImage = '{{ section.settings.rivo_product_image | image_url: width: 200 }}';
+
+  /**
+   * Reusable add-to-cart handler for both manual and app-injected buttons
+   * @param {HTMLElement} element - The button or link element
+   * @param {Event} event - The click event
+   */
+  async function handleAddToCart(element, event) {
+    event?.preventDefault();
+    
+    // Get original text and check if it's a button or link
+    const originalText = element.textContent.trim();
+    const isButton = element.tagName === 'BUTTON';
+    
+    // Prevent double clicks on buttons
+    if (isButton && element.disabled) return;
+    
+    // Check if membership is already in cart
+    const cartResponse = await fetch('/cart.js');
+    const cart = await cartResponse.json();
+    
+    const membershipInCart = cart.items.some(
+      (item) => 
+        item.variant_id === 47534406205691 && 
+        item.selling_plan_allocation?.selling_plan?.id === 4193943803
+    );
+
+    if (membershipInCart) {
+      // Show message that membership is already in cart
+      element.textContent = 'Already in cart!';
+      
+      setTimeout(() => {
+        element.textContent = originalText;
+      }, 2000);
+      
+      return;
+    }
+    
+    // Disable to prevent double clicks
+    if (isButton) {
+      element.disabled = true;
+    }
+    element.textContent = 'Adding...';
+    
+    try {
+      // Add to cart with selling plan
+      const response = await fetch('/cart/add.js', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: 47534406205691,
+          selling_plan: 4193943803,
+          quantity: 1
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to add to cart');
+      }
+      
+      // Trigger fly-to-cart animation
+      const cartIcon = document.querySelector('.header-actions__cart-icon');
+      // Use data attribute if available, otherwise use section image
+      const productImage = element.dataset.productImage || sectionProductImage;
+      
+      if (cartIcon && productImage) {
+        const flyToCartElement = document.createElement('fly-to-cart');
+        flyToCartElement.style.setProperty('background-image', `url(${productImage})`);
+        flyToCartElement.source = element;
+        flyToCartElement.destination = cartIcon;
+        document.body.appendChild(flyToCartElement);
+      }
+      
+      // Show success state
+      element.textContent = 'Added!';
+      
+      // Dispatch cart event to open drawer
+      document.dispatchEvent(new CartAddEvent({}, '47534406205691', {
+        source: 'rivo-membership-product',
+        itemCount: 1,
+      }));
+      
+      // Reset button after delay
+      setTimeout(() => {
+        element.textContent = originalText;
+        if (isButton) {
+          element.disabled = false;
+        }
+      }, 2000);
+      
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      element.textContent = 'Error - Try Again';
+      
+      // Reset button after delay
+      setTimeout(() => {
+        element.textContent = originalText;
+        if (isButton) {
+          element.disabled = false;
+        }
+      }, 2000);
+    }
+  }
+
+  // Apply to our manual button
+  const ourButton = document.getElementById('RivoMembershipButton-{{ section.id }}');
+  if (ourButton) {
+    ourButton.addEventListener('click', (e) => handleAddToCart(ourButton, e));
+  }
+
+  // Apply to app-injected buttons - convert links to buttons first
+  const appButtons = document.querySelectorAll('.rivo-hero-buttons .button');
+  appButtons.forEach(link => {
+    // Convert <a> to <button> to prevent navigation
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className;
+    button.textContent = link.textContent;
+    button.style.cssText = link.style.cssText;
+    
+    // Replace the link with the button
+    link.parentNode.replaceChild(button, link);
+    
+    // Attach event listener to the new button
+    button.addEventListener('click', (e) => handleAddToCart(button, e));
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Rivo: Join Banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "rivo_product_image",
+      "label": "Product Image"
+    },
+    {
+      "type": "text",
+      "id": "rivo_product_title",
+      "label": "Title",
+      "default": "Nuuds Membership"
+    },
+    {
+      "type": "text",
+      "id": "rivo_product_price",
+      "label": "Price",
+      "default": "$12.00"
+    },
+    {
+      "type": "textarea",
+      "id": "rivo_product_description",
+      "label": "Description",
+      "default": "Join our membership program for free shipping on all orders, 10% cashback, & more."
+    },
+    {
+      "type": "text",
+      "id": "rivo_button_text",
+      "label": "Button Text",
+      "default": "ADD TO CART"
+    },
+    {
+      "type": "text",
+      "id": "rivo_button_class",
+      "label": "Button CSS Class (Optional)",
+      "default": "button"
+    },
+    {
+      "type": "color",
+      "id": "rivo_button_bg",
+      "label": "Button Background",
+      "default": "#224B8A"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rivo: Join Banner",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

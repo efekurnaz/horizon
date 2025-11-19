@@ -1,8 +1,10 @@
+
+
 {% capture children %}
   {% content_for 'blocks' %}
 {% endcapture %}
 
-{% render 'group', children: children, settings: block.settings, shopify_attributes: block.shopify_attributes %}
+{% render 'group', children: children, settings: block.settings, shopify_attributes: block.shopify_attributes, nested_blocks: block.blocks %}
 
 {% schema %}
 {
@@ -17,6 +19,9 @@
     },
     {
       "type": "_divider"
+    },
+    {
+      "type": "badge"
     }
   ],
   "settings": [
@@ -249,9 +254,23 @@
         {
           "value": "custom",
           "label": "t:options.custom"
+        },
+        {
+          "value": "aspect-ratio",
+          "label": "Ratio"
         }
       ],
       "default": "fit"
+    },
+    {
+      "type": "range",
+      "id": "aspect_ratio_height",
+      "label": "Aspect Ratio",
+      "min": 0.3,
+      "max": 2.3,
+      "step": 0.1,
+      "default": 1.6,
+      "visible_if": "{{ block.settings.height == 'aspect-ratio' }}"
     },
     {
       "type": "range",
@@ -491,6 +510,12 @@
       "step": 1,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "text",
+      "id": "class",
+      "label": "Class",
+      "info": "Add custom classes to the group block"
     }
   ],
   "presets": [

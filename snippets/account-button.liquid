@@ -1,20 +1,53 @@
 {%- doc -%}
-  Renders an account button.
+  Renders an account button as a link to #rivo.
 
-  @param {string} [tag] - The tag to use
-  @param {string} [popover_id] - The id of the popover to target
-  @param {string} [popover_action] - The id of the popover to target
-  @param {string} [attributes] - Additional attributes to add to the tag
+  @param {string} [attributes] - Additional attributes to add to the link
 {%- enddoc -%}
 
-{%- assign tag = tag | default: 'button' -%}
-<{{ tag }}
+{% comment %}
+  Previous version - using button tag with popover:
+  {%- assign tag = tag | default: 'button' -%}
+  <{{ tag }}
+    class="account-button header-actions__action"
+    aria-label="{{ 'accessibility.account' | t }}"
+    {%- if popover_id -%}
+      popovertarget="{{ popover_id }}"
+      popovertargetaction="{{ popover_action | default: 'toggle' }}"
+    {%- endif -%}
+    ref="trigger"
+    {{ attributes }}
+  >
+    {%- if customer.has_avatar? -%}
+      {{ customer | avatar }}
+    {%- elsif customer.first_name or customer.email -%}
+      {%- liquid
+        assign initial = customer.email | first
+
+        if customer.first_name != blank
+          assign initial = customer.first_name | first
+        endif
+      -%}
+      <span
+        class="account-button__avatar"
+        aria-hidden="true"
+      >
+        {{- initial -}}
+      </span>
+    {%- else -%}
+      <span
+        class="account-button__icon"
+        aria-hidden="true"
+      >
+        {{- 'icon-account.svg' | inline_asset_content -}}
+      </span>
+    {%- endif -%}
+  </{{ tag }}>
+{% endcomment %}
+
+<a
+  href="#rivo"
   class="account-button header-actions__action"
   aria-label="{{ 'accessibility.account' | t }}"
-  {%- if popover_id -%}
-    popovertarget="{{ popover_id }}"
-    popovertargetaction="{{ popover_action | default: 'toggle' }}"
-  {%- endif -%}
   ref="trigger"
   {{ attributes }}
 >
@@ -42,7 +75,7 @@
       {{- 'icon-account.svg' | inline_asset_content -}}
     </span>
   {%- endif -%}
-</{{ tag }}>
+</a>
 
 {% stylesheet %}
   .account-button {

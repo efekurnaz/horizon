@@ -1,0 +1,780 @@
+{% liquid
+  comment
+    Simple product item for make-it-a-set drawer
+    Shows last image, title, price, and variant selector
+  endcomment
+
+  assign product_image = nil
+  if product.media and product.media.size > 0
+    assign product_image = product.media | last
+  elsif product.featured_image
+    assign product_image = product.featured_image
+  endif
+%}
+
+<div class="make-it-a-set-product-item {% if is_current %}make-it-a-set-product-item--current{% endif %}">
+  <!-- Product Image -->
+  {% if product_image %}
+    <div class="make-it-a-set-product-item__image">
+      {{ product_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: product_image.alt | default: product.title | escape }}
+    </div>
+  {% endif %}
+
+  <!-- Product Details -->
+  <div class="make-it-a-set-product-item__details">
+    <!-- Collection Label, Product Title, Price, and Reviews -->
+    <div class="make-it-a-set-product-item__info">
+      {% liquid
+        assign collection_metafield = product.metafields.custom.collection_label
+        assign collection_label = ''
+        assign product_title_display = product.title
+
+        # Always extract product title before the " | " if it exists
+        assign title_parts = product.title | split: ' | '
+        assign product_title_display = title_parts.first
+
+        # Get collection title from metafield
+        if collection_metafield and collection_metafield != blank
+          if collection_metafield.title and collection_metafield.title != blank
+            assign collection_label = collection_metafield.title
+          elsif collection_metafield.value and collection_metafield.value.title
+            assign collection_label = collection_metafield.value.title
+          else
+            # If metafield contains collection object directly
+            assign collection_label = collection_metafield.title
+          endif
+
+          # Remove collection label from the beginning of product title if it exists
+          if collection_label and collection_label != blank
+            assign collection_label_with_space = collection_label | append: ' '
+            if product_title_display contains collection_label_with_space
+              assign product_title_display = product_title_display | remove_first: collection_label_with_space
+            elsif product_title_display contains collection_label
+              assign product_title_display = product_title_display | remove_first: collection_label
+              # Remove any leading space after removing the collection label
+              assign product_title_display = product_title_display | strip
+            endif
+          endif
+        endif
+
+        # If no collection label is found, don't display anything
+        # (Removed fallback to vendor/brand name)
+      %}
+
+      {% if collection_label and collection_label != blank %}
+        <p class="make-it-a-set-product-item__brand">{{ collection_label }}</p>
+      {% endif %}
+
+      <div class="make-it-a-set-product-item__title-row">
+        <div class="make-it-a-set-product-item__title-container">
+          <h3 class="make-it-a-set-product-item__title">{{ product_title_display }}</h3>
+          {% comment %}Only show "Currently Viewing" label when explicitly set to true{% endcomment %}
+          {% if is_current == true %}
+            <span class="make-it-a-set-product-item__current-label">Currently Viewing</span>
+          {% endif %}
+        </div>
+        <div class="make-it-a-set-product-item__price">
+          {% render 'price', product_resource: product %}
+        </div>
+      </div>
+
+      {% comment %}
+      <!-- Reviews - temporarily commented out -->
+      {% liquid
+        assign rating = product.metafields.reviews.rating.value.rating
+        assign scale_max = product.metafields.reviews.rating.value.scale_max
+        assign rating_count = product.metafields.reviews.rating_count.value
+      %}
+
+      {%- if rating != blank and rating_count != blank -%}
+        {% liquid
+          assign star_count_rating = scale_max | default: 5
+          assign decimal_rating = 0
+          assign decimal = rating | modulo: 1
+
+          if decimal >= 0.3 and decimal <= 0.7
+            assign decimal_rating = 0.5
+          elsif decimal > 0.7
+            assign decimal_rating = 1
+          endif
+
+          assign decimal_rounded = decimal_rating | ceil
+          assign svg_filled_stars = rating | floor | plus: decimal_rounded
+        %}
+
+        <div class="make-it-a-set-product-item__reviews">
+          <svg
+            class="visually-hidden"
+            style="width: 0; height: 0;"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 32 32"
+            role="presentation"
+          >
+            <defs>
+              <linearGradient id="half-{{ product.id }}" x1="0" x2="100%" y1="0" y2="0">
+                <stop offset="50%" stop-color="var(--star-fill-color)"></stop>
+                <stop offset="50%" stop-color="rgb(var(--star-fill-color-rgb) / var(--opacity-20))"></stop>
+              </linearGradient>
+
+              <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" id="star-{{ product.id }}">
+                <path d="M31.547 12a.848.848 0 00-.677-.577l-9.427-1.376-4.224-8.532a.847.847 0 00-1.516 0l-4.218 8.534-9.427 1.355a.847.847 0 00-.467 1.467l6.823 6.664-1.612 9.375a.847.847 0 001.23.893l8.428-4.434 8.432 4.432a.847.847 0 001.229-.894l-1.615-9.373 6.822-6.665a.845.845 0 00.214-.869z" />
+              </symbol>
+            </defs>
+          </svg>
+
+          <div class="make-it-a-set-rating" aria-label="Rating: {{ rating }} out of {{ scale_max }}">
+            <svg
+              class="make-it-a-set-star filled-star"
+              viewBox="0 0 32 32"
+              role="presentation"
+            >
+              <use xlink:href="#star-{{ product.id }}"></use>
+            </svg>
+            <span class="make-it-a-set-rating-value">{{ rating | round: 1 }}</span>
+          </div>
+
+          <span class="make-it-a-set-rating-separator">|</span>
+
+          <p class="make-it-a-set-rating-count">
+            {{ rating_count }} {{ 'content.reviews' | t }}
+          </p>
+        </div>
+      {%- endif -%}
+      {% endcomment %}
+    </div>
+
+    <!-- Variant Selector -->
+    {% unless product.has_only_default_variant %}
+      {% liquid
+        assign button_background_brightness = section.settings.color_scheme.settings.foreground | color_brightness
+        if button_background_brightness < 105
+          assign strikethrough_color_mix = '#000'
+        else
+          assign strikethrough_color_mix = '#fff'
+        endif
+      %}
+      <div class="make-it-a-set-variant-picker">
+        <variant-picker
+          class="variant-picker variant-picker--left"
+          style="--color-strikethrough-mix: {{ strikethrough_color_mix }};"
+          data-product-id="{{ product.id }}"
+          data-product-url="{{ product.url }}"
+          data-drawer-isolated="true"
+        >
+          <form class="variant-picker__form">
+            {%- for product_option in product.options_with_values -%}
+              {%- liquid
+                assign swatch_count = product_option.values | map: 'swatch' | compact | size
+                assign variant_style = 'buttons'
+
+                if swatch_count > 0
+                  assign variant_style = 'swatch'
+                endif
+
+                # Calculate equal width for buttons
+                if variant_style == 'buttons'
+                  assign fieldset_id = 'drawer-' | append: product.id | append: '-' | append: product_option.name | handleize
+                  assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
+                  assign longest_value = 0
+                endif
+                assign option_name_downcase = product_option.name | downcase
+              -%}
+
+              <fieldset class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--equal-width-buttons{% endif %}"
+                {{ option_id_attribute }}
+              >
+                <legend class="variant-option__legend-row">
+                  <span>
+                    {{ product_option.name | escape -}}
+                    {%- if variant_style == 'swatch' -%}
+                      <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+                    {%- endif %}
+                  </span>
+                  {% if option_name_downcase == 'size' %}
+                    <button
+                      type="button"
+                      class="variant-picker__size-guide-link button-unstyled"
+                      on:click="#SizeGuideDrawer-{{ section.id }}-drawer/open"
+                      aria-haspopup="dialog"
+                      style="justify-self: end; text-align: right; color: var(--color-foreground); text-decoration: underline; font: inherit; cursor: pointer;"
+                    >
+                      Size Guide
+                    </button>
+                  {% endif %}
+                </legend>
+
+                {%- for product_option_value in product_option.values -%}
+                  {% if product_option_value.size > longest_value and option_id_attribute %}
+                    {% assign longest_value = product_option_value.size %}
+                  {% endif %}
+                  <label class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}">
+                    <input
+                      type="radio"
+                      name="{{ product_option.name | escape }}-drawer-{{ product.id }}"
+                      value="{{ product_option_value | escape }}"
+                      {% if product_option_value.available == false %}
+                        aria-disabled="true"
+                      {% endif %}
+                      {% comment %}Check if this option value matches the current variant{% endcomment %}
+                      {% assign selected_variant = product.selected_or_first_available_variant %}
+                      {% assign option_index = forloop.parentloop.index0 %}
+                      {% if selected_variant and selected_variant.options[option_index] == product_option_value %}
+                        checked
+                      {% endif %}
+                      data-option-value-id="{{ product_option_value.id }}"
+                      data-option-available="{{ product_option_value.available }}"
+                      data-connected-product-url="{{ product_option_value.product_url }}"
+                    >
+                    {% if variant_style == 'swatch' %}
+                      {% render 'swatch', swatch: product_option_value.swatch, mode: 'unscaled' %}
+                    {% else %}
+                      <span class="variant-option__button-label__text">{{ product_option_value | escape }}</span>
+                    {% endif %}
+                    {% render 'strikethrough-variant', product_option: product_option_value %}
+                  </label>
+                {%- endfor -%}
+              </fieldset>
+              {% if option_id_attribute %}
+                {% style %}
+                  [data-option-id="{{ fieldset_id }}"] {
+                    --variant-ch: {{ longest_value }}ch;
+                  }
+                {% endstyle %}
+              {% endif %}
+            {%- endfor -%}
+
+            <script type="application/json">
+              {{ product.selected_or_first_available_variant | json }}
+            </script>
+            
+            <!-- Hidden variant ID input for add to cart functionality -->
+            <input
+              type="hidden"
+              name="id"
+              value="{{ product.selected_or_first_available_variant.id }}"
+              class="variant-id-input"
+            >
+          </form>
+        </variant-picker>
+
+        <!-- Size Guide Drawer - matches main variant picker exactly -->
+        {% if option_name_downcase == 'size' %}
+          <size-guide-drawer
+            id="SizeGuideDrawer-{{ section.id }}-drawer"
+            class="size-guide-drawer"
+          >
+            <dialog
+              ref="dialog"
+              class="size-guide__dialog dialog-modal dialog-drawer"
+              scroll-lock
+            >
+              <div class="size-guide__inner">
+                <div class="size-guide__header">
+                  {% liquid
+                    assign size_guide_meta = product.metafields.custom.size_guides
+                    assign sg_entry = nil
+                    if size_guide_meta != blank
+                      assign sg_value = size_guide_meta.value
+                      if sg_value != blank
+                        if sg_value.first
+                          assign sg_entry = sg_value.first
+                        else
+                          assign sg_entry = sg_value
+                        endif
+                      endif
+                    endif
+                  %}
+                  <h3 class="size-guide__title">{{ 'Size Guide' | escape }}</h3>
+                  <button
+                    type="button"
+                    class="button close-button size-guide__close button-unstyled"
+                    aria-label="{{ 'actions.close_dialog' | t }}"
+                    on:click="size-guide-drawer/close"
+                    style="position: absolute; top: 0.25rem; right: 0;"
+                  >
+                    <span class="svg-wrapper">{{- 'icon-close.svg' | inline_asset_content -}}</span>
+                  </button>
+                </div>
+
+                <div class="size-guide__content">
+                  <h4 class="size-guide__section-title">{{ 'How to measure' | escape }}</h4>
+
+                  <div class="size-guide__measurements">
+                    <div class="size-guide__measure">
+                      <h4>Bust</h4>
+                      <div class="rte">Measure around the fullest part of your bust.</div>
+                    </div>
+                    <div class="size-guide__measure">
+                      <h4>Waist</h4>
+                      <div class="rte">Measure around your natural waistline.</div>
+                    </div>
+                    <div class="size-guide__measure">
+                      <h4>Hips</h4>
+                      <div class="rte">Measure around the fullest part of your hips.</div>
+                    </div>
+                  </div>
+                  <div class="size-guide__divider" aria-hidden="true"></div>
+                  {% liquid
+                    assign sg_in = ''
+                    assign sg_cm = ''
+                    assign sg_image = nil
+                    if sg_entry
+                      assign sg_in = sg_entry.size_guide.inch | default: sg_entry.inch
+                      assign sg_cm = sg_entry.size_guide.cms | default: sg_entry.cms
+                      assign sg_image = sg_entry.size_guide.image | default: sg_entry.image
+                      assign sg_title = sg_entry.size_guide.title | default: sg_entry.title
+                    endif
+                  %}
+
+                  {% if sg_title %}
+                    <h4 class="size-guide__section-title">{{ sg_title | escape }}</h4>
+                  {% endif %}
+
+                  <div class="size-guide__units">
+                    <button
+                      type="button"
+                      class="size-guide__unit-btn is-active"
+                      on:click="size-guide-drawer/setUnit?unit=IN"
+                      aria-pressed="true"
+                    >IN</button>
+                    <button
+                      type="button"
+                      class="size-guide__unit-btn"
+                      on:click="size-guide-drawer/setUnit?unit=CM"
+                      aria-pressed="false"
+                    >CM</button>
+                  </div>
+
+                  {% liquid
+                    assign sg_in_html = ''
+                    assign sg_cm_html = ''
+
+                    assign in_page = nil
+                    assign cm_page = nil
+
+                    if sg_entry
+                      if sg_entry.size_guide.inch.value
+                        assign in_page = sg_entry.size_guide.inch.value
+                      elsif sg_entry.inch and sg_entry.inch.value
+                        assign in_page = sg_entry.inch.value
+                      endif
+
+                      if sg_entry.size_guide.cms.value
+                        assign cm_page = sg_entry.size_guide.cms.value
+                      elsif sg_entry.cms and sg_entry.cms.value
+                        assign cm_page = sg_entry.cms.value
+                      endif
+                    endif
+
+                    if in_page and in_page.content != blank
+                      assign sg_in_html = in_page.content
+                    elsif sg_in and sg_in.content != blank
+                      assign sg_in_html = sg_in.content
+                    elsif sg_in and sg_in.body_html != blank
+                      assign sg_in_html = sg_in.body_html
+                    else
+                      assign sg_in_html = sg_in
+                    endif
+
+                    if cm_page and cm_page.content != blank
+                      assign sg_cm_html = cm_page.content
+                    elsif sg_cm and sg_cm.content != blank
+                      assign sg_cm_html = sg_cm.content
+                    elsif sg_cm and sg_cm.body_html != blank
+                      assign sg_cm_html = sg_cm.body_html
+                    else
+                      assign sg_cm_html = sg_cm
+                    endif
+                  %}
+
+                  <div class="size-guide__tables">
+                    <div class="size-guide__table" data-unit="IN">{{ sg_in_html }}</div>
+                    <div class="size-guide__table" data-unit="CM" hidden>{{ sg_cm_html }}</div>
+                  </div>
+                </div>
+              </div>
+            </dialog>
+          </size-guide-drawer>
+        {% endif %}
+      </div>
+    {% endunless %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .make-it-a-set-product-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-md);
+  }
+
+  .make-it-a-set-product-item__image {
+    width: 70%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--style-border-radius);
+    background-color: var(--color-background-secondary);
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .make-it-a-set-product-item__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .make-it-a-set-product-item__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-md);
+  }
+
+  .make-it-a-set-product-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-xs);
+  }
+
+  .make-it-a-set-product-item__brand {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+    font-weight: 500;
+  }
+
+  .make-it-a-set-product-item__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--gap-sm);
+  }
+
+  .make-it-a-set-product-item__title-container {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    flex: 1;
+  }
+
+  .make-it-a-set-product-item__title {
+    margin: 0;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-foreground);
+    line-height: 1.3;
+  }
+
+  .make-it-a-set-product-item__current-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-foreground);
+    border: var(--style-border-width) solid var(--color-border);
+    padding: var(--padding-2xs) var(--padding-xs);
+    border-radius: var(--style-border-radius);
+    white-space: nowrap;
+    font-weight: 400;
+  }
+
+  .make-it-a-set-product-item__price {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-foreground);
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* Reviews styling - matches review block */
+  .make-it-a-set-product-item__reviews {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    flex-wrap: wrap;
+    --star-fill-color: var(--color-primary);
+    --star-fill-color-rgb: var(--color-primary-rgb);
+  }
+
+  .make-it-a-set-rating {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-3xs);
+  }
+
+  .make-it-a-set-star {
+    height: calc(var(--font-size-sm) * 1.1);
+    fill: rgb(var(--star-fill-color-rgb) / var(--opacity-20));
+  }
+
+  .make-it-a-set-star.filled-star {
+    fill: var(--star-fill-color);
+  }
+
+  .make-it-a-set-rating-value {
+    color: var(--color-foreground);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+  }
+
+  .make-it-a-set-rating-separator {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-20));
+    padding-left: calc(var(--padding-xs) / 2);
+    padding-right: var(--padding-xs);
+    font-size: var(--font-size-sm);
+  }
+
+  .make-it-a-set-rating-count {
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+    margin: 0;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+  }
+
+  /* Variant picker styling for drawer */
+  .make-it-a-set-variant-picker {
+    margin-top: var(--margin-md);
+  }
+
+  /* Prevent overlap with divider for second product */
+  .make-it-a-set-section-divider + .make-it-a-set-product-item .make-it-a-set-variant-picker {
+    margin-top: var(--margin-lg);
+  }
+
+  .make-it-a-set-variant-picker .variant-picker {
+    width: 100%;
+  }
+
+  .make-it-a-set-variant-picker .variant-picker__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-md);
+    width: 100%;
+  }
+
+  .make-it-a-set-variant-picker .variant-option__legend-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: var(--gap-md);
+    width: 100%;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    margin-bottom: var(--margin-sm);
+    height: min-content !important;
+  }
+
+  @media screen and (max-width: 749px) {
+    .make-it-a-set-variant-picker .variant-option__legend-row {
+      grid-template-columns: 1fr auto;
+      gap: var(--gap-sm);
+    }
+  }
+
+  .make-it-a-set-variant-picker .variant-picker__size-guide-link {
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .make-it-a-set-variant-picker .variant-option {
+    --options-border-radius: var(--variant-picker-button-radius);
+    --options-border-width: var(--variant-picker-button-border-width);
+    --variant-option-padding-inline: var(--padding-md);
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-sm);
+  }
+
+  .make-it-a-set-variant-picker .variant-option--swatches {
+    --options-border-radius: var(--variant-picker-swatch-radius);
+    width: 100%;
+  }
+
+  .make-it-a-set-variant-picker .variant-option--buttons legend {
+    padding: 0;
+    margin-block-end: var(--margin-xs);
+  }
+
+  .make-it-a-set-variant-picker .variant-option__swatch-value {
+    padding-inline-start: var(--padding-xs);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  /* Equal width buttons for size options */
+  .make-it-a-set-variant-picker .variant-option--equal-width-buttons {
+    --variant-min-width: clamp(28px, calc(var(--variant-option-padding-inline) * 1.2 + var(--variant-ch) * 0.7), 50px);
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--variant-min-width), 1fr));
+    gap: var(--gap-3xs);
+  }
+
+  @media screen and (max-width: 749px) {
+    .make-it-a-set-variant-picker .variant-option--equal-width-buttons {
+      --variant-min-width: clamp(24px, calc(var(--variant-option-padding-inline) * 1 + var(--variant-ch) * 0.6), 40px);
+      gap: var(--gap-4xs);
+      width: 100%;
+    }
+  }
+
+  .make-it-a-set-variant-picker .variant-option--equal-width-buttons .variant-option__button-label {
+    min-width: var(--variant-min-width);
+    padding-block: var(--padding-2xs);
+    padding-inline: var(--padding-xs);
+    font-size: var(--font-size-sm);
+    min-height: 36px;
+    aspect-ratio: unset;
+  }
+
+  @media screen and (max-width: 749px) {
+    .make-it-a-set-variant-picker .variant-option--equal-width-buttons .variant-option__button-label {
+      padding-block: var(--padding-3xs);
+      padding-inline: var(--padding-2xs);
+      font-size: var(--font-size-xs);
+      min-height: 32px;
+    }
+  }
+
+  .make-it-a-set-variant-picker .variant-option--equal-width-buttons .variant-option__button-label__text {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Size guide drawer styles - matches main variant picker exactly */
+  size-guide-drawer {
+    display: contents;
+  }
+
+  .size-guide__dialog {
+    min-height: 100dvh;
+    position: fixed;
+    border-radius: 0;
+    width: var(--sidebar-width);
+    max-width: 95vw;
+    height: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-left: var(--style-border-drawer);
+    box-shadow: var(--shadow-drawer);
+    background-color: var(--color-background);
+  }
+
+  .size-guide__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .size-guide__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    border-bottom: var(--style-border-width) solid var(--color-border);
+    background-color: var(--color-background);
+  }
+
+  @media screen and (min-width: 750px) {
+    .size-guide__header {
+      padding: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  .size-guide__content {
+    --size-guide-gap: var(--gap-xl);
+    padding-inline: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    padding-block-start: var(--size-guide-gap);
+    display: grid;
+    gap: var(--size-guide-gap);
+  }
+
+  @media screen and (min-width: 750px) {
+    .size-guide__content {
+      padding-inline: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  .size-guide__divider {
+    height: 1px;
+    background: var(--color-border);
+    width: 100%;
+    margin: 0;
+  }
+
+  .size-guide__section-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .size-guide__title {
+    margin: 0;
+  }
+
+  .size-guide__content h4 {
+    margin: 0 0 var(--margin-sm);
+  }
+
+  .size-guide__content p {
+    margin: 0 0 var(--margin-md);
+  }
+
+  .size-guide__units {
+    display: inline-flex;
+    gap: var(--gap-sm);
+    margin: 0;
+  }
+
+  .size-guide__tables {
+    margin: 0;
+  }
+
+  .size-guide__content > *:first-child {
+    margin-top: 0;
+  }
+
+  .size-guide__tables table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+  }
+
+  .size-guide__tables thead th {
+    text-align: left;
+  }
+
+  .size-guide__tables th,
+  .size-guide__tables td {
+    padding: var(--padding-sm) var(--padding-md);
+    border-bottom: var(--style-border-width) solid var(--color-border);
+  }
+
+  .size-guide__tables tbody tr:nth-child(odd) {
+    background-color: rgb(var(--color-foreground-rgb) / 0.04);
+  }
+
+  .size-guide__measurements {
+    display: grid;
+    gap: var(--gap-md);
+  }
+
+  .size-guide__unit-btn {
+    border: var(--style-border-width) solid var(--color-border);
+    padding: var(--padding-xs) var(--padding-md);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    border-radius: var(--style-border-radius-buttons-secondary);
+    cursor: pointer;
+  }
+
+  .size-guide__unit-btn.is-active {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-color: var(--color-foreground);
+  }
+
+  .size-guide__tables {
+    overflow: auto;
+  }
+{% endstylesheet %}

@@ -110,7 +110,8 @@
     <div>
       <a
         href="{{ link.url }}"
-        class="mega-menu__link {% if link.links != blank %}mega-menu__link--parent{% endif %}"
+        class="mega-menu__link mega-menu__link--parent{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} mega-menu__link--last-chance{% endif %}"
+        {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
       >
         {% if menu_content_type == 'collection_images' %}
           {%- capture collection_image_sizes -%}
@@ -133,7 +134,8 @@
           {% render 'link-featured-image', link: link, class: 'mega-menu__link-image', sizes: collection_image_sizes %}
         {% endif %}
         <span
-          class="mega-menu__link-title"
+          class="mega-menu__link-title{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} mega-menu__link-title--last-chance{% endif %}"
+          {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
         >
           {{- link.title -}}
         </span>
@@ -141,11 +143,16 @@
       {% if link.links != blank %}
         <ul
           class="list-unstyled"
-          {% if should_break_columns %}
-            style="column-count: {{ column_span }};"
-          {% endif %}
+            style="{% if should_break_columns %}column-count: {{ column_span }};{% endif %} padding-left: 8px;"
         >
           {% for childLink in link.links %}
+            {% liquid
+              assign parent_link_title_lower = link.title | downcase
+              assign show_badges_for_grandchildren = false
+              if parent_link_title_lower == 'drops'
+                assign show_badges_for_grandchildren = true
+              endif
+            %}
             {% assign break_after_modulo = forloop.index | modulo: links_before_wrap %}
             <li
               {% if break_after_modulo == 0 and should_break_columns %}
@@ -154,9 +161,15 @@
             >
               <a
                 href="{{ childLink.url }}"
-                class="mega-menu__link"
+                class="mega-menu__link{% if childLink.type == 'collection_link' and childLink.object.handle == 'last-chance' %} mega-menu__link--last-chance{% endif %}"
+                {% if childLink.type == 'collection_link' and childLink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
               >
-                <span class="mega-menu__link-title">{{- childLink.title -}}</span>
+                <span class="mega-menu__link-title  test-link{% if childLink.type == 'collection_link' and childLink.object.handle == 'last-chance' %} mega-menu__link-title--last-chance{% endif %}" {% if childLink.type == 'collection_link' and childLink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>
+                  {{- childLink.title -}}
+                  {% if show_badges_for_grandchildren %}
+                    {% render 'nav-badge', link_title: childLink.title, new_links: new_links_array, coming_soon_links: coming_soon_links_array, early_access_links: early_access_links_array %}
+                  {% endif %}
+                </span>
               </a>
             </li>
           {% endfor %}

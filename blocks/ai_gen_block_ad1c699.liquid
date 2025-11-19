@@ -1,0 +1,39 @@
+{% doc %}
+  @prompt
+    vertical line, like our horizontal line block, cute but no settings is needed, it should just fill the available height
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-vertical-line-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 100px;
+  }
+
+  .ai-vertical-line-element-{{ ai_gen_id }} {
+    width: 1px;
+    height: 100%;
+    background-color: #d3cec5;
+    flex-shrink: 0;
+  }
+{% endstyle %}
+
+<div class="ai-vertical-line-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-vertical-line-element-{{ ai_gen_id }}"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Vertical line",
+  "presets": [
+    {
+      "name": "Vertical line"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

@@ -247,8 +247,14 @@ class QuickAddDialog extends DialogComponent {
 
     if (!anchorElement) return;
 
-    if (viewMoreDetailsLink) viewMoreDetailsLink.href = anchorElement.href;
-    if (mobileProductTitle) mobileProductTitle.href = anchorElement.href;
+    if (viewMoreDetailsLink) {
+      viewMoreDetailsLink.href = anchorElement.href;
+      viewMoreDetailsLink.textContent = anchorElement.textContent;
+    }
+    if (mobileProductTitle) {
+      mobileProductTitle.href = anchorElement.href;
+      mobileProductTitle.textContent = anchorElement.textContent;
+    }
   };
 
   #handleDialogClose = () => {

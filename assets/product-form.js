@@ -259,14 +259,30 @@ class ProductFormComponent extends Component {
             }, 5000);
           }
 
-          this.dispatchEvent(
-            new CartAddEvent({}, id.toString(), {
-              source: 'product-form-component',
-              itemCount: Number(formData.get('quantity')) || Number(this.dataset.quantityDefault),
-              productId: this.dataset.productId,
-              sections: response.sections,
+          // Fetch cart data to include in event
+          fetch('/cart.js')
+            .then((cartResponse) => cartResponse.json())
+            .then((cart) => {
+              this.dispatchEvent(
+                new CartAddEvent(cart, id.toString(), {
+                  source: 'product-form-component',
+                  itemCount: Number(formData.get('quantity')) || Number(this.dataset.quantityDefault),
+                  productId: this.dataset.productId,
+                  sections: response.sections,
+                })
+              );
             })
-          );
+            .catch(() => {
+              // Fallback if cart fetch fails
+              this.dispatchEvent(
+                new CartAddEvent({}, id.toString(), {
+                  source: 'product-form-component',
+                  itemCount: Number(formData.get('quantity')) || Number(this.dataset.quantityDefault),
+                  productId: this.dataset.productId,
+                  sections: response.sections,
+                })
+              );
+            });
         }
       })
       .catch((error) => {
@@ -303,23 +319,30 @@ class ProductFormComponent extends Component {
 
     const { variantId, addToCartButtonContainer } = this.refs;
 
+    const currentAddToCartContent = addToCartButtonContainer?.querySelector('[ref="addToCartContent"]');
+    const newAddToCartContent = event.detail.data.html.querySelector('[ref="addToCartContent"]');
     const currentAddToCartButton = addToCartButtonContainer?.refs.addToCartButton;
     const newAddToCartButton = event.detail.data.html.querySelector('[ref="addToCartButton"]');
 
-    if (!currentAddToCartButton) return;
-
-    // Update the button state
-    if (event.detail.resource == null || event.detail.resource.available == false) {
-      addToCartButtonContainer.disable();
-      this.refs.acceleratedCheckoutButtonContainer?.setAttribute('hidden', 'true');
-    } else {
-      addToCartButtonContainer.enable();
-      this.refs.acceleratedCheckoutButtonContainer?.removeAttribute('hidden');
+    // Update the entire add to cart content (includes membership gate)
+    if (currentAddToCartContent && newAddToCartContent) {
+      morph(currentAddToCartContent, newAddToCartContent);
+    } else if (currentAddToCartButton && newAddToCartButton) {
+      // Fallback to just morphing the button if content wrapper doesn't exist
+      morph(currentAddToCartButton, newAddToCartButton);
     }
 
-    // Update the add to cart button text and icon
-    if (newAddToCartButton) {
-      morph(currentAddToCartButton, newAddToCartButton);
+    if (!currentAddToCartButton && !newAddToCartButton) return;
+
+    // Update the button state (if button exists)
+    if (currentAddToCartButton) {
+      if (event.detail.resource == null || event.detail.resource.available == false) {
+        addToCartButtonContainer.disable();
+        this.refs.acceleratedCheckoutButtonContainer?.setAttribute('hidden', 'true');
+      } else {
+        addToCartButtonContainer.enable();
+        this.refs.acceleratedCheckoutButtonContainer?.removeAttribute('hidden');
+      }
     }
 
     // Update the variant ID

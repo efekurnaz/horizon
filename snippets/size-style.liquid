@@ -18,6 +18,9 @@
   {{- settings.custom_height }}%;
 {%- elsif settings.height == 'fill' -%}
   --size-style-height: 100%;
+{%- elsif settings.height == 'aspect-ratio' -%}
+  --size-style-height: auto;
+  --size-style-aspect-ratio: {{ settings.aspect_ratio_height }};
 {%- else -%}
   --size-style-height: {{ settings.height }};
 {%- endif -%}

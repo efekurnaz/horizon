@@ -1,0 +1,257 @@
+{%- doc -%}
+  This block displays an affiliate link copy button for logged-in users with Social Snowball affiliate codes.
+  Intended for product-form.liquid block.
+  Only visible to customers with the social_snowball.affiliate_code metafield.
+{%- enddoc -%}
+
+{% if customer and customer.metafields.social_snowball.affiliate_code %}
+  {% liquid
+    assign affiliate_code = customer.metafields.social_snowball.affiliate_code
+    assign discount_amount = customer.metafields.social_snowball.affiliate_discount_amount
+    assign commission_amount = customer.metafields.social_snowball.affiliate_commission_amount
+    assign product = closest.product
+    assign variant = product.selected_or_first_available_variant
+    assign sale_price = variant.price | divided_by: 100.0
+
+    if discount_amount > 0
+      assign discount_multiplier = 100 | minus: discount_amount | divided_by: 100.0
+      assign discounted_price = sale_price | times: discount_multiplier
+      assign commission_dollar = discounted_price | times: commission_amount | divided_by: 100.0
+    else
+      assign commission_dollar = sale_price | times: commission_amount | divided_by: 100.0
+    endif
+
+    assign commission_cents = commission_dollar | times: 100 | round
+    assign commission_formatted = commission_cents | money_without_currency | remove: ','
+  %}
+
+  <div class="affiliate-link-wrapper spacing-style" style="{% render 'spacing-style', settings: block.settings %}" {{ block.shopify_attributes }}>
+    <div class="affiliate-code">
+      Code: <strong>{{ affiliate_code }}</strong>
+    </div>
+
+    <h2>
+      Earn <strong>${{ commission_formatted }}</strong> per Sale
+    </h2>
+    <p class="affiliate-details">
+      {% if discount_amount > 0 %}
+        <span>{{ discount_amount }}% discount applied</span>
+        <span class="affiliate-bullet">•</span>
+      {% endif %}
+      <span>{{ commission_amount }}% commission</span>
+    </p>
+
+    <div class="affiliate-actions">
+      <button type="button" class="affiliate-copy-button button button-secondary" data-affiliate-code="{{ affiliate_code }}">
+        <span class="svg-wrapper affiliate-copy-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </span>
+        <span class="svg-wrapper affiliate-check-icon" style="display: none;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </span>
+        <span class="affiliate-button-text">Copy Commissionable Link</span>
+      </button>
+      <button type="button" class="affiliate-learn-more button-link" on:click="#AffiliateExplainerDrawer-{{ section.id }}/open">
+        Learn More
+      </button>
+    </div>
+  </div>
+
+  {% render 'affiliate-explainer-drawer', section_id: section.id %}
+
+  <style>
+    .affiliate-link-wrapper {
+      border: var(--style-border-width) solid var(--color-border);
+      border-radius: var(--style-border-radius);
+      padding: var(--padding-lg);
+      margin-top: 0;
+      background-color: var(--color-background);
+      position: relative;
+    }
+
+    .affiliate-code {
+      position: absolute;
+      top: var(--padding-lg);
+      right: var(--padding-lg);
+      font-size: 11px;
+      color: rgb(var(--color-foreground-rgb) / 0.7);
+    }
+
+    .affiliate-code strong {
+      font-weight: 700;
+      color: var(--color-foreground);
+    }
+
+    .affiliate-link-wrapper h2 {
+      margin: 0 0 var(--margin-xs) 0;
+      font-size: var(--font-size-base);
+      font-weight: 400;
+      color: var(--color-foreground);
+      padding-right: 120px;
+    }
+
+    .affiliate-link-wrapper h2 strong {
+      font-weight: 700;
+    }
+
+    .affiliate-details {
+      margin: 0 0 var(--margin-md) 0;
+      color: rgb(var(--color-foreground-rgb) / 0.7);
+      line-height: 1.5;
+      font-size: var(--font-size-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .affiliate-bullet {
+      opacity: 0.5;
+    }
+
+    .affiliate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+    }
+
+    .affiliate-copy-button {
+      width: 100%;
+      padding-inline: var(--padding-4xl);
+      padding-block: var(--padding-lg);
+      height: var(--height-buy-buttons);
+      text-transform: var(--button-text-case-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .affiliate-copy-button .svg-wrapper {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .affiliate-copy-button .svg-wrapper svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .affiliate-learn-more {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--color-foreground);
+      font-size: var(--font-size-sm);
+      text-decoration: underline;
+      cursor: pointer;
+      transition: opacity var(--animation-speed) var(--animation-easing);
+      text-align: center;
+    }
+
+    .affiliate-learn-more:hover {
+      opacity: 0.7;
+    }
+  </style>
+
+  <script>
+    (function() {
+      const button = document.querySelector('.affiliate-copy-button[data-affiliate-code="{{ affiliate_code }}"]');
+      if (!button) return;
+
+      const buttonText = button.querySelector('.affiliate-button-text');
+      const copyIcon = button.querySelector('.affiliate-copy-icon');
+      const checkIcon = button.querySelector('.affiliate-check-icon');
+      const originalText = buttonText.textContent;
+
+      button.addEventListener('click', function() {
+        const affiliateCode = this.dataset.affiliateCode;
+        const currentUrl = window.location.href.split('?')[0];
+        const affiliateUrl = `${currentUrl}?snowball=${affiliateCode}`;
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(affiliateUrl).then(function() {
+          // Change text and icon
+          buttonText.textContent = 'Link Copied to Clipboard';
+          copyIcon.style.display = 'none';
+          checkIcon.style.display = 'flex';
+
+          // Revert back to original text and icon after 2 seconds
+          setTimeout(function() {
+            buttonText.textContent = originalText;
+            checkIcon.style.display = 'none';
+            copyIcon.style.display = 'flex';
+          }, 2000);
+        }).catch(function(err) {
+          console.error('Failed to copy: ', err);
+        });
+      });
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Affiliate Link Copy",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Affiliate Link Copy",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

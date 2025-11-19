@@ -1,3 +1,5 @@
+
+
 {% assign block_settings = block.settings %}
 
 {%- if block_settings.zoom -%}
@@ -286,10 +288,11 @@
       media-gallery--extend
     {% endif %}
   "
-  style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if block_settings.icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}"
+  style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if block_settings.icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px; --gallery-aspect-ratio: 2/3;"
   data-presentation="{{ block_settings.media_presentation }}"
   {{ block.shopify_attributes }}
 >
+  {% render 'product-card-badges', product: selected_product, settings: settings %}
   {% capture slides %}
     {% for media in sorted_media %}
       {% capture children %}
@@ -576,6 +579,11 @@
     min-width: inherit;
     display: inherit;
     flex: inherit;
+  }
+
+  media-gallery .product-badges {
+    top: 6px;
+    left: 6px;
   }
 
   @media screen and (max-width: 749px) {
@@ -871,7 +879,7 @@
           "label": "t:options.auto"
         },
         {
-          "value": "1/1.25",
+          "value": "2/3",
           "label": "t:options.portrait"
         },
         {

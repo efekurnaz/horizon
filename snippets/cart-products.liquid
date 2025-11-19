@@ -1,4 +1,4 @@
-{% assign block_settings = block.settings %}
+{% assign block_settings = block.settings | default: blank %}
 
 <script
   src="{{ 'component-cart-items.js' | asset_url }}"
@@ -20,9 +20,12 @@
       </p>
     {%- endif -%}
 
+    {% liquid
+      assign continue_shopping_url = block_settings.continue_shopping_url | default: settings.continue_shopping_url | default: routes.all_products_collection_url
+    %}
     <a
       class="button cart-items__empty-button"
-      href="{{ routes.all_products_collection_url }}"
+      href="{{ continue_shopping_url }}"
     >
       {{ 'actions.continue_shopping' | t }}
     </a>
@@ -96,7 +99,34 @@
           </thead>
 
           <tbody role="rowgroup">
+            {%- liquid
+              # Separate bonus product from regular items
+              assign bonus_product_id = settings.free_shipping_tier_2_product.id | default: 0
+              assign regular_items = cart.items | where: 'product_id', bonus_product_id | reverse
+              assign bonus_items = cart.items | where: 'product_id', bonus_product_id
+              
+              # Get regular items (all items except bonus product)
+              assign regular_items_array = ''
+              assign bonus_items_array = ''
+              
+              for item in cart.items
+                if item.product_id == bonus_product_id
+                  assign bonus_items_array = bonus_items_array | append: item.index | append: ','
+                else
+                  assign regular_items_array = regular_items_array | append: item.index | append: ','
+                endif
+              endfor
+            -%}
+            
+            {%- comment -%} Render regular items first {%- endcomment -%}
             {% for item in cart.items %}
+              {%- liquid
+                assign is_bonus_for_loop = false
+                if settings.free_shipping_tier_2_product != blank and item.product_id == settings.free_shipping_tier_2_product.id
+                  assign is_bonus_for_loop = true
+                endif
+              -%}
+              {%- unless is_bonus_for_loop -%}
               <tr
                 role="row"
                 class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}"
@@ -111,7 +141,7 @@
                 >
                   {% if item.image -%}
                     {% liquid
-                      assign ratio = 1
+                      assign ratio = 0.6667
                       assign border_opacity = settings.cart_thumbnail_border_opacity | divided_by: 100.0
                       assign border_override = '--border-width: [cart_thumbnail_border_width]px; --border-style: [cart_thumbnail_border_style]; --border-color: rgb(var(--color-border-rgb) / [cart_thumbnail_border_opacity]); --border-radius: [cart_thumbnail_border_radius]px;' | replace: '[cart_thumbnail_border_width]', settings.cart_thumbnail_border_width | replace: '[cart_thumbnail_border_style]', settings.cart_thumbnail_border | replace: '[cart_thumbnail_border_opacity]', border_opacity | replace: '[cart_thumbnail_border_radius]', settings.cart_thumbnail_border_radius
 
@@ -141,6 +171,31 @@
                   headers="productInformation"
                 >
                   <p>
+                      {% assign product_title_raw = item.product.title %}
+                      {% assign product_title_raw = item.product.title %}
+                      {% assign title_being_processed = product_title_raw %}
+                    {% if item.product != blank and item.product.metafields.custom.collection_label.value != blank %}
+                      {% assign collection_metafield_value = item.product.metafields.custom.collection_label.value %}
+
+                      {% if collection_metafield_value.title and collection_metafield_value.title != blank %}
+                        {% assign collection_label_to_remove = collection_metafield_value.title | strip %}
+
+                        {% if collection_label_to_remove != '' %}
+                          {% assign label_length = collection_label_to_remove.size %}
+                          {% assign potential_prefix_in_title = title_being_processed | slice: 0, label_length %}
+
+                          {% if potential_prefix_in_title == collection_label_to_remove %}
+                            {% assign title_being_processed = title_being_processed | remove_first: collection_label_to_remove | strip %}
+                          {% endif %}
+                        {% endif %}
+                      {% endif %}
+                    {% endif %}
+                    {% if title_being_processed and title_being_processed != '' %}
+                      {% assign title_parts = title_being_processed | split: '|' %}
+                      {% assign cleaned_title = title_parts | first | strip %}
+                    {% else %}
+                      {% assign cleaned_title = item.product.title %}
+                    {% endif %}
                     <a
                       href="{{ item.url }}"
                       class="cart-items__title"
@@ -148,9 +203,49 @@
                         aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
                       {% endif %}
                     >
-                      {{- item.product.title -}}
+                      {{ cleaned_title -}}
                     </a>
                   </p>
+                  {% liquid
+                    assign showFinalSale = false
+                    if item.variant.compare_at_price > item.variant.price
+                      assign showFinalSale = true
+                    endif
+                    
+                    assign timedBadgeHasSale = false
+                    if item.product.metafields.custom.timed_badge and item.product.metafields.custom.timed_badge.value != blank
+                      assign nowEpoch = 'now' | date: '%s'
+                      for timedBadge in item.product.metafields.custom.timed_badge.value
+                        assign startEpoch = timedBadge.start_date | date: '%s'
+                        assign endEpoch = timedBadge.end_date | date: '%s'
+                        assign isActiveWindow = false
+                        if startEpoch != blank and endEpoch != blank
+                          if nowEpoch >= startEpoch and nowEpoch < endEpoch
+                            assign isActiveWindow = true
+                          endif
+                        endif
+                        assign isOverride = false
+                        if timedBadge.label != blank and item.product.tags contains timedBadge.label
+                          assign isOverride = true
+                        endif
+                        if isActiveWindow or isOverride
+                          if timedBadge.show_final_sale_notice == true
+                            assign timedBadgeHasSale = true
+                            break
+                          endif
+                        endif
+                      endfor
+                    endif
+                    
+                    if timedBadgeHasSale
+                      assign showFinalSale = true
+                    endif
+                  %}
+                  {% if showFinalSale %}
+                    <p class="cart-items__final-sale" style="color: #911B1B;">
+                      Final Sale
+                    </p>
+                  {% endif %}
                   {% if item.product.vendor and block_settings.vendor %}
                     <p>
                       {{ item.product.vendor }}
@@ -170,6 +265,16 @@
                     </ul>
                   {%- endif -%}
 
+                  {%- liquid
+                    # Check if this is the bonus product
+                    assign is_bonus_product = false
+                    if settings.free_shipping_tier_2_product != blank
+                      if item.product_id == settings.free_shipping_tier_2_product.id
+                        assign is_bonus_product = true
+                      endif
+                    endif
+                  -%}
+
                   {%- if item.product.has_only_default_variant == false
                     or item.properties.size != 0
                     or item.selling_plan_allocation != null
@@ -177,7 +282,7 @@
                     <dl class="cart-items__variants">
                       {%- if item.product.has_only_default_variant == false and item.item_components.size == 0 -%}
                         {%- for option in item.options_with_values -%}
-                          <div class="cart-items__variant">
+                          <div class="cart-items__variant{% if is_bonus_product and option.name == 'Size' %} cart-items__variant--hidden{% endif %}">
                             <dt class="visually-hidden">{{ option.name }}:</dt>
                             <dd>
                               {{- option.value -}}
@@ -204,6 +309,53 @@
                       {%- endfor -%}
                     </dl>
 
+                    {% comment %} Bonus product variant selector is hidden when product is already in cart {% endcomment %}
+                    {%- comment -%}
+                    {%- if is_bonus_product and item.product.has_only_default_variant == false -%}
+                      {%- for product_option in item.product.options_with_values -%}
+                        {%- assign option_name_downcase = product_option.name | downcase -%}
+                        {%- if option_name_downcase == 'size' -%}
+                          <div class="cart-items__bonus-variant-selector">
+                            <label for="bonus-product-size-{{ item.key }}" class="visually-hidden">Change Size</label>
+                            <select
+                              id="bonus-product-size-{{ item.key }}"
+                              class="cart-items__bonus-variant-select"
+                              data-line-item="{{ item.index | plus: 1 }}"
+                              data-product-url="{{ item.product.url }}"
+                              data-product-id="{{ item.product.id }}"
+                              data-original-value="{{ item.variant.id }}"
+                            >
+                              {%- for option_value in product_option.values -%}
+                                {%- assign variant_with_size = null -%}
+                                {%- for variant in item.product.variants -%}
+                                  {%- assign option_index = 0 -%}
+                                  {%- for opt in item.product.options_with_values -%}
+                                    {%- if opt.name == product_option.name -%}
+                                      {%- assign option_index = forloop.index0 -%}
+                                      {%- break -%}
+                                    {%- endif -%}
+                                  {%- endfor -%}
+                                  {%- if variant.options[option_index] == option_value -%}
+                                    {%- assign variant_with_size = variant -%}
+                                    {%- break -%}
+                                  {%- endif -%}
+                                {%- endfor -%}
+                                <option
+                                  value="{{ variant_with_size.id | default: '' }}"
+                                  data-variant-id="{{ variant_with_size.id | default: '' }}"
+                                  {%- if option_value == item.variant.options[forloop.parentloop.index0] -%}selected{%- endif -%}
+                                  {%- if variant_with_size == blank or variant_with_size.available == false -%}disabled{%- endif -%}
+                                >
+                                  {{ option_value }}{% if variant_with_size and variant_with_size.available == false %} (Unavailable){% endif %}
+                                </option>
+                              {%- endfor -%}
+                            </select>
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- endcomment -%}
+
                     {% if item.selling_plan_allocation %}
                       <p>{{ item.selling_plan_allocation.selling_plan.name }}</p>
                     {% endif %}
@@ -220,16 +372,16 @@
                     </ul>
                   {% endif %}
 
-                  <div>
+                  <div class="visually-hidden">
                     {% if item.original_price != item.final_price %}
                       <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                      <span>{{ item.final_price | money }}</span>
+                      <span>{{ item.final_price | money_without_trailing_zeros }}</span>
                       <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
                       <s class="compare-at-price">
                         {% if item.variant.compare_at_price > item.original_price %}
-                          {{ item.variant.compare_at_price | money }}
+                          {{ item.variant.compare_at_price | money_without_trailing_zeros }}
                         {% else %}
-                          {{ item.original_price | money }}
+                          {{ item.original_price | money_without_trailing_zeros }}
                         {% endif %}
                       </s>
                     {% else %}
@@ -239,11 +391,11 @@
                         <span class="visually-hidden">{{ 'content.price' | t }}</span>
                       {% endif %}
 
-                      <span>{{ item.original_price | money }}</span>
+                      <span>{{ item.original_price | money_without_trailing_zeros }}</span>
 
                       {% if item.variant.compare_at_price > item.original_price %}
                         <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                        <s class="compare-at-price">{{ item.variant.compare_at_price | money }}</s>
+                        <s class="compare-at-price">{{ item.variant.compare_at_price | money_without_trailing_zeros }}</s>
                       {% endif %}
                     {% endif %}
                   </div>
@@ -257,28 +409,43 @@
                   {% assign can_update_quantity = item.instructions.can_update_quantity
                     | default: true, allow_false: true
                   %}
+                  
+                  {% liquid
+                    # Check if this is the membership product - lock quantity at 1
+                    assign max_quantity = 999
+                    assign is_membership = false
+                    if item.product_id == 9110425403643 and item.selling_plan_allocation.selling_plan.id == 4193943803
+                      assign max_quantity = 1
+                      assign is_membership = true
+                    endif
+                  %}
+                  
                   {% render 'quantity-selector',
                     product: item.product,
                     in_cart_quantity: item.quantity,
                     line_index: item.index,
                     min: 0,
+                    max: max_quantity,
                     class: 'cart-primary-typography',
-                    can_update_quantity: can_update_quantity
+                    can_update_quantity: can_update_quantity,
+                    hide: is_bonus_product or is_membership
                   %}
 
-                  <button
-                    class="button button--tertiary cart-items__remove"
-                    type="button"
-                    aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
-                    on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
-                    {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
-                    {% if can_remove == false %}
-                      hidden
-                    {% endif %}
-                  >
-                    {{- 'icon-delete.svg' | inline_asset_content -}}
-                    <span class="visually-hidden">Remove</span>
-                  </button>
+                  {% if cart.item_count > 1 and is_membership == false %}
+                    <button
+                      class="button button--tertiary cart-items__remove"
+                      type="button"
+                      aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
+                      on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
+                      {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
+                      {% if can_remove == false %}
+                        hidden
+                      {% endif %}
+                    >
+                      {{- 'icon-delete.svg' | inline_asset_content -}}
+                      <span class="visually-hidden">Remove</span>
+                    </button>
+                  {% endif %}
                 </td>
                 <td
                   class="cart-items__error hidden"
@@ -309,8 +476,8 @@
                       assign price = item.final_line_price | money_with_currency
                       assign unit_price = item.unit_price | money_with_currency
                     else
-                      assign price = item.final_line_price | money
-                      assign unit_price = item.unit_price | money
+                      assign price = item.final_line_price | money_without_trailing_zeros
+                      assign unit_price = item.unit_price | money_without_trailing_zeros
                     endif
                   -%}
                   <text-component value="{{ price | strip_html }}">{{ price }}</text-component>
@@ -319,8 +486,50 @@
                       {% render 'unit-price', price: unit_price, measurement: item.unit_price_measurement %}
                     </div>
                   {%- endif -%}
+                  {% liquid
+                    # Check if this is the membership product - lock quantity at 1
+                    assign is_membership = false
+                    if item.product_id == 9110425403643 and item.selling_plan_allocation.selling_plan.id == 4193943803
+                      assign is_membership = true
+                    endif
+                  %}
+                  {% if is_membership %}
+                    <button
+                      class="button button--tertiary cart-items__remove"
+                      type="button"
+                      aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
+                      on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
+                      style="justify-self: end;transform:translateX(10px);"
+                      {% assign can_remove = item.instructions.can_remove | default: true, allow_false: true %}
+                      {% if can_remove == false %}
+                        hidden
+                      {% endif %}
+                    >
+                      {{- 'icon-delete.svg' | inline_asset_content -}}
+                      <span class="visually-hidden">Remove</span>
+                    </button>
+                  {% endif %}
                 </td>
               </tr>
+              {%- endunless -%}
+            {% endfor %}
+            
+            {%- comment -%} Render bonus product at the end {%- endcomment -%}
+            {% for item in cart.items %}
+              {%- liquid
+                assign is_bonus_for_loop = false
+                if bonus_product_id != 0 and item.product_id == bonus_product_id
+                  assign is_bonus_for_loop = true
+                endif
+              -%}
+              {%- if is_bonus_for_loop -%}
+                {%- liquid
+                  # For bonus product, all display logic is already in the regular loop
+                  # We just need to render the same row structure
+                  assign is_bonus_product = true
+                -%}
+                {%- render 'cart-product-row-bonus', item: item, is_bonus_product: true -%}
+              {%- endif -%}
             {% endfor %}
           </tbody>
         </table>
@@ -355,7 +564,7 @@
     --cart-item-price-width: 6rem;
 
     display: grid;
-    grid-template-columns: clamp(2.5rem, 15cqi, 7.5rem) minmax(0, 1fr) minmax(var(--cart-item-price-width), auto);
+    grid-template-columns: clamp(2.5rem, 15cqi, 7.5rem) minmax(10rem, 1fr) minmax(var(--cart-item-price-width), auto);
     grid-template-areas:
       'media details price'
       'media quantity price'
@@ -451,12 +660,14 @@
     align-items: center;
     justify-content: flex-start;
     gap: var(--gap-xs);
-    width: fit-content;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .cart-items__quantity .quantity-selector {
     display: inline-flex;
-    flex: 0 1 var(--quantity-selector-width);
+    flex: 0 0 auto;
+    width: var(--quantity-selector-width);
     font-size: var(--cart-font-size--sm);
     height: auto;
   }
@@ -469,6 +680,21 @@
     justify-content: center;
     box-shadow: none;
     padding: 0;
+    flex-shrink: 0;
+  }
+
+  /* On very small screens, stack quantity and remove button vertically */
+  @media screen and (max-width: 360px) {
+    .cart-items__quantity {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-2xs);
+    }
+    
+    .cart-items__quantity .quantity-selector {
+      width: 100%;
+      max-width: 8rem;
+    }
   }
 
   .cart-items__media {

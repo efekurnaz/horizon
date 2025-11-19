@@ -1,0 +1,1071 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "rivo-membership-landing-page": {
+      "type": "rivo-membership-landing-page",
+      "custom_css": [],
+      "settings": {
+        "primary_color": "#270802",
+        "secondary_color": "#ffffff",
+        "page_background_color": "",
+        "rivo_icon_color": "#270802",
+        "title_font_style": "inherit",
+        "title_font_family": "\"Inter Tight\"",
+        "subtitle_font_family": "\"Inter Tight\"",
+        "section_title_font_color": "#270802",
+        "section_subtitle_font_color": "#270802",
+        "page_max_width": 1200,
+        "section_title_font_size": 20,
+        "section_title_font_weight": 400,
+        "section_subtitle_font_size": 14,
+        "section_subtitle_font_weight": 400,
+        "section_padding": 40,
+        "card_background_color": "",
+        "card_font_color": "#270802",
+        "card_title_font_size": 14,
+        "card_title_font_weight": 500,
+        "card_subtitle_font_size": 14,
+        "card_subtitle_font_weight": 400,
+        "card_icon_size": 80,
+        "card_container_max_width": 1200,
+        "card_order": "stacked",
+        "corner_type": "square",
+        "modal_background_color": "#f7f7f7",
+        "modal_font_color": "#270802",
+        "modal_title_font_size": 20,
+        "modal_subtitle_font_size": 14,
+        "modal_body_font_size": 14,
+        "custom_css": "/* === ROOT TOKENS === */\n:root {\n  /* neutrals */\n  --rivo-white: #ffffff;\n  --rivo-grey-100: #f2f5f4;\n  --rivo-grey-300: #f4f4f4;\n  --rivo-grey-400: #b0bfbc;\n  --rivo-primary-color: #270802;\n  --rivo-secondary-color: #ffffff;\n}\n\n.rivo-content-wrapper h1,\n.rivo-content-wrapper h2,\n.rivo-content-wrapper h3,\n.rivo-content-wrapper p,\n.rivo-how-it-works-step-subtitle,\n.rivo-lp-section-subtitle,\n.rivo-lp-section-title,\n.rivo-card-description,\n.button,\n#points-logs-activity td,\n.rivo-lp-membership-update-payment-link,\n.rivo-lp-membership-cancel-membership-link,\n.rivo-lp-membership-status-title,\n.rivo-how-it-works-step-title {\n  letter-spacing: 0.03em !important;\n}\n\n/* === BUTTONS === */\n.rivo-button,\n.rivo-modal-button {\n  background: var(--rivo-primary-color);\n  color: #d3cec5;\n  display: flex;\n  justify-content: center;\n  min-width: 200px;\n  min-height: 50px;\n  padding: 10px;\n  border: none;\n  border-radius: 0px;\n  line-height: 2;\n}\n.rivo-hero-buttons .button:hover {\n  --button-color: white;\n  --button-border-color: white;\n}\n.rivo-membership-product-button:hover {\n  background-color: rgb(3 3 2 / 0.08) !important;\n}\n.rivo-button:hover,\n.rivo-modal-button:hover {\n  opacity: 0.9;\n}\n.rivo-hero-buttons {\n  align-items: center;\n}\n.rivo-hero-buttons > .rivo-button:nth-of-type(2) {\n}\n.rivo-hero-buttons > .rivo-button:nth-of-type(2):hover {\n}\n.rivo-success-button {\n  color: transparent !important;\n}\n.rivo-success-button:after {\n  display: none;\n}\n.rivo-copy-button.rivo-success-button::before,\nbutton[aria-label=\"Copy coupon code\"]::before {\n}\n.rivo-add-shipping-address,\n.rivo-logout-link {\n  display: flex;\n}\n.rivo-add-shipping-address a,\n.rivo-logout-link a,\n.rivo-form-row button[type=\"submit\"] {\n  width: 100%;\n  padding: 10px;\n  text-align: center;\n  border-radius: 6px;\n}\n/* copy-code placeholder */\n.rivo-copy-button.rivo-success-button::before,\nbutton[aria-label=\"Copy coupon code\"]::before {\n}\n/* load-more */\n.rivo-points-table-load-more-button {\n  background: var(--rivo-primary-color);\n  color: var(--rivo-white);\n  padding: 10px;\n  border: 0;\n  border-radius: 4px;\n  font-size: 16px;\n  text-decoration: none;\n}\n/* form inputs */\ninput.rivo-coupon-code,\n.rivo-multiplier-input .rivo-form-input,\ninput.rivo-form-input {\n  border: 1px solid var(--rivo-primary-color);\n  font-size: 16px !important;\n  border-radius: 5px;\n}\n/* modal links */\n.rivo-modal-p a {\n  text-decoration: underline;\n}\n.rivo-modal-p a::after {\n  content: \".\";\n}\n/* === HERO === */\n.custom-section-content {\n  padding: 0px 0px !important;\n}\n.rivo-lp-section {\n  width: 100%;\n}\n.wrapper {\n  max-width: 100%;\n}\n.rivo-hero-button-with-prefix,\n.rivo-hero-plain-link {\n  color: #fff;\n}\n.rivo-hero-title img {\n  display: block;\n  margin: 0 auto 20px;\n  height: 25px;\n}\n.rivo-hero-banner-wrapper {\n  max-width: 100%;\n  background: rgba(0, 0, 0, 0.4);\n}\n.rivo-hero-banner-text {\n  display: flex;\n  flex-direction: column;\n}\n@media (min-width: 769px) {\n  .rivo-hero-banner-wrapper {\n    padding: 3rem;\n    background: rgba(0, 0, 0, 0.2);\n  }\n  .rivo-hero-banner-text {\n    display: flex;\n    flex-direction: column;\n    height: 100%;\n    align-self: center;\n  }\n}\n@media (max-width: 769px) {\n  #rivo-lp-header {\n    height: var(--rivo-hero-banner-mobile-height);\n  }\n}\n#rivo-lp-header .rivo-lp-content {\n  height: 100%;\n}\n/* === TITLES === */\n.rivo-section-label {\n  display: block;\n  font-size: 24px;\n  color: var(--rivo-secondary-color);\n}\n/* === How it works === */\n#rivo-how-it-works {\n  width: 100%;\n  text-align: left;\n}\n.rivo-step-item {\n  flex-basis: 33%;\n  display: flex;\n  flex-direction: column;\n  align-items: start;\n  padding: 0px;\n}\n.rivo-how-it-works-steps {\n  justify-content: left;\n  gap: 20px;\n}\n.rivo-how-it-works-step-title {\n  font-weight: 400;\n  text-transform: uppercase;\n}\n.step-type-border .rivo-how-it-works-step-number {\n  margin: 0px;\n}\n/* MEMBERSHIP BENEFITS */\n#rivo-lp-membership-benefits > .rivo-lp-content {\n  justify-content: left !important;\n  text-align: left;\n  display: block;\n}\n.rivo-lp-content {\n  max-width: 100%;\n}\n/* === CARDS (IF 4, ENABLE) ===*/\n/* .rivo-lp-cards-container {\n\tjustify-content: space-between;\n\tmax-width: 100%;\n\tgap: 0px;\n}\n.rivo-card {\n\tflex-basis: 25%;\n\ttext-align: left;\n\talign-items: start;\n}\n.rivo-card-title {\n\ttext-transform: uppercase;\n\tletter-spacing: 0.03em;\n}\n.rivo-card-description {\n\tpadding-top: 0;\n\tpadding-left: 5px;\n\tpadding-right: 30px;\n}\n.rivo-card-body {\n\tmax-width: 100%;\n\tmargin: 0 auto;\n\talign-items: start;\n} */\n\n/* === CARDS (IF 3, ENABLE) === */\n.rivo-lp-cards-container {\n  justify-content: space-between;\n  max-width: 100%;\n  gap: 0px;\n}\n.rivo-card {\n  flex-basis: 33%;\n  text-align: left;\n  align-items: start;\n  max-width: unset;\n}\n.rivo-card-title {\n  text-transform: uppercase;\n  letter-spacing: 0.03em;\n  padding-left: 0px;\n  padding-right: 0px;\n}\n.rivo-card-description {\n  padding-top: 0;\n  padding-left: 0px;\n  padding-right: 30px;\n}\n.rivo-card-body {\n  width: 100%;\n  margin: 0 auto;\n  align-items: start;\n}\n\n/* === CARDS === */\n#rivo-ways-to-redeem .rivo-card {\n}\n#rivo-ways-to-earn .rivo-card {\n}\n#rivo-ways-to-earn .rivo-card.completed:hover {\n}\n/* === FAQS === */\nspan.rivo-lp-section-subheading {\n  text-transform: uppercase;\n  font-weight: 500 !important;\n  font-size: 14px !important;\n  letter-spacing: 0.3em;\n}\n.rivo-faq-item {\n  margin: 10px 0 !important;\n  border: 1px solid var(--rivo-secondary-color);\n  background: var(--rivo-faq-bg);\n  border-radius: 6px;\n  color: var(--rivo-card-border);\n  padding: 0 20px;\n}\n/* === VIP TIERS TABLE === */\n.rivo-vip-tier-container {\n  max-width: 100%;\n  overflow: auto;\n}\ntable.rivo-vip-tier-table {\n  background: transparent;\n  border-collapse: separate;\n  border-spacing: 10px 0;\n}\n.rivo-vip-tier-table-thead-tier-cell {\n  border: 1px solid var(--rivo-secondary-color);\n  background: var(--rivo-vip-bg);\n  color: var(--rivo-primary-color);\n}\n/* === VIP PROGRESS BAR === */\n.rivo-vip-tier-progress-container {\n  width: 50%;\n}\n@media (max-width: 768px) {\n  .rivo-vip-tier-progress-container {\n    width: 95%;\n  }\n}\n.rivo-account-progress-container {\n  background: var(--rivo-grey-300);\n}\n.rivo-account-progress-bar {\n  background: var(--rivo-primary-color);\n}\n.rivo-progress-current-tier-label,\n.rivo-progress-next-tier-label {\n  text-transform: uppercase;\n}\n/* === ACTIVITY / LOGS === */\n.rivo-points-expiry {\n  padding: 10px;\n  background: var(--rivo-vip-bg);\n  color: var(--rivo-primary-color);\n  border-radius: 0.75rem;\n  font-size: 14px;\n  margin: 16px auto 0;\n  width: fit-content;\n}\n#points-logs-activity thead th {\n  background: var(--rivo-secondary-color);\n  color: var(--rivo-primary-color);\n  font-weight: 500;\n  letter-spacing: 0.03em;\n}\n#points-logs-activity tr:nth-child(even) td {\n  background: var(--rivo-zebra-even);\n  color: var(--rivo-primary-color);\n}\n#points-logs-activity tr:nth-child(odd) td {\n  background: var(--rivo-zebra-odd);\n  color: var(--rivo-primary-color);\n}\n/* === SCROLLBARS === */\n.rivo-lp-cards-container::-webkit-scrollbar,\n.rivo-vip-tier-container::-webkit-scrollbar {\n  width: 10px;\n  height: 8px;\n}\n.rivo-lp-cards-container::-webkit-scrollbar-track,\n.rivo-vip-tier-container::-webkit-scrollbar-track {\n  background: var(--rivo-vip-bg);\n  border-radius: 10px;\n}\n.rivo-lp-cards-container::-webkit-scrollbar-thumb,\n.rivo-vip-tier-container::-webkit-scrollbar-thumb {\n  background: var(--rivo-secondary-color);\n  border-radius: 10px;\n}\n/* === MOBILE ≤768px === */\n@media (max-width: 768px) {\n  .rivo-lp-content {\n    padding-left: 0px;\n    padding-right: 0px;\n  }\n  .rivo-lp-cards-container {\n    margin: 0px;\n  }\n  .rivo-content-wrapper {\n    padding: 40px 0;\n  }\n  .rivo-button,\n  .button {\n    width: 100% !important;\n  }\n  .rivo-modal-button {\n    background: var(--rivo-primary-color);\n  }\n  .rivo-section-label {\n    font-size: 16px;\n  }\n  #rivo-ways-to-redeem .rivo-card,\n  #rivo-lp-my-rewards .rivo-card {\n    min-width: 75%;\n  }\n  .rivo-card-description {\n    font-size: 14px;\n  }\n  .rivo-vip-tier-container {\n    padding-bottom: 20px;\n  }\n  table.rivo-vip-tier-table {\n    padding-bottom: 20px;\n  }\n  table.rivo-vip-tier-table th,\n  table.rivo-vip-tier-table td {\n    width: 200px;\n    height: 60px;\n  }\n  .image-block--ASXdHQm1rMU1wamZ5R__image_Jdn9Re,\n  .image-block--AVHl5b21uZnpwR2w0M__image_et3NG4 {\n    display: none;\n  }\n}\n\n/* === MOBILE ≤700px === */\n@media (min-width: 700px) {\n  .rivo-how-it-works-steps {\n    justify-content: center;\n    flex-direction: row;\n    gap: 10px;\n  }\n}\n@media (max-width: 768px) {\n  #rivo-how-it-works {\n    margin-bottom: 0px;\n    text-align: center;\n  }\n  .rivo-card {\n    flex-basis: 100%;\n    min-width: 200px;\n    flex-direction: row;\n  }\n  .rivo-card-icon {\n    width: 20%;\n  }\n  .rivo-card-body {\n    width: 80%;\n    margin: auto;\n  }\n  .rivo-step-item {\n    align-items: center;\n  }\n}\n@media (max-width: 880px) {\n  .rivo-card {\n    min-width: 100px;\n    padding: 10px 0px;\n  }\n  .rivo-lp-cards-container {\n    width: 100%;\n    padding-top: 10px;\n  }\n  .rivo-membership-product-grid-item {\n    gap: 0rem !important;\n  }\n}\n/* PRODUCT GRID */\n.rivo-membership-product-grid {\n  max-width: 100%;\n}\n/* MODAL BUTTON */\n.rivo-modal__btn-primary,\n.rivo-modal__btn {\n  width: 100%;\n  background-color: var(--rivo-primary-color);\n  border-radius: 0px;\n}"
+      }
+    },
+    "1759428852e8b403e3": {
+      "type": "_blocks",
+      "blocks": {
+        "rivo_loyalty_rewards_referrals_lp_header_X4Db83": {
+          "type": "shopify://apps/rivo-loyalty-rewards-referrals/blocks/lp-header/580e9665-b2cd-4dbc-b6ba-6445ac9e6871",
+          "settings": {
+            "rivo_hero_image": "shopify://shop_images/rivo_banner_7ddb12d1-2530-4f21-90f0-0f89f8358983.jpg",
+            "rivo_hero_background_color_enabled": false,
+            "background_color": "",
+            "rivo_banner_desktop_height": 400,
+            "rivo_banner_text_container_desktop_padding_top": 0,
+            "rivo_banner_text_container_desktop_max_width": 100,
+            "rivo_banner_text_container_desktop_button_gap": 10,
+            "rivo_hero_banner_text_padding": 15,
+            "rivo_banner_image_desktop_brightness": 100,
+            "rivo_banner_text_container_desktop_background_color": "rgba(0,0,0,0)",
+            "rivo_banner_text_container_desktop_font_color": "#ffffff",
+            "rivo_banner_title_desktop_font_size": 40,
+            "rivo_banner_subtitle_desktop_font_size": 14,
+            "rivo_banner_card_desktop_position": "center",
+            "rivo_banner_desktop_text_align": "center",
+            "rivo_banner_mobile_height": 300,
+            "rivo_banner_text_container_mobile_padding_top": 20,
+            "rivo_banner_image_mobile_brightness": 100,
+            "rivo_banner_mobile_text_container_position": "overlay",
+            "rivo_banner_text_container_mobile_background_color": "rgba(0,0,0,0)",
+            "rivo_banner_text_container_mobile_font_color": "#ffffff",
+            "rivo_banner_text_container_mobile_button_gap": 10,
+            "rivo_banner_title_mobile_font_size": 32,
+            "rivo_banner_subtitle_mobile_font_size": 16,
+            "rivo_banner_card_mobile_position": "left",
+            "rivo_banner_mobile_text_align": "left"
+          }
+        }
+      },
+      "block_order": [
+        "rivo_loyalty_rewards_referrals_lp_header_X4Db83"
+      ],
+      "custom_css": [],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "flex-start",
+        "gap": 0,
+        "section_width": "full-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "marquee_JjEPUk": {
+      "type": "marquee",
+      "blocks": {
+        "text_RGf9g4": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Exclusive Access</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "0.875rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "nowrap",
+            "color": "var(--color-foreground)",
+            "border": false,
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "icon_DHj7ew": {
+          "type": "icon",
+          "name": "t:names.icon",
+          "settings": {
+            "icon": "check_box",
+            "image_upload": "shopify://shop_images/NU.png",
+            "width": 24,
+            "link": "",
+            "open_in_new_tab": false
+          },
+          "blocks": {}
+        },
+        "text_P8kXVc": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Free Shipping</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "0.875rem",
+            "line_height": "normal",
+            "letter_spacing": "loose",
+            "case": "none",
+            "wrap": "nowrap",
+            "color": "var(--color-foreground)",
+            "border": false,
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "icon_N9GV7j": {
+          "type": "icon",
+          "name": "t:names.icon",
+          "settings": {
+            "icon": "check_box",
+            "image_upload": "shopify://shop_images/NU.png",
+            "width": 24,
+            "link": "",
+            "open_in_new_tab": false
+          },
+          "blocks": {}
+        },
+        "text_difJFc": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Free Credits</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "0.875rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "nowrap",
+            "color": "var(--color-foreground)",
+            "border": false,
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "icon_ydQRBK": {
+          "type": "icon",
+          "name": "t:names.icon",
+          "settings": {
+            "icon": "check_box",
+            "image_upload": "shopify://shop_images/NU.png",
+            "width": 24,
+            "link": "",
+            "open_in_new_tab": false
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_RGf9g4",
+        "icon_DHj7ew",
+        "text_P8kXVc",
+        "icon_N9GV7j",
+        "text_difJFc",
+        "icon_ydQRBK"
+      ],
+      "custom_css": [
+        "marquee-component {border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;}"
+      ],
+      "name": "t:names.marquee_section",
+      "settings": {
+        "movement_direction": "normal",
+        "color_scheme": "",
+        "padding-block-start": 24,
+        "padding-block-end": 24,
+        "gap_between_elements": 24
+      }
+    },
+    "175950825027974de2": {
+      "type": "_blocks",
+      "blocks": {
+        "rivo_loyalty_rewards_referrals_lp_membership_benefits_zBJHCA": {
+          "type": "shopify://apps/rivo-loyalty-rewards-referrals/blocks/lp-membership-benefits/580e9665-b2cd-4dbc-b6ba-6445ac9e6871",
+          "disabled": true,
+          "settings": {
+            "background_color": "",
+            "section_title_font_color": "",
+            "section_subtitle_font_color": ""
+          }
+        },
+        "rivo_loyalty_rewards_referrals_lp_how_it_works_M6E6xt": {
+          "type": "shopify://apps/rivo-loyalty-rewards-referrals/blocks/lp-how-it-works/580e9665-b2cd-4dbc-b6ba-6445ac9e6871",
+          "settings": {
+            "background_color": "",
+            "section_title_font_color": "",
+            "section_subtitle_font_color": "",
+            "step_number_title_font_size": 14,
+            "step_number_subtitle_font_size": 14,
+            "step_font_color": "",
+            "step_number_type": "images",
+            "step_image_height": 80,
+            "step_1_image": "shopify://shop_images/Sign_Up_21978901-b797-4aa2-b28f-c90abef0e19d.svg",
+            "step_2_image": "shopify://shop_images/Earn_Rewards_75dd950d-f304-4e07-a58d-8137152376b3.svg",
+            "step_3_image": "shopify://shop_images/Spend_Rewards_d15c7457-cdec-458b-ac52-15c0163a1ab8.svg"
+          }
+        }
+      },
+      "block_order": [
+        "rivo_loyalty_rewards_referrals_lp_membership_benefits_zBJHCA",
+        "rivo_loyalty_rewards_referrals_lp_how_it_works_M6E6xt"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "section_xzfJxX": {
+      "type": "section",
+      "blocks": {
+        "group_Erc6qR": {
+          "type": "group",
+          "name": "Column",
+          "settings": {
+            "link": "",
+            "open_in_new_tab": false,
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "flex-start",
+            "gap": 0,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "aspect_ratio_height": 1.6,
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "class": ""
+          },
+          "blocks": {
+            "image_Jdn9Re": {
+              "type": "image",
+              "name": "t:names.image",
+              "settings": {
+                "image": "shopify://shop_images/Carousel_aa7e0504-cf5a-4cae-b28e-8f9521f1cf2c.jpg",
+                "link": "",
+                "image_ratio": "square",
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "image_Jdn9Re"
+          ]
+        },
+        "group_rW6hpR": {
+          "type": "group",
+          "name": "Column",
+          "settings": {
+            "link": "",
+            "open_in_new_tab": false,
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "flex-start",
+            "gap": 0,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "aspect_ratio_height": 1.6,
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "class": ""
+          },
+          "blocks": {
+            "image_et3NG4": {
+              "type": "image",
+              "name": "t:names.image",
+              "settings": {
+                "image": "shopify://shop_images/Bottom_Banner_Mobile_ea358fe9-fa6b-44b4-9bbc-98f46bce8b10.jpg",
+                "link": "",
+                "image_ratio": "square",
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "image_et3NG4"
+          ]
+        },
+        "group_UG6tCM": {
+          "type": "group",
+          "name": "Column",
+          "settings": {
+            "link": "",
+            "open_in_new_tab": false,
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "flex-start",
+            "gap": 0,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "aspect_ratio_height": 1.6,
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "class": ""
+          },
+          "blocks": {
+            "image_6PLht6": {
+              "type": "image",
+              "name": "t:names.image",
+              "settings": {
+                "image": "shopify://shop_images/Tile_4_e63fb40a-7d5b-427c-9bbf-9c7c28ae9c4e.jpg",
+                "link": "",
+                "image_ratio": "square",
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "image_6PLht6"
+          ]
+        }
+      },
+      "block_order": [
+        "group_Erc6qR",
+        "group_rW6hpR",
+        "group_UG6tCM"
+      ],
+      "name": "t:names.multicolumn",
+      "settings": {
+        "content_direction": "row",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "flex-start",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 10,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 10
+      }
+    },
+    "section_ECYdFp": {
+      "type": "section",
+      "blocks": {
+        "rivo_loyalty_rewards_referrals_lp_membership_benefits_iUqihA": {
+          "type": "shopify://apps/rivo-loyalty-rewards-referrals/blocks/lp-membership-benefits/580e9665-b2cd-4dbc-b6ba-6445ac9e6871",
+          "settings": {
+            "background_color": "",
+            "section_title_font_color": "",
+            "section_subtitle_font_color": ""
+          }
+        },
+        "rivo_loyalty_rewards_referrals_lp_how_it_works_UaMeJR": {
+          "type": "shopify://apps/rivo-loyalty-rewards-referrals/blocks/lp-how-it-works/580e9665-b2cd-4dbc-b6ba-6445ac9e6871",
+          "disabled": true,
+          "settings": {
+            "background_color": "",
+            "section_title_font_color": "",
+            "section_subtitle_font_color": "",
+            "step_number_title_font_size": 26,
+            "step_number_subtitle_font_size": 16,
+            "step_font_color": "",
+            "step_number_type": "border",
+            "step_image_height": 200
+          }
+        }
+      },
+      "block_order": [
+        "rivo_loyalty_rewards_referrals_lp_membership_benefits_iUqihA",
+        "rivo_loyalty_rewards_referrals_lp_how_it_works_UaMeJR"
+      ],
+      "name": "Membership Benefits",
+      "settings": {
+        "content_direction": "row",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "flex-start",
+        "gap": 0,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "scheme-1",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "rivo_membership_product_6qFmpx": {
+      "type": "rivo-membership-product",
+      "custom_css": [],
+      "name": "Rivo: Join Banner",
+      "settings": {
+        "rivo_product_image": "shopify://shop_images/Tile_3_396e10bf-fdaf-476f-83e2-71f1157b4313.jpg",
+        "rivo_product_title": "Join the nuuds club",
+        "rivo_product_price": "$12/month",
+        "rivo_product_description": "Join our membership program for free shipping on all orders, exclusive collection drops and a $25 welcome credit.",
+        "rivo_button_text": "Sign me up for $12/month",
+        "rivo_button_class": "button",
+        "rivo_button_bg": "#270802"
+      }
+    },
+    "section_N6RbLw": {
+      "type": "section",
+      "blocks": {
+        "text_gtGCVL": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "text": "<h3>Frequently asked questions</h3>",
+            "width": "fit-content",
+            "max_width": "narrow",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "border": false,
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "accordion_LmfVNB": {
+          "type": "accordion",
+          "name": "t:names.accordion",
+          "settings": {
+            "icon": "caret",
+            "dividers": true,
+            "type_preset": "h5",
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "accordion_row_Y3FrEn": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "How do I join the nuuds club?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_QM7Vn7": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>It’s easy! Just add the membership to your cart and check out like any other product. You’ll receive a confirmation email once your membership is active.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_QM7Vn7"
+              ]
+            },
+            "accordion_row_CzdbxD": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "What benefits are included in the nuuds club membership?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_dF7rw6": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Members receive $25 of welcome credit, free shipping, exclusive access to collections and new arrivals while your membership is active.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_dF7rw6"
+              ]
+            },
+            "accordion_row_69j4rY": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_dash_row",
+              "settings": {
+                "heading": "When do my benefits start?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_icbc6L": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p>Perks start as soon as you complete your purchase - no delays.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_icbc6L"
+              ]
+            },
+            "accordion_row_NnNbNf": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_dash_row",
+              "settings": {
+                "heading": "Can I cancel anytime?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_Yn4czD": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p>Yes! You can cancel your membership at any time. However, we do not offer partial refunds for early cancellations.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_Yn4czD"
+              ]
+            },
+            "accordion_row_bfUfqK": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_dash_row",
+              "settings": {
+                "heading": "Will I get a refund if I cancel before the year ends?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_3JY3nA": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p>Memberships are non-refundable once purchased, but your benefits will remain active for the full 12 months.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_3JY3nA"
+              ]
+            },
+            "accordion_row_QRGjKL": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_row",
+              "settings": {
+                "heading": "Can I stack the nuuds club perks with other discounts?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_nYVmr3": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Member perks can be combined with other promo codes or discounts unless stated otherwise.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_nYVmr3"
+              ]
+            },
+            "accordion_row_8EzVnJ": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_row",
+              "settings": {
+                "heading": "How do I access my benefits?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_rfpnmf": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Make sure you’re logged into the account that purchased the membership. Your perks will apply automatically at checkout.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_rfpnmf"
+              ]
+            },
+            "accordion_row_YpPifb": {
+              "type": "_accordion-row",
+              "name": "t:names.accordion_row",
+              "settings": {
+                "heading": "Do the benefits ever change?",
+                "open_by_default": false,
+                "icon": "none",
+                "width": 20
+              },
+              "blocks": {
+                "text_6Cx8Vg": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>We’re always looking to make our membership even better! Any changes or upgrades to the program will be shared via email.</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_6Cx8Vg"
+              ]
+            }
+          },
+          "block_order": [
+            "accordion_row_Y3FrEn",
+            "accordion_row_CzdbxD",
+            "accordion_row_69j4rY",
+            "accordion_row_NnNbNf",
+            "accordion_row_bfUfqK",
+            "accordion_row_QRGjKL",
+            "accordion_row_8EzVnJ",
+            "accordion_row_YpPifb"
+          ]
+        }
+      },
+      "block_order": [
+        "text_gtGCVL",
+        "accordion_LmfVNB"
+      ],
+      "name": "t:names.faq_section",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 32,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    }
+  },
+  "order": [
+    "rivo-membership-landing-page",
+    "1759428852e8b403e3",
+    "marquee_JjEPUk",
+    "175950825027974de2",
+    "section_xzfJxX",
+    "section_ECYdFp",
+    "rivo_membership_product_6qFmpx",
+    "section_N6RbLw"
+  ]
+}

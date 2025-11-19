@@ -50,6 +50,7 @@ export class DialogComponent extends Component {
     const scrollY = window.scrollY;
     document.body.style.position = 'fixed';
     document.body.style.top = `-${scrollY}px`;
+    document.body.style.overscrollBehavior = 'contain';
 
     dialog.showModal();
     this.dispatchEvent(new DialogOpenEvent());
@@ -83,6 +84,7 @@ export class DialogComponent extends Component {
     const scrollY = document.body.style.top;
     document.body.style.position = '';
     document.body.style.top = '';
+    document.body.style.overscrollBehavior = '';
     window.scrollTo({ top: parseInt(scrollY) * -1, behavior: 'instant' });
 
     dialog.close();

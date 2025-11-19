@@ -41,6 +41,15 @@ declare global {
 
   interface Window {
     Shopify: Shopify;
+    countdownStrings?: {
+      [key: string]: {
+        singular: string;
+        plural: string;
+      };
+    };
+    shop?: {
+      hours: string;
+    };
   }
 
   declare const Shopify: Shopify;

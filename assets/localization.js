@@ -94,6 +94,9 @@ class LocalizationFormComponent extends Component {
     const { countryInput, form } = this.refs;
 
     countryInput.value = countryName;
+    
+    // When country changes, Shopify will automatically update the currency context
+    // The form submission will reload the page with the new country/currency
     form?.submit();
   };
 

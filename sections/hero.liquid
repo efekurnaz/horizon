@@ -1,3 +1,5 @@
+
+
 {% liquid
   assign media_count = 0
   if section.settings.image_1 != blank and section.settings.image_2 != blank
@@ -5,20 +7,24 @@
   else
     assign media_width_desktop = '100vw'
   endif
-  assign media_width_mobile = '100vw'
+  
+  if section.settings.image_1_mobile != blank and section.settings.image_2_mobile != blank
+    assign media_width_mobile = 50 | append: 'vw'
+  else
+    assign media_width_mobile = '100vw'
+  endif
+  
   assign sizes = '(min-width: 750px) ' | append: media_width_desktop | append: ', ' | append: media_width_mobile
   assign widths = '832, 1200, 1600, 1920, 2560, 3840'
 
+  # Desktop media
   assign has_image_1 = false
   assign has_image_2 = false
   assign has_video_1 = false
   assign has_video_2 = false
-  assign has_image = false
-  assign has_video = false
-  assign has_video_multiple = false
-  assign has_media = false
   assign media_type_1 = section.settings.media_type_1
   assign media_type_2 = section.settings.media_type_2
+  
   if section.settings.image_1 != blank and media_type_1 == 'image'
     assign has_image_1 = true
   endif
@@ -32,10 +38,37 @@
     assign has_video_2 = true
   endif
 
-  if has_image_1 or has_image_2
+  # Mobile media
+  assign has_image_1_mobile = false
+  assign has_image_2_mobile = false
+  assign has_video_1_mobile = false
+  assign has_video_2_mobile = false
+  assign media_type_1_mobile = section.settings.media_type_1_mobile
+  assign media_type_2_mobile = section.settings.media_type_2_mobile
+  
+  if section.settings.image_1_mobile != blank and media_type_1_mobile == 'image'
+    assign has_image_1_mobile = true
+  endif
+  if section.settings.image_2_mobile != blank and media_type_2_mobile == 'image'
+    assign has_image_2_mobile = true
+  endif
+  if section.settings.video_1_mobile != blank and media_type_1_mobile == 'video'
+    assign has_video_1_mobile = true
+  endif
+  if section.settings.video_2_mobile != blank and media_type_2_mobile == 'video'
+    assign has_video_2_mobile = true
+  endif
+
+  # General media checks
+  assign has_image = false
+  assign has_video = false
+  assign has_video_multiple = false
+  assign has_media = false
+  
+  if has_image_1 or has_image_2 or has_image_1_mobile or has_image_2_mobile
     assign has_image = true
   endif
-  if has_video_1 or has_video_2
+  if has_video_1 or has_video_2 or has_video_1_mobile or has_video_2_mobile
     assign has_video = true
   endif
   if has_video_1 and has_video_2
@@ -59,6 +92,7 @@
 %}
 
 {% capture media %}
+  {%- comment -%} Desktop Media {%- endcomment -%}
   {%- if has_image_1 -%}
     {% assign media_count = media_count | plus: 1 %}
     {{
@@ -69,7 +103,7 @@
         widths: widths,
         height: section.settings.image_1.height,
         alt: section.settings.image_1.alt,
-        class: 'hero__image',
+        class: 'hero__image hero__image--desktop',
         sizes: sizes,
         fetchpriority: fetch_priority
     }}
@@ -77,7 +111,7 @@
 
   {%- if has_video_1 -%}
     {% assign media_count = media_count | plus: 1 %}
-    <div class="hero__video-wrapper">
+    <div class="hero__video-wrapper hero__video-wrapper--desktop">
       {%- if section.settings.video_1.preview_image -%}
         {% liquid
           assign fetch_priority_poster = false
@@ -121,7 +155,7 @@
         widths: widths,
         height: section.settings.image_2.height,
         alt: section.settings.image_2.alt,
-        class: 'hero__image',
+        class: 'hero__image hero__image--desktop',
         sizes: sizes,
         fetchpriority: fetch_priority
     }}
@@ -129,7 +163,7 @@
 
   {%- if has_video_2 -%}
     {% assign media_count = media_count | plus: 1 %}
-    <div class="hero__video-wrapper">
+    <div class="hero__video-wrapper hero__video-wrapper--desktop">
       {%- if section.settings.video_2.preview_image -%}
         {{
           section.settings.video_2.preview_image
@@ -156,12 +190,100 @@
     </div>
   {%- endif -%}
 
+  {%- comment -%} Mobile Media {%- endcomment -%}
+  {%- if has_image_1_mobile -%}
+    {{
+      section.settings.image_1_mobile
+      | image_url: width: 3840
+      | image_tag:
+        width: section.settings.image_1_mobile.width,
+        widths: widths,
+        height: section.settings.image_1_mobile.height,
+        alt: section.settings.image_1_mobile.alt,
+        class: 'hero__image hero__image--mobile',
+        sizes: sizes,
+        fetchpriority: fetch_priority
+    }}
+  {%- endif -%}
+
+  {%- if has_video_1_mobile -%}
+    <div class="hero__video-wrapper hero__video-wrapper--mobile">
+      {%- if section.settings.video_1_mobile.preview_image -%}
+        {{
+          section.settings.video_1_mobile.preview_image
+          | image_url: width: 3840
+          | image_tag:
+            width: section.settings.video_1_mobile.preview_image.width,
+            widths: widths,
+            height: section.settings.video_1_mobile.preview_image.height,
+            alt: section.settings.video_1_mobile.alt,
+            class: 'hero__video-poster',
+            sizes: sizes
+        }}
+      {%- endif -%}
+      {{
+        section.settings.video_1_mobile
+        | video_tag:
+          poster: nil,
+          autoplay: true,
+          loop: true,
+          controls: false,
+          muted: true,
+          class: 'hero__video'
+      }}
+    </div>
+  {%- endif -%}
+
+  {%- if has_image_2_mobile -%}
+    {{
+      section.settings.image_2_mobile
+      | image_url: width: 3840
+      | image_tag:
+        width: section.settings.image_2_mobile.width,
+        widths: widths,
+        height: section.settings.image_2_mobile.height,
+        alt: section.settings.image_2_mobile.alt,
+        class: 'hero__image hero__image--mobile',
+        sizes: sizes,
+        fetchpriority: fetch_priority
+    }}
+  {%- endif -%}
+
+  {%- if has_video_2_mobile -%}
+    <div class="hero__video-wrapper hero__video-wrapper--mobile">
+      {%- if section.settings.video_2_mobile.preview_image -%}
+        {{
+          section.settings.video_2_mobile.preview_image
+          | image_url: width: 3840
+          | image_tag:
+            width: section.settings.video_2_mobile.preview_image.width,
+            widths: widths,
+            height: section.settings.video_2_mobile.preview_image.height,
+            alt: section.settings.video_2_mobile.alt,
+            class: 'hero__video-poster',
+            sizes: sizes
+        }}
+      {%- endif -%}
+      {{
+        section.settings.video_2_mobile
+        | video_tag:
+          poster: nil,
+          autoplay: true,
+          loop: true,
+          controls: false,
+          muted: true,
+          class: 'hero__video'
+      }}
+    </div>
+  {%- endif -%}
+
   {% if has_media == false and is_transparent %}
     {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__image' }}
   {%- endif -%}
 {% endcapture %}
 
 {% capture media_blurred %}
+  {%- comment -%} Desktop blurred images {%- endcomment -%}
   {% if has_image_1 %}
     {{
       section.settings.image_1
@@ -171,7 +293,7 @@
         widths: widths,
         height: section.settings.image_1.height,
         alt: '',
-        class: 'hero__image',
+        class: 'hero__image hero__image--desktop',
         sizes: sizes
     }}
   {% endif %}
@@ -184,10 +306,39 @@
         widths: widths,
         height: section.settings.image_2.height,
         alt: '',
-        class: 'hero__image',
+        class: 'hero__image hero__image--desktop',
         sizes: sizes
     }}
   {% endif %}
+  
+  {%- comment -%} Mobile blurred images {%- endcomment -%}
+  {% if has_image_1_mobile %}
+    {{
+      section.settings.image_1_mobile
+      | image_url: width: 3840
+      | image_tag:
+        width: section.settings.image_1_mobile.width,
+        widths: widths,
+        height: section.settings.image_1_mobile.height,
+        alt: '',
+        class: 'hero__image hero__image--mobile',
+        sizes: sizes
+    }}
+  {% endif %}
+  {% if has_image_2_mobile %}
+    {{
+      section.settings.image_2_mobile
+      | image_url: width: 3840
+      | image_tag:
+        width: section.settings.image_2_mobile.width,
+        widths: widths,
+        height: section.settings.image_2_mobile.height,
+        alt: '',
+        class: 'hero__image hero__image--mobile',
+        sizes: sizes
+    }}
+  {% endif %}
+  
   {% if has_media == false and is_transparent %}
     {{ 'hero-apparel-1' | placeholder_svg_tag: 'hero__image' }}
   {% endif %}
@@ -439,6 +590,29 @@
       }
     }
   }
+
+  /* Desktop/Mobile media visibility */
+  .hero__image--mobile,
+  .hero__video-wrapper--mobile {
+    display: block;
+  }
+
+  .hero__image--desktop,
+  .hero__video-wrapper--desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .hero__image--mobile,
+    .hero__video-wrapper--mobile {
+      display: none;
+    }
+
+    .hero__image--desktop,
+    .hero__video-wrapper--desktop {
+      display: block;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -478,12 +652,12 @@
   "settings": [
     {
       "type": "header",
-      "content": "t:content.media"
+      "content": "t:content.media_desktop"
     },
     {
       "type": "select",
       "id": "media_type_1",
-      "label": "t:settings.type",
+      "label": "t:settings.media_type_1",
       "options": [
         {
           "value": "image",
@@ -509,13 +683,13 @@
       "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
     },
     {
-      "type": "header",
-      "content": "t:content.media_2"
+      "type": "paragraph",
+      "content": "t:content.media_desktop_2"
     },
     {
       "type": "select",
       "id": "media_type_2",
-      "label": "t:settings.type",
+      "label": "t:settings.media_type_2",
       "options": [
         {
           "value": "image",
@@ -539,6 +713,70 @@
       "id": "video_2",
       "label": "t:settings.video",
       "visible_if": "{{ section.settings.media_type_2 == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.media_mobile"
+    },
+    {
+      "type": "select",
+      "id": "media_type_1_mobile",
+      "label": "t:settings.media_type_1",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:options.image"
+        },
+        {
+          "value": "video",
+          "label": "t:options.video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1_mobile",
+      "label": "t:settings.image",
+      "visible_if": "{{ section.settings.media_type_1_mobile == 'image' }}"
+    },
+    {
+      "type": "video",
+      "id": "video_1_mobile",
+      "label": "t:settings.video",
+      "visible_if": "{{ section.settings.media_type_1_mobile == 'video' }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:content.media_mobile_2"
+    },
+    {
+      "type": "select",
+      "id": "media_type_2_mobile",
+      "label": "t:settings.media_type_2",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:options.image"
+        },
+        {
+          "value": "video",
+          "label": "t:options.video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2_mobile",
+      "label": "t:settings.image",
+      "visible_if": "{{ section.settings.media_type_2_mobile == 'image' }}"
+    },
+    {
+      "type": "video",
+      "id": "video_2_mobile",
+      "label": "t:settings.video",
+      "visible_if": "{{ section.settings.media_type_2_mobile == 'video' }}"
     },
     {
       "type": "header",

@@ -5,18 +5,102 @@
   @param {product} product_resource - The product to render
   @param {boolean} [show_unit_price] - Whether to show the unit price
   @param {boolean} [show_sale_price_first] - Whether to show the sale price first
+  @param {boolean} [check_combined_listing_siblings] - Whether to check for combined listing sibling price ranges (product cards only)
 {%- enddoc -%}
 
 {%- liquid
   assign show_unit_price = show_unit_price | default: false
-  assign show_sale_price_first = show_sale_price_first | default: false
+  assign show_sale_price_first = show_sale_price_first | default: true
+  assign check_combined_listing_siblings = check_combined_listing_siblings | default: false
   assign selected_variant = product_resource.selected_or_first_available_variant
   assign price = selected_variant.price
   assign compare_at_price = selected_variant.compare_at_price
 
-  assign show_compare_price = false
-  if compare_at_price > price
-    assign show_compare_price = true
+  # Check if product has combined listing siblings (color variants) - only for product cards
+  assign combined_listing_count = product_resource.options_with_values | map: 'values' | map: 'product_url' | compact | size
+  assign has_combined_listing_siblings = false
+  if check_combined_listing_siblings and combined_listing_count > 0
+    assign has_combined_listing_siblings = true
+  endif
+
+  # Check if there's a sale (any variant has compare_at_price greater than price)
+  assign has_any_sale = false
+  
+  if product_resource.variants.size > 1
+    for variant in product_resource.variants
+      if variant.available and variant.compare_at_price > variant.price
+        assign has_any_sale = true
+      endif
+    endfor
+  else
+    # Single variant - check if it's on sale
+    if compare_at_price > price
+      assign has_any_sale = true
+    endif
+  endif
+  
+  assign show_compare_price = has_any_sale
+  
+  # Check if variants have different sale prices when there's a sale
+  assign has_price_range = false
+  assign min_price = price
+  assign max_price = price
+  assign min_compare_price = compare_at_price
+  assign max_compare_price = compare_at_price
+  
+  # If product has combined listing siblings, check prices from option values
+  if has_combined_listing_siblings
+    # Loop through option values that have product_url (combined listing siblings)
+    for option in product_resource.options_with_values
+      for option_value in option.values
+        if option_value.product_url and option_value.variant
+          if option_value.variant.available
+            if option_value.variant.price < min_price
+              assign min_price = option_value.variant.price
+            endif
+            if option_value.variant.price > max_price
+              assign max_price = option_value.variant.price
+            endif
+            if option_value.variant.compare_at_price > 0
+              # Only keep the highest compare at price (no range)
+              if option_value.variant.compare_at_price > max_compare_price
+                assign max_compare_price = option_value.variant.compare_at_price
+                assign min_compare_price = option_value.variant.compare_at_price
+              endif
+            endif
+          endif
+        endif
+      endfor
+    endfor
+    
+    # Only show range if we actually have different prices
+    if min_price != max_price
+      assign has_price_range = true
+    endif
+  elsif product_resource.variants.size > 1 and has_any_sale
+    # Original logic for products without combined listing siblings
+    for variant in product_resource.variants
+      if variant.available
+        if variant.price < min_price
+          assign min_price = variant.price
+        endif
+        if variant.price > max_price
+          assign max_price = variant.price
+        endif
+        if variant.compare_at_price > 0
+          if min_compare_price == 0 or variant.compare_at_price < min_compare_price
+            assign min_compare_price = variant.compare_at_price
+          endif
+          if variant.compare_at_price > max_compare_price
+            assign max_compare_price = variant.compare_at_price
+          endif
+        endif
+      endif
+    endfor
+    
+    if min_price != max_price
+      assign has_price_range = true
+    endif
   endif
 
   if product_resource == blank
@@ -28,42 +112,81 @@
   if product.handle == closest.product.handle and settings.currency_code_enabled_product_pages
     assign price = price | money_with_currency
     assign compare_at_price = compare_at_price | money_with_currency
+    assign min_price = min_price | money_with_currency
+    assign max_price = max_price | money_with_currency
+    assign min_compare_price = min_compare_price | money_with_currency
+    assign max_compare_price = max_compare_price | money_with_currency
 
     # Checks if product handle does not match the closest product's handle (i.e. product card)
     # and if the currency code is enabled for product cards
   elsif product.handle != closest.product.handle and settings.currency_code_enabled_product_cards
     assign price = price | money_with_currency
     assign compare_at_price = compare_at_price | money_with_currency
+    assign min_price = min_price | money_with_currency
+    assign max_price = max_price | money_with_currency
+    assign min_compare_price = min_compare_price | money_with_currency
+    assign max_compare_price = max_compare_price | money_with_currency
 
   else
-    assign price = price | money
-    assign compare_at_price = compare_at_price | money
+    assign price = price | money_without_trailing_zeros
+    assign compare_at_price = compare_at_price | money_without_trailing_zeros
+    assign min_price = min_price | money_without_trailing_zeros
+    assign max_price = max_price | money_without_trailing_zeros
+    assign min_compare_price = min_compare_price | money_without_trailing_zeros
+    assign max_compare_price = max_compare_price | money_without_trailing_zeros
   endif
 -%}
 
 <div ref="priceContainer">
-  {% if show_sale_price_first == false and show_compare_price %}
-    <span role="group">
-      <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
-      <span class="compare-at-price">{{- compare_at_price -}}</span>
-    </span>
-  {% endif %}
-
-  {% if show_compare_price %}
+  {% if has_price_range and show_compare_price %}
+    {% comment %} Show price range with compare prices {% endcomment %}
+    {% if show_sale_price_first == false %}
+      <span role="group">
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+        <span class="compare-at-price">{{- max_compare_price -}}</span>
+      </span>
+    {% endif %}
+    
     <span role="group">
       <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
-      <span class="price">{{ price | default: '&nbsp;' }}</span>
+      <span class="price">{{ min_price }}–{{ max_price }}</span>
     </span>
+    
+    {% if show_sale_price_first == true %}
+      <span role="group">
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+        <span class="compare-at-price">{{- max_compare_price -}}</span>
+      </span>
+    {% endif %}
+  {% elsif has_price_range %}
+    {% comment %} Show price range without compare prices {% endcomment %}
+    <span class="price">{{ min_price }}–{{ max_price }}</span>
   {% else %}
-    <span class="price">{{ price | default: '&nbsp;' }}</span>
-  {% endif %}
+    {% comment %} Show single price (original logic) {% endcomment %}
+    {% if show_sale_price_first == false and show_compare_price %}
+      <span role="group">
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+        <span class="compare-at-price">{{- compare_at_price -}}</span>
+      </span>
+    {% endif %}
 
-  {% if show_sale_price_first == true and show_compare_price %}
-    <span role="group">
-      <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
-      <span class="compare-at-price">{{- compare_at_price -}}</span>
-    </span>
+    {% if show_compare_price %}
+      <span role="group">
+        <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+        <span class="price">{{ price | default: '&nbsp;' }}</span>
+      </span>
+    {% else %}
+      <span class="price">{{ price | default: '&nbsp;' }}</span>
+    {% endif %}
+
+    {% if show_sale_price_first == true and show_compare_price %}
+      <span role="group">
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+        <span class="compare-at-price">{{- compare_at_price -}}</span>
+      </span>
+    {% endif %}
   {% endif %}
+  
   {%- if selected_variant.unit_price and show_unit_price %}
     {%- liquid
       if product.handle == closest.product.handle and settings.currency_code_enabled_product_pages
@@ -71,7 +194,7 @@
       elsif product.handle != closest.product.handle and settings.currency_code_enabled_product_cards
         assign unit_price = selected_variant.unit_price | money_with_currency
       else
-        assign unit_price = selected_variant.unit_price | money
+        assign unit_price = selected_variant.unit_price | money_without_trailing_zeros
       endif
     -%}
     {% render 'unit-price', price: unit_price, measurement: selected_variant.unit_price_measurement %}

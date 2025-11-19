@@ -1,0 +1,1488 @@
+{% doc %}
+  @prompt
+    Build me a membership comparison section with two columns (Free Member and Premium Member) and a separate left column for the feature names — not part of the table.
+    
+    Each feature should line up across all three columns (labels on the left, Free Member in the middle, Premium Member on the right).
+    
+    I should be able to:
+    
+    Add, remove, and reorder feature rows easily in the editor.
+    
+    Change text, background, and border colors for each column.
+    
+    Adjust font sizes, font weights, and cell padding from the theme editor.
+    
+    Customize the overall section width and the column widths (for example, make the label column narrower).
+    
+    Toggle between showing text, a ✓ checkmark, or a dash “—” for each cell.
+    
+    Add CTAs (buttons) under each tier with editable labels, links, and colors.
+    
+    Make it responsive: three aligned columns on desktop, and accordion-style stacking on mobile.
+    
+    Style it clean and modern — like the Bero Brewing membership table (green + tan background) — but keep everything fully editable in the theme editor so I can change colors, text, and sizing later.
+    
+    Please include all of the settings in the editor, not hardcoded values.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-membership-comparison-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: {{ block.settings.section_max_width }}px;
+    margin: 0 auto;
+    padding: {{ block.settings.section_padding }}px;
+  }
+
+  .ai-membership-table-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: {{ block.settings.label_column_width }}% {{ block.settings.free_column_width }}% {{ block.settings.premium_column_width }}%;
+    gap: 0;
+    border: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+  }
+
+  .ai-membership-header-{{ ai_gen_id }} {
+    padding: {{ block.settings.cell_padding }}px;
+    text-align: center;
+    font-size: {{ block.settings.header_font_size }}px;
+    font-weight: {{ block.settings.header_font_weight }};
+    background-color: {{ block.settings.header_background_color }};
+    color: {{ block.settings.header_text_color }};
+    border-bottom: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+  }
+
+  .ai-membership-header-{{ ai_gen_id }}:nth-child(2) {
+    border-left: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    border-right: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+  }
+
+  .ai-membership-label-{{ ai_gen_id }} {
+    padding: {{ block.settings.cell_padding }}px;
+    font-size: {{ block.settings.label_font_size }}px;
+    font-weight: {{ block.settings.label_font_weight }};
+    background-color: {{ block.settings.label_background_color }};
+    color: {{ block.settings.label_text_color }};
+    border-bottom: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    display: flex;
+    align-items: center;
+  }
+
+  .ai-membership-cell-{{ ai_gen_id }} {
+    padding: {{ block.settings.cell_padding }}px;
+    text-align: center;
+    font-size: {{ block.settings.cell_font_size }}px;
+    font-weight: {{ block.settings.cell_font_weight }};
+    border-bottom: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-membership-cell-free-{{ ai_gen_id }} {
+    background-color: {{ block.settings.free_background_color }};
+    color: {{ block.settings.free_text_color }};
+    border-left: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    border-right: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+  }
+
+  .ai-membership-cell-premium-{{ ai_gen_id }} {
+    background-color: {{ block.settings.premium_background_color }};
+    color: {{ block.settings.premium_text_color }};
+  }
+
+  .ai-membership-checkmark-{{ ai_gen_id }} {
+    font-size: {{ block.settings.icon_size }}px;
+    line-height: 1;
+  }
+
+  .ai-membership-dash-{{ ai_gen_id }} {
+    font-size: {{ block.settings.icon_size }}px;
+    line-height: 1;
+  }
+
+  .ai-membership-cta-container-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: {{ block.settings.label_column_width }}% {{ block.settings.free_column_width }}% {{ block.settings.premium_column_width }}%;
+    gap: 0;
+    margin-top: {{ block.settings.cta_spacing }}px;
+  }
+
+  .ai-membership-cta-spacer-{{ ai_gen_id }} {
+    grid-column: 1;
+  }
+
+  .ai-membership-cta-{{ ai_gen_id }} {
+    padding: {{ block.settings.cta_padding_vertical }}px {{ block.settings.cta_padding_horizontal }}px;
+    text-align: center;
+    font-size: {{ block.settings.cta_font_size }}px;
+    font-weight: {{ block.settings.cta_font_weight }};
+    text-decoration: none;
+    display: inline-block;
+    border-radius: {{ block.settings.cta_border_radius }}px;
+    transition: all 0.3s ease;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ai-membership-cta-free-{{ ai_gen_id }} {
+    background-color: {{ block.settings.free_cta_background }};
+    color: {{ block.settings.free_cta_text }};
+    border: {{ block.settings.cta_border_width }}px solid {{ block.settings.free_cta_border }};
+  }
+
+  .ai-membership-cta-free-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.free_cta_hover_background }};
+    color: {{ block.settings.free_cta_hover_text }};
+    border-color: {{ block.settings.free_cta_hover_border }};
+  }
+
+  .ai-membership-cta-premium-{{ ai_gen_id }} {
+    background-color: {{ block.settings.premium_cta_background }};
+    color: {{ block.settings.premium_cta_text }};
+    border: {{ block.settings.cta_border_width }}px solid {{ block.settings.premium_cta_border }};
+  }
+
+  .ai-membership-cta-premium-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.premium_cta_hover_background }};
+    color: {{ block.settings.premium_cta_hover_text }};
+    border-color: {{ block.settings.premium_cta_hover_border }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-membership-table-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-membership-cta-container-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-membership-mobile-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    .ai-membership-mobile-tier-{{ ai_gen_id }} {
+      margin-bottom: 24px;
+      border: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    }
+
+    .ai-membership-mobile-header-{{ ai_gen_id }} {
+      padding: {{ block.settings.cell_padding }}px;
+      text-align: center;
+      font-size: {{ block.settings.header_font_size }}px;
+      font-weight: {{ block.settings.header_font_weight }};
+      border-bottom: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+    }
+
+    .ai-membership-mobile-header-free-{{ ai_gen_id }} {
+      background-color: {{ block.settings.header_background_color }};
+      color: {{ block.settings.header_text_color }};
+    }
+
+    .ai-membership-mobile-header-premium-{{ ai_gen_id }} {
+      background-color: {{ block.settings.header_background_color }};
+      color: {{ block.settings.header_text_color }};
+    }
+
+    .ai-membership-mobile-row-{{ ai_gen_id }} {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      padding: {{ block.settings.cell_padding }}px;
+      border-bottom: {{ block.settings.table_border_width }}px solid {{ block.settings.table_border_color }};
+      align-items: center;
+    }
+
+    .ai-membership-mobile-row-{{ ai_gen_id }}:last-of-type {
+      border-bottom: none;
+    }
+
+    .ai-membership-mobile-row-free-{{ ai_gen_id }} {
+      background-color: {{ block.settings.free_background_color }};
+      color: {{ block.settings.free_text_color }};
+    }
+
+    .ai-membership-mobile-row-premium-{{ ai_gen_id }} {
+      background-color: {{ block.settings.premium_background_color }};
+      color: {{ block.settings.premium_text_color }};
+    }
+
+    .ai-membership-mobile-label-{{ ai_gen_id }} {
+      font-size: {{ block.settings.label_font_size }}px;
+      font-weight: {{ block.settings.label_font_weight }};
+      text-align: left;
+    }
+
+    .ai-membership-mobile-value-{{ ai_gen_id }} {
+      font-size: {{ block.settings.cell_font_size }}px;
+      font-weight: {{ block.settings.cell_font_weight }};
+      text-align: right;
+    }
+
+    .ai-membership-mobile-cta-{{ ai_gen_id }} {
+      padding: {{ block.settings.cell_padding }}px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-membership-mobile-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+<membership-comparison-{{ ai_gen_id }} class="ai-membership-comparison-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-membership-table-{{ ai_gen_id }}">
+    <div class="ai-membership-header-{{ ai_gen_id }}"></div>
+    <div class="ai-membership-header-{{ ai_gen_id }}">{{ block.settings.free_tier_name }}</div>
+    <div class="ai-membership-header-{{ ai_gen_id }}">{{ block.settings.premium_tier_name }}</div>
+
+    {% for i in (1..10) %}
+      {% assign feature_label_key = 'feature_' | append: i | append: '_label' %}
+      {% assign free_type_key = 'feature_' | append: i | append: '_free_type' %}
+      {% assign free_text_key = 'feature_' | append: i | append: '_free_text' %}
+      {% assign premium_type_key = 'feature_' | append: i | append: '_premium_type' %}
+      {% assign premium_text_key = 'feature_' | append: i | append: '_premium_text' %}
+
+      {% assign feature_label = block.settings[feature_label_key] %}
+      {% assign free_type = block.settings[free_type_key] %}
+      {% assign free_text = block.settings[free_text_key] %}
+      {% assign premium_type = block.settings[premium_type_key] %}
+      {% assign premium_text = block.settings[premium_text_key] %}
+
+      {% if feature_label != blank %}
+        <div class="ai-membership-label-{{ ai_gen_id }}">{{ feature_label }}</div>
+        
+        <div class="ai-membership-cell-{{ ai_gen_id }} ai-membership-cell-free-{{ ai_gen_id }}">
+          {% if free_type == 'text' %}
+            {{ free_text }}
+          {% elsif free_type == 'checkmark' %}
+            <span class="ai-membership-checkmark-{{ ai_gen_id }}">✓</span>
+          {% elsif free_type == 'dash' %}
+            <span class="ai-membership-dash-{{ ai_gen_id }}">—</span>
+          {% endif %}
+        </div>
+
+        <div class="ai-membership-cell-{{ ai_gen_id }} ai-membership-cell-premium-{{ ai_gen_id }}">
+          {% if premium_type == 'text' %}
+            {{ premium_text }}
+          {% elsif premium_type == 'checkmark' %}
+            <span class="ai-membership-checkmark-{{ ai_gen_id }}">✓</span>
+          {% elsif premium_type == 'dash' %}
+            <span class="ai-membership-dash-{{ ai_gen_id }}">—</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="ai-membership-cta-container-{{ ai_gen_id }}">
+    <div class="ai-membership-cta-spacer-{{ ai_gen_id }}"></div>
+    <div>
+      {% if block.settings.free_cta_url != blank %}
+        <a href="{{ block.settings.free_cta_url }}" class="ai-membership-cta-{{ ai_gen_id }} ai-membership-cta-free-{{ ai_gen_id }}">
+          {{ block.settings.free_cta_label }}
+        </a>
+      {% endif %}
+    </div>
+    <div>
+      {% if block.settings.premium_cta_url != blank %}
+        <a href="{{ block.settings.premium_cta_url }}" class="ai-membership-cta-{{ ai_gen_id }} ai-membership-cta-premium-{{ ai_gen_id }}">
+          {{ block.settings.premium_cta_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ai-membership-mobile-{{ ai_gen_id }}">
+    <div class="ai-membership-mobile-tier-{{ ai_gen_id }}">
+      <div class="ai-membership-mobile-header-{{ ai_gen_id }} ai-membership-mobile-header-free-{{ ai_gen_id }}">
+        {{ block.settings.free_tier_name }}
+      </div>
+      {% for i in (1..10) %}
+        {% assign feature_label_key = 'feature_' | append: i | append: '_label' %}
+        {% assign free_type_key = 'feature_' | append: i | append: '_free_type' %}
+        {% assign free_text_key = 'feature_' | append: i | append: '_free_text' %}
+
+        {% assign feature_label = block.settings[feature_label_key] %}
+        {% assign free_type = block.settings[free_type_key] %}
+        {% assign free_text = block.settings[free_text_key] %}
+
+        {% if feature_label != blank %}
+          <div class="ai-membership-mobile-row-{{ ai_gen_id }} ai-membership-mobile-row-free-{{ ai_gen_id }}">
+            <div class="ai-membership-mobile-label-{{ ai_gen_id }}">{{ feature_label }}</div>
+            <div class="ai-membership-mobile-value-{{ ai_gen_id }}">
+              {% if free_type == 'text' %}
+                {{ free_text }}
+              {% elsif free_type == 'checkmark' %}
+                <span class="ai-membership-checkmark-{{ ai_gen_id }}">✓</span>
+              {% elsif free_type == 'dash' %}
+                <span class="ai-membership-dash-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+      {% if block.settings.free_cta_url != blank %}
+        <div class="ai-membership-mobile-cta-{{ ai_gen_id }}">
+          <a href="{{ block.settings.free_cta_url }}" class="ai-membership-cta-{{ ai_gen_id }} ai-membership-cta-free-{{ ai_gen_id }}">
+            {{ block.settings.free_cta_label }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-membership-mobile-tier-{{ ai_gen_id }}">
+      <div class="ai-membership-mobile-header-{{ ai_gen_id }} ai-membership-mobile-header-premium-{{ ai_gen_id }}">
+        {{ block.settings.premium_tier_name }}
+      </div>
+      {% for i in (1..10) %}
+        {% assign feature_label_key = 'feature_' | append: i | append: '_label' %}
+        {% assign premium_type_key = 'feature_' | append: i | append: '_premium_type' %}
+        {% assign premium_text_key = 'feature_' | append: i | append: '_premium_text' %}
+
+        {% assign feature_label = block.settings[feature_label_key] %}
+        {% assign premium_type = block.settings[premium_type_key] %}
+        {% assign premium_text = block.settings[premium_text_key] %}
+
+        {% if feature_label != blank %}
+          <div class="ai-membership-mobile-row-{{ ai_gen_id }} ai-membership-mobile-row-premium-{{ ai_gen_id }}">
+            <div class="ai-membership-mobile-label-{{ ai_gen_id }}">{{ feature_label }}</div>
+            <div class="ai-membership-mobile-value-{{ ai_gen_id }}">
+              {% if premium_type == 'text' %}
+                {{ premium_text }}
+              {% elsif premium_type == 'checkmark' %}
+                <span class="ai-membership-checkmark-{{ ai_gen_id }}">✓</span>
+              {% elsif premium_type == 'dash' %}
+                <span class="ai-membership-dash-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+      {% if block.settings.premium_cta_url != blank %}
+        <div class="ai-membership-mobile-cta-{{ ai_gen_id }}">
+          <a href="{{ block.settings.premium_cta_url }}" class="ai-membership-cta-{{ ai_gen_id }} ai-membership-cta-premium-{{ ai_gen_id }}">
+            {{ block.settings.premium_cta_label }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</membership-comparison-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class MembershipComparison{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.adjustColumnWidths();
+        window.addEventListener('resize', () => this.adjustColumnWidths());
+      }
+
+      adjustColumnWidths() {
+        if (window.innerWidth >= 750) {
+          const labelWidth = parseFloat(this.querySelector('.ai-membership-table-{{ ai_gen_id }}').style.gridTemplateColumns.split('%')[0]);
+          const freeWidth = parseFloat(this.querySelector('.ai-membership-table-{{ ai_gen_id }}').style.gridTemplateColumns.split('%')[1]);
+          const premiumWidth = parseFloat(this.querySelector('.ai-membership-table-{{ ai_gen_id }}').style.gridTemplateColumns.split('%')[2]);
+          
+          const total = labelWidth + freeWidth + premiumWidth;
+          if (Math.abs(total - 100) > 0.1) {
+            console.warn('Column widths do not sum to 100%');
+          }
+        }
+      }
+    }
+
+    customElements.define('membership-comparison-{{ ai_gen_id }}', MembershipComparison{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Membership comparison",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section layout"
+    },
+    {
+      "type": "range",
+      "id": "section_max_width",
+      "min": 400,
+      "max": 1400,
+      "step": 50,
+      "unit": "px",
+      "label": "Maximum width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Column widths"
+    },
+    {
+      "type": "range",
+      "id": "label_column_width",
+      "min": 20,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Label column",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "free_column_width",
+      "min": 15,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Free member column",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "premium_column_width",
+      "min": 15,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Premium member column",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Tier names"
+    },
+    {
+      "type": "text",
+      "id": "free_tier_name",
+      "label": "Free tier name",
+      "default": "Free Member"
+    },
+    {
+      "type": "text",
+      "id": "premium_tier_name",
+      "label": "Premium tier name",
+      "default": "Premium Member"
+    },
+    {
+      "type": "header",
+      "content": "Feature 1"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_label",
+      "label": "Feature name",
+      "default": "Access to basic content"
+    },
+    {
+      "type": "select",
+      "id": "feature_1_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_1_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 2"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_label",
+      "label": "Feature name",
+      "default": "Exclusive member content"
+    },
+    {
+      "type": "select",
+      "id": "feature_2_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "dash"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_2_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 3"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_label",
+      "label": "Feature name",
+      "default": "Monthly newsletters"
+    },
+    {
+      "type": "select",
+      "id": "feature_3_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_free_text",
+      "label": "Free member text value",
+      "default": "1 per month"
+    },
+    {
+      "type": "select",
+      "id": "feature_3_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_premium_text",
+      "label": "Premium member text value",
+      "default": "4 per month"
+    },
+    {
+      "type": "header",
+      "content": "Feature 4"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_label",
+      "label": "Feature name",
+      "default": "Priority support"
+    },
+    {
+      "type": "select",
+      "id": "feature_4_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "dash"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_4_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 5"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_5_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_5_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 6"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_6_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_6_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 7"
+    },
+    {
+      "type": "text",
+      "id": "feature_7_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_7_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_7_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_7_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_7_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 8"
+    },
+    {
+      "type": "text",
+      "id": "feature_8_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_8_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_8_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_8_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_8_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 9"
+    },
+    {
+      "type": "text",
+      "id": "feature_9_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_9_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_9_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_9_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_9_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Feature 10"
+    },
+    {
+      "type": "text",
+      "id": "feature_10_label",
+      "label": "Feature name"
+    },
+    {
+      "type": "select",
+      "id": "feature_10_free_type",
+      "label": "Free member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_10_free_text",
+      "label": "Free member text value"
+    },
+    {
+      "type": "select",
+      "id": "feature_10_premium_type",
+      "label": "Premium member value type",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text"
+        },
+        {
+          "value": "checkmark",
+          "label": "Checkmark"
+        },
+        {
+          "value": "dash",
+          "label": "Dash"
+        }
+      ],
+      "default": "checkmark"
+    },
+    {
+      "type": "text",
+      "id": "feature_10_premium_text",
+      "label": "Premium member text value"
+    },
+    {
+      "type": "header",
+      "content": "Table style"
+    },
+    {
+      "type": "range",
+      "id": "table_border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "table_border_color",
+      "label": "Border color",
+      "default": "#a8a19c"
+    },
+    {
+      "type": "range",
+      "id": "cell_padding",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Cell padding",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Header row"
+    },
+    {
+      "type": "color",
+      "id": "header_background_color",
+      "label": "Background",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Text",
+      "default": "#f7f7f7"
+    },
+    {
+      "type": "range",
+      "id": "header_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "header_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "header",
+      "content": "Label column"
+    },
+    {
+      "type": "color",
+      "id": "label_background_color",
+      "label": "Background",
+      "default": "#f7f7f7"
+    },
+    {
+      "type": "color",
+      "id": "label_text_color",
+      "label": "Text",
+      "default": "#270802"
+    },
+    {
+      "type": "range",
+      "id": "label_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "label_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Free member column"
+    },
+    {
+      "type": "color",
+      "id": "free_background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "free_text_color",
+      "label": "Text",
+      "default": "#270802"
+    },
+    {
+      "type": "header",
+      "content": "Premium member column"
+    },
+    {
+      "type": "color",
+      "id": "premium_background_color",
+      "label": "Background",
+      "default": "#d3cec5"
+    },
+    {
+      "type": "color",
+      "id": "premium_text_color",
+      "label": "Text",
+      "default": "#270802"
+    },
+    {
+      "type": "header",
+      "content": "Cell content"
+    },
+    {
+      "type": "range",
+      "id": "cell_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "cell_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Call to action buttons"
+    },
+    {
+      "type": "range",
+      "id": "cta_spacing",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Top spacing",
+      "default": 24
+    },
+    {
+      "type": "text",
+      "id": "free_cta_label",
+      "label": "Free tier button label",
+      "default": "Sign Up Free"
+    },
+    {
+      "type": "url",
+      "id": "free_cta_url",
+      "label": "Free tier button link"
+    },
+    {
+      "type": "text",
+      "id": "premium_cta_label",
+      "label": "Premium tier button label",
+      "default": "Go Premium"
+    },
+    {
+      "type": "url",
+      "id": "premium_cta_url",
+      "label": "Premium tier button link"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "range",
+      "id": "cta_padding_vertical",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "cta_padding_horizontal",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "cta_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "cta_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "cta_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Free tier button colors"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_text",
+      "label": "Text",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_border",
+      "label": "Border",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_hover_background",
+      "label": "Hover background",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_hover_text",
+      "label": "Hover text",
+      "default": "#f7f7f7"
+    },
+    {
+      "type": "color",
+      "id": "free_cta_hover_border",
+      "label": "Hover border",
+      "default": "#270802"
+    },
+    {
+      "type": "header",
+      "content": "Premium tier button colors"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_background",
+      "label": "Background",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_text",
+      "label": "Text",
+      "default": "#f7f7f7"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_border",
+      "label": "Border",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_hover_background",
+      "label": "Hover background",
+      "default": "#a8a19c"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_hover_text",
+      "label": "Hover text",
+      "default": "#270802"
+    },
+    {
+      "type": "color",
+      "id": "premium_cta_hover_border",
+      "label": "Hover border",
+      "default": "#a8a19c"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Membership comparison"
+    }
+  ]
+}
+{% endschema %}

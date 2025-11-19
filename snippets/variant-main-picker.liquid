@@ -11,14 +11,14 @@
   {% liquid
     assign button_background_brightness = section.settings.color_scheme.settings.foreground | color_brightness
     if button_background_brightness < 105
-      assign strikethrough_color_mix = '#000'
+      assign strikethrough_color_mix = '#230a04'
     else
       assign strikethrough_color_mix = '#fff'
     endif
   %}
   <variant-picker
-    class="variant-picker spacing-style variant-picker--{{ block_settings.alignment }}"
-    style="--color-strikethrough-mix: {{ strikethrough_color_mix }}; {% render 'spacing-style', settings: block_settings %}"
+    class="variant-picker variant-picker--{{ block_settings.alignment }}"
+    style="--color-strikethrough-mix: {{ strikethrough_color_mix }};"
     data-section-id="{{ section.id }}"
     data-product-id="{{ product_resource.id }}"
     data-block-id="{{ block.id }}"
@@ -51,65 +51,229 @@
             assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
             assign longest_value = 0
           endif
+          assign option_name_downcase = product_option.name | downcase
+          if product_option.name == 'Color'
+            assign cats = product_option.values | map: 'variant' | map: 'product' | map: 'metafields' | map: 'custom' | map: 'color' | map: 'value' | map: 'category' | uniq
+          endif
         -%}
 
         {%- if variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
           <fieldset
-            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
+            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %} {% if product_option.name == 'Fit' and template.suffix == 'jeans' %}fit-box-fieldset{% endif %}"
             {{ option_id_attribute }}
           >
-            <legend>
+            <style>
+              .w-full {
+                width: 100%;
+              }
+            </style>
+            <legend
+              {% if product_option.name == 'Color' %}
+                style="display: none;"
+              {% endif %}
+            >
               {{ product_option.name | escape -}}
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
-            </legend>
-            {%- for product_option_value in product_option.values -%}
-              {% if product_option_value.size > longest_value and option_id_attribute %}
-                {% assign longest_value = product_option_value.size %}
-              {% endif %}
-              <label class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}">
-                <input
-                  type="radio"
-                  name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
-                  value="{{ product_option_value | escape }}"
-                  aria-label="{{ product_option_value.name }}"
-                  {% if product_option_value.available == false %}
-                    aria-disabled="true"
-                  {% endif %}
-                  data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
-                  data-option-value-id="{{ product_option_value.id }}"
-                  data-option-available="{{ product_option_value.available }}"
-                  data-connected-product-url="{{ product_option_value.product_url }}"
-                  {% if product_option_value.variant.id %}
-                    data-variant-id="{{ product_option_value.variant.id }}"
-                  {% endif %}
-                  {% if product_option_value.selected %}
-                    checked
-                  {% endif %}
+              {% if block_settings.show_size_guide and option_name_downcase == 'size' %}
+                <button
+                  type="button"
+                  class="variant-picker__size-guide-link button-unstyled"
+                  on:click="#SizeGuideDrawer-{{ section.id }}-{{ block.id }}/open"
+                  aria-haspopup="dialog"
                 >
-                {% if variant_style == 'swatch' %}
+                  {{ block_settings.size_guide_link_label | default: 'Size Guide' | escape }}
+                </button>
+              {% endif %}
+            </legend>
+            {% if product_option.name == 'Color' %}
+              {% for cat in cats %}
+                <div class="w-full">
+                  {{ cat }}
+                  {%- if variant_style == 'swatch'
+                    and product_option.selected_value.variant.product.metafields.custom.color.value.category == cat
+                  -%}
+                    <span {% if cat == "Denim" or cat == "Terry" %}style="display: none !important"{% endif %} class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+                  {%- endif %}
+                </div>
+                {%- for product_option_value in product_option.values -%}
+                  {% if product_option.name == 'Color' %}
+                    {% if product_option_value.variant.product.metafields.custom.color.value.category != cat %}
+                      {% continue %}
+                    {% endif %}
+                  {% endif %}
+                  {% if product_option_value.size > longest_value and option_id_attribute %}
+                    {% assign longest_value = product_option_value.size %}
+                  {% endif %}
                   {% liquid
-                    assign featured_media = product_option_value.variant.featured_media
-
-                    # If the variant has no featured media, and we have a combined listing product, then fall back to
-                    # using the featured media of the child product that is linked to this option value.
-                    if featured_media == blank and product_option_value.product_url
-                      assign featured_media = product_option_value.variant.product.featured_media
+                    assign label_style = ''
+                    if variant_style == 'swatch'
+                      assign swatch_strikethrough_color_mix = strikethrough_color_mix
+                      if product_option_value.swatch.color
+                        assign swatch_color_brightness = product_option_value.swatch.color | color_brightness
+                        if swatch_color_brightness > 105
+                          assign swatch_strikethrough_color_mix = '#230a04'
+                        else
+                          assign swatch_strikethrough_color_mix = '#fff'
+                        endif
+                      endif
+                      assign label_style = 'style="--color-strikethrough-mix: ' | append: swatch_strikethrough_color_mix | append: ';"'
                     endif
                   %}
+                  <label class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}" {{ label_style }}>
+                    <input
+                      type="radio"
+                      name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
+                      value="{{ product_option_value | escape }}"
+                      aria-label="{{ product_option_value.name }}"
+                      {% if product_option_value.available == false %}
+                        aria-disabled="true"
+                      {% endif %}
+                      data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                      data-option-value-id="{{ product_option_value.id }}"
+                      data-option-available="{{ product_option_value.available }}"
+                      data-connected-product-url="{{ product_option_value.product_url }}"
+                      {% if product_option_value.variant.id %}
+                        data-variant-id="{{ product_option_value.variant.id }}"
+                      {% endif %}
+                      {% if product_option_value.selected %}
+                        checked
+                      {% endif %}
+                    >
+                    {% if variant_style == 'swatch' %}
+                      {% liquid
+                        assign featured_media = product_option_value.variant.featured_media
 
-                  {% render 'swatch',
-                    swatch: product_option_value.swatch,
-                    variant_image: featured_media,
-                    mode: 'unscaled'
-                  %}
-                {% else %}
-                  <span class="variant-option__button-label__text">{{ product_option_value | escape }}</span>
+                        # If the variant has no featured media, and we have a combined listing product, then fall back to
+                        # using the featured media of the child product that is linked to this option value.
+                        if featured_media == blank and product_option_value.product_url
+                          assign featured_media = product_option_value.variant.product.featured_media
+                        endif
+                      %}
+
+                      {% render 'swatch',
+                        swatch: product_option_value.swatch,
+                        variant_image: featured_media,
+                        mode: 'unscaled'
+                      %}
+                    {% else %}
+                      <span class="variant-option__button-label__text">{{ product_option_value | escape }}</span>
+                    {% endif %}
+                    {% render 'strikethrough-variant', product_option: product_option_value %}
+                  </label>
+                {%- endfor -%}
+              {% endfor %}
+            {% else %}
+              {%- for product_option_value in product_option.values -%}
+                {% if product_option_value.size > longest_value and option_id_attribute %}
+                  {% assign longest_value = product_option_value.size %}
                 {% endif %}
-                {% render 'strikethrough-variant', product_option: product_option_value %}
-              </label>
-            {%- endfor -%}
+                {% liquid
+                  assign label_style = ''
+                  if variant_style == 'swatch'
+                    assign swatch_strikethrough_color_mix = strikethrough_color_mix
+                    if product_option_value.swatch.color
+                      assign swatch_color_brightness = product_option_value.swatch.color | color_brightness
+                      if swatch_color_brightness > 105
+                        assign swatch_strikethrough_color_mix = '#230a04'
+                      else
+                        assign swatch_strikethrough_color_mix = '#fff'
+                      endif
+                    endif
+                    assign label_style = 'style="--color-strikethrough-mix: ' | append: swatch_strikethrough_color_mix | append: ';"'
+                  endif
+                %}
+                <label class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %} {% if product_option.name == 'Fit' and template.suffix == 'jeans' %}fit-box-text{% endif %}">
+                  <input
+                    type="radio"
+                    name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
+                    value="{{ product_option_value | escape }}"
+                    aria-label="{{ product_option_value.name }}"
+                    {% if product_option_value.available == false %}
+                      aria-disabled="true"
+                    {% endif %}
+                    data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                    data-option-value-id="{{ product_option_value.id }}"
+                    data-option-available="{{ product_option_value.available }}"
+                    data-connected-product-url="{{ product_option_value.product_url }}"
+                    {% if product_option_value.variant.id %}
+                      data-variant-id="{{ product_option_value.variant.id }}"
+                    {% endif %}
+                    {% if product_option_value.selected %}
+                      checked
+                    {% endif %}
+                  >
+                  {% if variant_style == 'swatch' %}
+                    {% liquid
+                      assign featured_media = product_option_value.variant.featured_media
+
+                      # If the variant has no featured media, and we have a combined listing product, then fall back to
+                      # using the featured media of the child product that is linked to this option value.
+                      if featured_media == blank and product_option_value.product_url
+                        assign featured_media = product_option_value.variant.product.featured_media
+                      endif
+                    %}
+
+                    {% render 'swatch',
+                      swatch: product_option_value.swatch,
+                      variant_image: featured_media,
+                      mode: 'unscaled'
+                    %}
+                  {% else %}
+                    {% if product_option.name == 'Fit' and template.suffix == 'jeans' %}
+                      {% assign has_fit = true %}
+                      <div class="fit-box">
+                        {% if product_option_value == 'classic' %}
+                          {{ 'classic.svg' | inline_asset_content }}
+                          <div class="fit-box__content">
+                            <span class="variant-option__button-label__text                 ">
+                              {{- product_option_value | escape -}}
+                            </span>
+                            <div class="fit-box__title">hourglass bodytype</div>
+                            <div class="fit-box__description">
+                              <div class="fit-box__description-item">
+                                <div class="fit-box__description-item-title">best if:</div>
+                                <div class="fit-box__description-item-description">
+                                  your weight is carried in your hips and/or thighs
+                                </div>
+                                <div class="fit-box__description-item-description">
+                                  your jeans tend to 'gap' in the waist/back
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        {% elsif product_option_value == 'nuud curve' %}
+                          {{ 'nuud-curve.svg' | inline_asset_content }}
+                          <div class="fit-box__content">
+                            <span class="variant-option__button-label__text                 ">
+                              {{- product_option_value | escape -}}
+                            </span>
+                            <div class="fit-box__title">adds two inches in the waist</div>
+                            <div class="fit-box__description">
+                              <div class="fit-box__description-item">
+                                <div class="fit-box__description-item-title">best if:</div>
+                                <div class="fit-box__description-item-description">
+                                  your weight is carried in the waist/midsection
+                                </div>
+                                <div class="fit-box__description-item-description">
+                                  your jeans are often too tight in the waist, and cut into your midsection
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <span class="variant-option__button-label__text                 ">
+                        {{- product_option_value | escape -}}
+                      </span>
+                    {% endif %}
+                  {% endif %}
+                  {% render 'strikethrough-variant', product_option: product_option_value %}
+                </label>
+              {%- endfor -%}
+            {% endif %}
             {% if option_id_attribute %}
               {% style %}
                 [data-option-id="{{ fieldset_id }}"] {
@@ -134,7 +298,19 @@
           %}
 
           <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            <div class="variant-option__label-row">
+              <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+              {% if block_settings.show_size_guide and option_name_downcase == 'size' %}
+                <button
+                  type="button"
+                  class="variant-picker__size-guide-link button-unstyled"
+                  on:click="#SizeGuideDrawer-{{ section.id }}-{{ block.id }}/open"
+                  aria-haspopup="dialog"
+                >
+                  {{ block_settings.size_guide_link_label | default: 'Size Guide' | escape }}
+                </button>
+              {% endif %}
+            </div>
             <div
               class="variant-option__select-wrapper"
               style="
@@ -183,6 +359,148 @@
       <script type="application/json">
         {{ product_resource.selected_or_first_available_variant | json }}
       </script>
+      {% if block_settings.show_size_guide %}
+        <size-guide-drawer
+          id="SizeGuideDrawer-{{ section.id }}-{{ block.id }}"
+          class="size-guide-drawer"
+        >
+          <dialog
+            ref="dialog"
+            class="size-guide__dialog dialog-modal dialog-drawer"
+            scroll-lock
+          >
+            <div class="size-guide__inner">
+              <div class="size-guide__header">
+                {% liquid
+                  assign size_guide_meta = product_resource.metafields.custom.size_guides
+                  assign sg_entry = null
+                  if size_guide_meta != blank
+                    assign sg_value = size_guide_meta.value
+                    if sg_value != blank
+                      if sg_value.first
+                        assign sg_entry = sg_value.first
+                      else
+                        assign sg_entry = sg_value
+                      endif
+                    endif
+                  endif
+                %}
+                <h3 class="size-guide__title">{{ 'Size Guide' | escape }}</h3>
+                <button
+                  type="button"
+                  class="button close-button size-guide__close button-unstyled"
+                  aria-label="{{ 'actions.close_dialog' | t }}"
+                  on:click="size-guide-drawer/close"
+                  style="position: absolute; top: 0.25rem; right: 0;"
+                >
+                  <span class="svg-wrapper">{{- 'icon-close.svg' | inline_asset_content -}}</span>
+                </button>
+              </div>
+
+              <div class="size-guide__content">
+                <h4 class="size-guide__section-title">{{ 'How to measure' | escape }}</h4>
+
+                <div class="size-guide__measurements">
+                  <div class="size-guide__measure">
+                    <h4>{{ block_settings.size_guide_bust_heading | escape }}</h4>
+                    <div class="rte">{{ block_settings.size_guide_bust_text }}</div>
+                  </div>
+                  <div class="size-guide__measure">
+                    <h4>{{ block_settings.size_guide_waist_heading | escape }}</h4>
+                    <div class="rte">{{ block_settings.size_guide_waist_text }}</div>
+                  </div>
+                  <div class="size-guide__measure">
+                    <h4>{{ block_settings.size_guide_hips_heading | escape }}</h4>
+                    <div class="rte">{{ block_settings.size_guide_hips_text }}</div>
+                  </div>
+                </div>
+                <div class="size-guide__divider" aria-hidden="true"></div>
+                {% liquid
+                  assign sg_in = ''
+                  assign sg_cm = ''
+                  assign sg_image = null
+                  if sg_entry
+                    assign sg_in = sg_entry.size_guide.inch | default: sg_entry.inch
+                    assign sg_cm = sg_entry.size_guide.cms | default: sg_entry.cms
+                    assign sg_image = sg_entry.size_guide.image | default: sg_entry.image
+                    assign sg_title = sg_entry.size_guide.title | default: sg_entry.title
+                  endif
+                %}
+
+                {% if sg_title %}
+                  <h4 class="size-guide__section-title">{{ sg_title | escape }}</h4>
+                {% endif %}
+
+                <div class="size-guide__units">
+                  <button
+                    type="button"
+                    class="size-guide__unit-btn is-active"
+                    on:click="size-guide-drawer/setUnit?unit=IN"
+                    aria-pressed="true"
+                  >
+                    IN
+                  </button>
+                  <button
+                    type="button"
+                    class="size-guide__unit-btn"
+                    on:click="size-guide-drawer/setUnit?unit=CM"
+                    aria-pressed="false"
+                  >
+                    CM
+                  </button>
+                </div>
+
+                {% liquid
+                  assign sg_in_html = ''
+                  assign sg_cm_html = ''
+
+                  assign in_page = null
+                  assign cm_page = null
+
+                  if sg_entry
+                    if sg_entry.size_guide.inch.value
+                      assign in_page = sg_entry.size_guide.inch.value
+                    elsif sg_entry.inch and sg_entry.inch.value
+                      assign in_page = sg_entry.inch.value
+                    endif
+
+                    if sg_entry.size_guide.cms.value
+                      assign cm_page = sg_entry.size_guide.cms.value
+                    elsif sg_entry.cms and sg_entry.cms.value
+                      assign cm_page = sg_entry.cms.value
+                    endif
+                  endif
+
+                  if in_page and in_page.content != blank
+                    assign sg_in_html = in_page.content
+                  elsif sg_in and sg_in.content != blank
+                    assign sg_in_html = sg_in.content
+                  elsif sg_in and sg_in.body_html != blank
+                    assign sg_in_html = sg_in.body_html
+                  else
+                    assign sg_in_html = sg_in
+                  endif
+
+                  if cm_page and cm_page.content != blank
+                    assign sg_cm_html = cm_page.content
+                  elsif sg_cm and sg_cm.content != blank
+                    assign sg_cm_html = sg_cm.content
+                  elsif sg_cm and sg_cm.body_html != blank
+                    assign sg_cm_html = sg_cm.body_html
+                  else
+                    assign sg_cm_html = sg_cm
+                  endif
+                %}
+
+                <div class="size-guide__tables">
+                  <div class="size-guide__table" data-unit="IN">{{ sg_in_html }}</div>
+                  <div class="size-guide__table" data-unit="CM" hidden>{{ sg_cm_html }}</div>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </size-guide-drawer>
+      {% endif %}
     </form>
   </variant-picker>
 {% endunless %}
@@ -195,8 +513,29 @@
   .variant-picker__form {
     display: flex;
     flex-direction: column;
-    gap: var(--padding-lg);
+    gap: var(--padding-md);
     width: 100%;
+  }
+  .variant-picker__size-guide-link {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .variant-option__legend-row,
+  .variant-option__label-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: baseline;
+    gap: var(--gap-md);
+    width: 100%;
+  }
+
+  /* Right align the Size Guide text/button */
+  .variant-picker__size-guide-link {
+    justify-self: end;
+    text-align: right;
   }
 
   .variant-picker[data-shopify-visual-preview] {
@@ -207,7 +546,7 @@
   .variant-option {
     --options-border-radius: var(--variant-picker-button-radius);
     --options-border-width: var(--variant-picker-button-border-width);
-    --variant-option-padding-inline: var(--padding-md);
+    --variant-option-padding-inline: var(--padding-sm);
   }
 
   .variant-option--swatches {
@@ -236,6 +575,10 @@
     margin: 0;
     padding: 0;
     border: none;
+
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch) {
+      flex: 1 1 0;
+    }
   }
 
   .variant-option--buttons legend {
@@ -252,7 +595,6 @@
     --variant-picker-stroke-color: var(--color-variant-border);
 
     display: flex;
-    flex: 0 0 calc(3ch + 1.3em);
     align-items: center;
     position: relative;
     padding-block: var(--padding-sm);
@@ -282,23 +624,30 @@
   }
 
   .variant-option__button-label__text {
-    text-align: left;
+    text-align: center;
     text-wrap: auto;
   }
 
   .variant-option--equal-width-buttons {
-    --variant-min-width: clamp(44px, calc(var(--variant-option-padding-inline) * 2 + var(--variant-ch)), 100%);
+    --variant-min-width: clamp(36px, calc(var(--variant-option-padding-inline) * 1.5 + var(--variant-ch) * 0.7), 80px);
 
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--variant-min-width), 1fr));
 
     .variant-option__button-label {
       min-width: var(--variant-min-width);
+      aspect-ratio: unset;
     }
 
     .variant-option__button-label__text {
       text-align: center;
       text-wrap: balance;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .variant-option--equal-width-buttons {
+      --variant-min-width: clamp(32px, calc(var(--variant-option-padding-inline) * 1.2 + var(--variant-ch) * 0.6), 60px);
     }
   }
 
@@ -439,6 +788,18 @@
     stroke: var(--variant-picker-stroke-color);
   }
 
+  /* Improved strikethrough visibility for unavailable variants */
+  .variant-option__button-label svg.variant-strikethrough {
+    stroke: color-mix(in srgb, var(--color-strikethrough-mix, #000) 60%, var(--color-foreground) 40%);
+    stroke-width: 1px;
+  }
+
+  /* Ensure swatch strikethroughs are also visible */
+  .variant-option--swatches .variant-strikethrough {
+    stroke: color-mix(in srgb, var(--color-strikethrough-mix, #000) 50%, var(--color-foreground) 50%);
+    stroke-width: 1px;
+  }
+
   .variant-option__select-wrapper {
     display: flex;
     position: relative;
@@ -496,6 +857,128 @@
     transform: translateY(-50%);
   }
 
+  /* Prevent wrapper element from reserving space on the page */
+  size-guide-drawer {
+    display: contents;
+  }
+
+  /* Size guide drawer */
+  .size-guide__dialog {
+    position: fixed;
+    border-radius: 0;
+    width: var(--sidebar-width);
+    max-width: 95vw;
+    height: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-left: var(--style-border-drawer);
+    box-shadow: var(--shadow-drawer);
+    background-color: var(--color-background);
+  }
+
+  .size-guide__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .size-guide__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    border-bottom: var(--style-border-width) solid var(--color-border);
+    background-color: var(--color-background);
+
+    @media screen and (min-width: 750px) {
+      padding: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  .size-guide__content {
+    --size-guide-gap: var(--gap-xl);
+
+    padding-inline: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    padding-block-start: var(--size-guide-gap);
+    display: grid;
+    gap: var(--size-guide-gap);
+  }
+  @media screen and (min-width: 750px) {
+    .size-guide__content {
+      padding-inline: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+  .size-guide__divider {
+    height: 1px;
+    background: var(--color-border);
+    width: 100%;
+    margin: 0;
+  }
+  .size-guide__section-title {
+    margin: 0;
+    font-weight: 600;
+  }
+  .size-guide__title {
+    margin: 0;
+  }
+  .size-guide__content h4 {
+    margin: 0 0 var(--margin-sm);
+  }
+  .size-guide__content p {
+    margin: 0 0 var(--margin-md);
+  }
+  .size-guide__units {
+    display: inline-flex;
+    gap: var(--gap-sm);
+    margin: 0;
+  }
+  .size-guide__tables {
+    margin: 0;
+  }
+  .size-guide__content > *:first-child {
+    margin-top: 0;
+  }
+  .size-guide__tables table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .size-guide__tables thead th {
+    text-align: left;
+  }
+  .size-guide__tables th,
+  .size-guide__tables td {
+    padding: var(--padding-sm) var(--padding-md);
+    border-bottom: var(--style-border-width) solid var(--color-border);
+  }
+  .size-guide__tables tbody tr:nth-child(odd) {
+    background-color: rgb(var(--color-foreground-rgb) / 0.04);
+  }
+  .size-guide__measurements {
+    display: grid;
+    gap: var(--gap-md);
+  }
+  .size-guide__units {
+    display: inline-flex;
+    gap: var(--gap-sm);
+    margin: 0;
+  }
+  .size-guide__unit-btn {
+    border: var(--style-border-width) solid var(--color-border);
+    padding: var(--padding-xs) var(--padding-md);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    border-radius: var(--style-border-radius-buttons-secondary);
+    cursor: pointer;
+  }
+  .size-guide__unit-btn.is-active {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-color: var(--color-foreground);
+  }
+  .size-guide__tables {
+    overflow: auto;
+  }
+
   .variant-picker--center,
   .variant-picker--center .variant-option {
     text-align: center;
@@ -508,5 +991,85 @@
   .variant-picker--right .variant-option {
     text-align: right;
     justify-content: right;
+  }
+
+  .variant-option--buttons legend {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+
+  }
+  .fit-box-fieldset {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--gap-md);
+  }
+
+  @media screen and (max-width: 749px) {
+    .fit-box-fieldset {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .fit-box-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .fit-box-text:hover {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: rgb(245, 245, 245) !important;
+    color: inherit !important;
+  }
+
+  .fit-box {
+    position: relative;
+    display: grid;
+    width: 100%;
+    align-items: center;
+    grid-template-columns: 1fr 3fr;
+    padding-right: 32px;
+    gap: 12px;
+    letter-spacing: 0.03em;
+    font-size: 14px;
+  }
+
+  .fit-box__content {
+    text-align: left;
+  }
+
+  .fit-box svg {
+    position: static;
+    max-height: 140px;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .fit-box .variant-option__button-label__text {
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+
+  .fit-box__title {
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    font-size: 12px;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .fit-box__description {
+    width: 100%;
+    white-space: normal;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  .fit-box__description-item-title {
+    margin-bottom: 4px;
+  }
+  .fit-box__description-item-description {
+    display: list-item;
+    margin-left: 12px;
+
   }
 {% endstylesheet %}

@@ -156,13 +156,28 @@ class CartItemsComponent extends Component {
         const newCartHiddenItemCount = newSectionHTML.querySelector('[ref="cartItemCount"]')?.textContent;
         const newCartItemCount = newCartHiddenItemCount ? parseInt(newCartHiddenItemCount, 10) : 0;
 
-        this.dispatchEvent(
-          new CartUpdateEvent({}, this.sectionId, {
-            itemCount: newCartItemCount,
-            source: 'cart-items-component',
-            sections: parsedResponseText.sections,
+        // Fetch cart data to include in event
+        fetch('/cart.js')
+          .then((response) => response.json())
+          .then((cart) => {
+            this.dispatchEvent(
+              new CartUpdateEvent(cart, this.sectionId, {
+                itemCount: newCartItemCount,
+                source: 'cart-items-component',
+                sections: parsedResponseText.sections,
+              })
+            );
           })
-        );
+          .catch(() => {
+            // Fallback if cart fetch fails
+            this.dispatchEvent(
+              new CartUpdateEvent({}, this.sectionId, {
+                itemCount: newCartItemCount,
+                source: 'cart-items-component',
+                sections: parsedResponseText.sections,
+              })
+            );
+          });
 
         morphSection(this.sectionId, parsedResponseText.sections[this.sectionId]);
       })

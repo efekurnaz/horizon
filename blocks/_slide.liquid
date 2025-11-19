@@ -1,12 +1,14 @@
+
+
 {% assign block_settings = block.settings %}
 {%- assign block_index = section.blocks | find_index: 'id', block.id -%}
 {%- assign section_index = section.index -%}
 
 {% capture children %}
   {% liquid
-    assign preview_image = block_settings.image_1
+    assign preview_image = block_settings.image
     if block_settings.media_type_1 == 'video'
-      assign preview_image = block_settings.video_1.preview_image
+      assign preview_image = block_settings.video.preview_image
     endif
   %}
   {% if section.settings.slide_height == 'adapt_image' and block_index == 0 and preview_image != blank %}
@@ -51,30 +53,49 @@
       -%}
 
       {%- if block_settings.media_type_1 == 'image' -%}
-        {{
-          block_settings.image_1
-          | image_url: width: 3840
-          | image_tag: height: height, sizes: sizes, widths: widths, class: 'slide__image', loading: loading, fetchpriority: fetchpriority
-        }}
-      {%- else -%}
-        {%- if block_settings.video_1.preview_image -%}
-
           {{
-            block_settings.video_1.preview_image
+            block_settings.image
+            | image_url: width: 2048
+            | image_tag: height: height, sizes: sizes, widths: widths, class: 'slide__image lg-hidden', loading: loading, fetchpriority: fetchpriority
+          }}
+          {{
+            block_settings.desktop_image
+            | image_url: width: 3840
+            | image_tag: height: height, sizes: sizes, widths: widths, class: 'slide__image hidden lg-block', loading: loading, fetchpriority: fetchpriority
+          }}
+      {%- else -%}
+        {%- if block_settings.video.preview_image -%}
+          {{
+            block_settings.video.preview_image
             | image_url: width: 3840
             | image_tag:
               height: height,
               sizes: sizes,
               widths: widths,
               loading: loading,
-              class: 'slide__video-poster',
+              class: 'slide__video-poster lg-hidden',
               fetchpriority: fetchpriority
           }}
-        {%- endif -%}
+          {{
+            block_settings.desktop_video.preview_image
+            | image_url: width: 3840
+            | image_tag:
+              height: height,
+              sizes: sizes,
+              widths: widths,
+              loading: loading,
+              class: 'slide__video-poster hidden lg-block',
+              fetchpriority: fetchpriority
+          }}
+        {%  endif %}
         {{
-          block_settings.video_1
-          | video_tag: poster: nil, autoplay: true, loop: true, controls: false, muted: true, class: 'slide__video'
-        }}
+        block_settings.video
+        | video_tag: poster: nil, autoplay: true, loop: true, controls: false, muted: true, class: 'slide__video lg-hidden'
+      }}
+        {{
+        block_settings.desktop_video
+        | video_tag: poster: nil, autoplay: true, loop: true, controls: false, muxted: true, class: 'slide__video hidden lg-block'
+      }}
       {%- endif -%}
     {%- else -%}
       {%- liquid
@@ -90,6 +111,14 @@
     style="{% render 'spacing-style', settings: block_settings %}"
     {{ block.shopify_attributes }}
   >
+    {%- if block_settings.slide_link != blank -%}
+      <a 
+        href="{{ block_settings.slide_link }}"
+        class="slide__link-overlay"
+        aria-hidden="true"
+        tabindex="-1"
+      ></a>
+    {%- endif -%}
     <div
       class="group-block-content
       layout-panel-flex
@@ -130,6 +159,31 @@
     background-color: transparent;
   }
 
+  .slide__link-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--layer-raised);
+    cursor: pointer;
+  }
+
+  .slide__link-overlay:focus {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .slide__content .group-block-content {
+    position: relative;
+    z-index: calc(var(--layer-flat) + 1);
+    pointer-events: none;
+  }
+
+  .slide__content .group-block-content * {
+    pointer-events: auto;
+  }
+
   slideshow-slide > .slide__image-container {
     display: flex;
     width: 100%;
@@ -156,6 +210,19 @@
   .slide__image-container > .slide__video-poster {
     position: absolute;
   }
+@media (min-width:1024px) {
+  .lg-hidden {
+    display: none !important;
+  }
+  .lg-block {
+    display: block !important;
+  }
+}
+@media (max-width:1023px) {
+  .hidden {
+    display: none !important;
+  }
+}
 {% endstylesheet %}
 
 {% schema %}
@@ -171,6 +238,11 @@
     }
   ],
   "settings": [
+    {
+      "type": "url",
+      "id": "slide_link",
+      "label": "Slide link"
+    },
     {
       "type": "select",
       "id": "media_type_1",
@@ -189,14 +261,26 @@
     },
     {
       "type": "image_picker",
-      "id": "image_1",
-      "label": "t:settings.image",
+      "id": "image",
+      "label": "Mobile image",
+      "visible_if": "{{ block.settings.media_type_1 == 'image' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image",
       "visible_if": "{{ block.settings.media_type_1 == 'image' }}"
     },
     {
       "type": "video",
-      "id": "video_1",
-      "label": "t:settings.video",
+      "id": "video",
+      "label": "Mobile video",
+      "visible_if": "{{ block.settings.media_type_1 == 'video' }}"
+    },
+    {
+      "type": "video",
+      "id": "desktop_video",
+      "label": "Desktop video",
       "visible_if": "{{ block.settings.media_type_1 == 'video' }}"
     },
     {
@@ -461,10 +545,10 @@
             "inherit_color_scheme": false,
             "color_scheme": "scheme-6",
             "custom_width_mobile": 85,
-            "padding-inline-start": 48,
-            "padding-inline-end": 48,
-            "padding-block-start": 48,
-            "padding-block-end": 48
+            "padding-inline-start": 40,
+            "padding-inline-end": 40,
+            "padding-block-start": 40,
+            "padding-block-end": 40
           },
           "blocks": {
             "heading": {

@@ -1,0 +1,17 @@
+{%- if menu != blank and menu.links.size > 0 -%}
+  <nav class="secondary-menu">
+    <ul class="secondary-menu__list">
+      {%- for link in menu.links -%}
+        <li class="secondary-menu__list-item">
+          <a
+            href="{{ link.url }}"
+            class="secondary-menu__link{% if link.active %} secondary-menu__link--active{% endif %}"
+            {% if link.current %}aria-current="page"{% endif %}
+          >
+            {{ link.title | escape }}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+{%- endif -%}

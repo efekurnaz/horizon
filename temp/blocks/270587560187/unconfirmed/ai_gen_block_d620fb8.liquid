@@ -1,0 +1,85 @@
+{% doc %}
+  @prompt
+    a block that only has two inputs, one is an html input for adding svg, second one is a range slider for adjusting the height of this svg between 48 to 120 with 8px increments.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-svg-display-{{ ai_gen_id }} {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .ai-svg-container-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: {{ block.settings.svg_height }}px;
+  }
+
+  .ai-svg-container-{{ ai_gen_id }} svg {
+    max-width: 100%;
+    max-height: 100%;
+    height: {{ block.settings.svg_height }}px;
+    width: auto;
+  }
+
+  .ai-svg-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.svg_height }}px;
+    background-color: #f4f4f4;
+    border: 2px dashed #cccccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666666;
+    font-size: 14px;
+    text-align: center;
+    border-radius: 4px;
+  }
+{% endstyle %}
+
+<div class="ai-svg-display-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-svg-container-{{ ai_gen_id }}">
+    {% if block.settings.svg_code != blank %}
+      {{ block.settings.svg_code }}
+    {% else %}
+      <div class="ai-svg-placeholder-{{ ai_gen_id }}">
+        Add your SVG code in the block settings
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SVG display",
+  "settings": [
+    {
+      "type": "html",
+      "id": "svg_code",
+      "label": "SVG code"
+    },
+    {
+      "type": "range",
+      "id": "svg_height",
+      "min": 48,
+      "max": 120,
+      "step": 8,
+      "unit": "px",
+      "label": "SVG height",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "SVG display"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

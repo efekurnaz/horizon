@@ -1,0 +1,21 @@
+{% comment %} <script>
+  window.nvdInstantLoad=true
+   const nvdConsentConfig= {{ shop.metafields.navidium.nvd_consent }}
+   const nvdWidgetConfig= {{ shop.metafields.navidium.nvd_widget_setting }}
+   const nvdShopCurrency = "{{ shop.money_with_currency_format }}"
+   const nvdWidgetHelpers ={
+    product_handle:'navidium-shipping-protection',
+    subtotal_element:'adfs',
+    click_triggers:'cart-icon.header-actions__cart-icon, cart-icon.header-actions__cart-icon *, quantity-selector-component.quantity-selector button, quantity-selector-component.quantity-selector button *, .cart-items__remove, .cart-items__remove *',
+    checkout_section:'[name="checkout"]',
+    store_checkout_button:'aa'
+  }
+</script>
+<script src="https://d10pwglna6up6p.cloudfront.net/navidium-widgets/js/nvd-js-asset.js"></script>
+<script src="https://d10pwglna6up6p.cloudfront.net/navidium-widgets/js/nvd-widget-with-consent.js"></script>
+<style>
+  button#nvd-with-checkout-btn {
+    padding: 17px 0px !important;
+    border-radius: unset !important;
+  }
+</style> {% endcomment %}

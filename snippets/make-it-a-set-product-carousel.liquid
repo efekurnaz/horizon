@@ -1,0 +1,178 @@
+{% liquid
+  comment
+    Product carousel for make-it-a-set drawer
+    Shows products with navigation arrows positioned in line with the product image
+  endcomment
+
+  assign current_product_index = 0
+  assign current_product = products.first
+%}
+
+<div class="make-it-a-set-product-carousel" data-section-type="{{ section_type }}">
+  <!-- Section Label - Removed for related products -->
+  {% comment %}
+  {% if section_type == 'related' %}
+    <p class="make-it-a-set-product-section__label">Related Products</p>
+  {% endif %}
+  {% endcomment %}
+
+  {% comment %}Debug: Show product count{% endcomment %}
+  <!-- <small style="color: #999;">Debug: {{ products_count }} products</small> -->
+
+  <!-- Product Container with Navigation -->
+  <div class="make-it-a-set-product-carousel__container">
+    <!-- Navigation Arrows positioned over the image area -->
+    {% comment %}Check if we have multiple products to navigate{% endcomment %}
+    {% assign products_count = 0 %}
+    {% for product in products %}
+      {% assign products_count = products_count | plus: 1 %}
+    {% endfor %}
+
+    {% if products_count > 1 %}
+      <div class="make-it-a-set-product-carousel__navigation">
+        <button class="make-it-a-set-product-carousel__arrow make-it-a-set-product-carousel__arrow--prev" type="button" aria-label="Previous product">
+          <span class="svg-wrapper icon-arrow icon-arrow--prev">
+            {{- 'icon-arrow.svg' | inline_asset_content -}}
+          </span>
+        </button>
+
+        <button class="make-it-a-set-product-carousel__arrow make-it-a-set-product-carousel__arrow--next" type="button" aria-label="Next product">
+          <span class="svg-wrapper icon-arrow icon-arrow--next">
+            {{- 'icon-arrow.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      </div>
+    {% endif %}
+
+    <!-- Product Track -->
+    <div class="make-it-a-set-product-carousel__track" data-current-index="0">
+      {% for product in products %}
+        <div class="make-it-a-set-product-carousel__slide {% if forloop.first %}make-it-a-set-product-carousel__slide--active{% endif %}" data-product-index="{{ forloop.index0 }}">
+          {% render 'make-it-a-set-product-item-simple',
+            product: product,
+            is_current: false,
+            show_arrows: false %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Product Counter - Removed as requested -->
+  {% comment %}
+  {% if products_count > 1 %}
+    <div class="make-it-a-set-product-carousel__counter">
+      <span class="make-it-a-set-product-carousel__counter-current">1</span>
+      /
+      <span class="make-it-a-set-product-carousel__counter-total">{{ products_count }}</span>
+    </div>
+  {% endif %}
+  {% endcomment %}
+</div>
+
+{% stylesheet %}
+  .make-it-a-set-product-carousel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-md);
+  }
+
+  .make-it-a-set-product-section__label {
+    font-size: var(--font-size-sm);
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+    margin: 0 0 var(--margin-sm) 0;
+    font-weight: 500;
+  }
+
+  .make-it-a-set-product-carousel__container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-md);
+  }
+
+  /* Position arrows aligned with the product image center */
+  .make-it-a-set-product-carousel__navigation {
+    position: absolute;
+    /* Target the image area which is first in the flex column layout */
+    /* Image is 70% width with aspect-ratio: 1, so height = 70% of container width */
+    /* We want to position at the center of this image */
+    top: 35%; /* Half of the 70% image area = center of image */
+    left: 0;
+    right: 0;
+    transform: translateY(-50%); /* Center the arrows on this position */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    pointer-events: none;
+    /* Position 1.2rem from the drawer margins */
+    padding: 0 1.2rem;
+  }
+
+  .make-it-a-set-product-carousel__arrow {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-foreground);
+    transition: all var(--animation-speed) var(--animation-easing);
+    pointer-events: auto;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .make-it-a-set-product-carousel__arrow:hover {
+    opacity: 0.7;
+  }
+
+  .make-it-a-set-product-carousel__arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Arrow icon styling */
+  .make-it-a-set-product-carousel__arrow .svg-wrapper {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .make-it-a-set-product-carousel__arrow .icon-arrow {
+    width: 100%;
+    height: 100%;
+    --icon-stroke-width: 1.5;
+  }
+
+  .make-it-a-set-product-carousel__arrow .icon-arrow--prev {
+    transform: rotate(180deg);
+  }
+
+  .make-it-a-set-product-carousel__track {
+    display: flex;
+    transition: transform var(--animation-speed) var(--animation-easing);
+    width: 100%;
+  }
+
+  .make-it-a-set-product-carousel__slide {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .make-it-a-set-product-carousel__slide:not(.make-it-a-set-product-carousel__slide--active) {
+    display: none;
+  }
+
+  /* Counter styles removed - pagination counter no longer used */
+
+  /* Ensure arrows don't interfere with product details */
+  .make-it-a-set-product-carousel .make-it-a-set-product-item__details {
+    position: relative;
+    z-index: 5;
+  }
+{% endstylesheet %}

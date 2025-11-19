@@ -9,24 +9,23 @@
  */
 {
   "sections": {
-    "collection_list_Y66Rtq": {
+    "collection_list_KreTXe": {
       "type": "main-collection-list",
       "blocks": {
-        "group_iWXpre": {
+        "group_T9Emrg": {
           "type": "group",
           "name": "t:names.header",
           "settings": {
-            "link": "",
             "open_in_new_tab": false,
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
             "vertical_alignment": "center",
             "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
+            "horizontal_alignment_flex_direction_column": "center",
             "vertical_alignment_flex_direction_column": "center",
-            "gap": 16,
-            "width": "fit-content",
+            "gap": 12,
+            "width": "fill",
             "custom_width": 100,
             "width_mobile": "fit-content",
             "custom_width_mobile": 100,
@@ -45,40 +44,42 @@
             "overlay_color": "#00000026",
             "overlay_style": "solid",
             "gradient_direction": "to top",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-block-start": 40,
+            "padding-block-end": 64,
+            "padding-inline-start": 40,
+            "padding-inline-end": 40
           },
           "blocks": {
-            "text_xpXCCq": {
+            "text_wgAEay": {
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<h3>Shop by collection</h3>",
-                "width": "100%",
+                "text": "<h2>Collections</h2>",
+                "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
+                "type_preset": "h2",
+                "font": "var(--font-primary--family)",
                 "font_size": "",
-                "color": "",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "color": "",
                 "background": false,
                 "background_color": "#00000026",
                 "corner_radius": 0,
                 "padding-block-start": 0,
-                "padding-block-end": 16,
+                "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
               "blocks": {}
             }
           },
-          "block_order": ["text_xpXCCq"]
+          "block_order": [
+            "text_wgAEay"
+          ]
         },
         "static-collection-card": {
           "type": "_collection-card",
@@ -88,6 +89,7 @@
             "placement": "on_image",
             "horizontal_alignment": "flex-start",
             "vertical_alignment": "flex-end",
+            "collection_card_gap": 8,
             "inherit_color_scheme": true,
             "color_scheme": "",
             "border": "none",
@@ -96,22 +98,21 @@
             "border_radius": 0
           },
           "blocks": {
-            "text_PLWiUf": {
-              "type": "text",
-              "name": "t:names.text",
+            "collection_title_RGKWWB": {
+              "type": "collection-title",
+              "name": "t:names.collection_title",
               "settings": {
-                "text": "<p>{{ closest.collection.title }}</p>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
-                "type_preset": "rte",
+                "type_preset": "h4",
                 "font": "var(--font-body--family)",
-                "font_size": "",
-                "color": "",
+                "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
                 "wrap": "pretty",
+                "color": "var(--color-foreground)",
                 "background": true,
                 "background_color": "#ffffff",
                 "corner_radius": 0,
@@ -124,7 +125,6 @@
             },
             "collection-card-image": {
               "type": "_collection-card-image",
-              "name": "t:names.collection_card_image",
               "static": true,
               "settings": {
                 "image_ratio": "portrait",
@@ -140,30 +140,35 @@
               "blocks": {}
             }
           },
-          "block_order": ["text_PLWiUf"]
+          "block_order": [
+            "collection_title_RGKWWB"
+          ]
         }
       },
-      "block_order": ["group_iWXpre"],
+      "block_order": [
+        "group_T9Emrg"
+      ],
       "name": "t:names.collections_grid",
       "settings": {
         "layout_type": "grid",
-        "carousel_on_mobile": true,
+        "carousel_on_mobile": false,
         "columns": 3,
-        "mobile_columns": "2",
-        "columns_gap": 8,
-        "bento_gap": 8,
-        "rows_gap": 8,
+        "mobile_columns": 2,
+        "columns_gap": 0,
+        "bento_gap": 16,
+        "rows_gap": 0,
+        "max_collections": 4,
         "icons_style": "arrow",
         "icons_shape": "none",
-        "section_width": "page-width",
-        "gap": 12,
+        "section_width": "full-width",
+        "gap": 0,
         "color_scheme": "",
-        "padding-block-start": 24,
-        "padding-block-end": 24
+        "padding-block-start": 0,
+        "padding-block-end": 0
       }
     }
   },
   "order": [
-    "collection_list_Y66Rtq"
+    "collection_list_KreTXe"
   ]
 }

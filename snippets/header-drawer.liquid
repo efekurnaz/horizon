@@ -15,6 +15,7 @@
   assign block_settings = block.settings
   assign max_featured_items = 4
   assign image_border_radius = block_settings.image_corner_radius
+  assign main_menu_size = block.settings.menu.links.size
 
   if block_settings.menu_style == 'featured_collections'
     assign ratio = block_settings.featured_collections_aspect_ratio
@@ -142,15 +143,46 @@
                             assign render_link_image = true
                           endif
                         endif
+                        
+                        assign link_title_lower = link.title | downcase
                       %}
                       <ul
                         class="menu-drawer__menu menu-drawer__menu--childlist menu-drawer__animated-element details-content{% if render_link_image %} menu-drawer__menu--grid{% endif %}"
                         role="list"
                         tabindex="-1"
                       >
-                        {%- for childlink in link.links -%}
+                        {%- liquid
+                          assign show_all_link = true
+                          if link_title_lower == 'drops' or link_title_lower == 'more' or link_title_lower == 'info' or link_title_lower == 'help'
+                            assign show_all_link = false
+                          endif
+                        -%}
+                        {%- if show_all_link -%}
                           <li
                             class="menu-drawer__list-item"
+                            style="--menu-drawer-animation-index: 0;"
+                          >
+                            <a
+                              id="HeaderDrawer-{{ link.handle }}-all"
+                              href="{{ link.url }}"
+                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+                            >
+                              {% if render_link_image %}
+                                {% render 'link-featured-image',
+                                  link: link,
+                                  class: 'menu-drawer__link-image',
+                                  sizes: 'auto, 400px'
+                                %}
+                              {% endif %}
+                              <span class="menu-drawer__menu-item-text">
+                                {{- 'collections.general.all_collection' | t: title: link.title -}}
+                              </span>
+                            </a>
+                          </li>
+                        {%- endif -%}
+                        {%- for childlink in link.links -%}
+                          <li
+                            class="menu-drawer__list-item {%  if childlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
                             style="--menu-drawer-animation-index: {{ forloop.index }};"
                           >
                             <a
@@ -182,12 +214,13 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
+                    {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                   >
-                    <span class="menu-drawer__menu-item-text">{{ link.title | escape }}</span>
+                    <span class="menu-drawer__menu-item-text" {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{ link.title | escape }}</span>
                   </a>
                   {% liquid
                     assign render_link_image = false
@@ -199,20 +232,51 @@
                         assign render_link_image = true
                       endif
                     endif
+                    
+                    assign link_title_lower = link.title | downcase
                   %}
                   <ul
                     class="menu-drawer__menu menu-drawer__menu--childlist{% if render_link_image %} menu-drawer__menu--grid{% endif %}"
                     role="list"
                     tabindex="-1"
                   >
-                    {%- for childlink in link.links -%}
+                    {%- liquid
+                      assign show_all_link = true
+                      if link_title_lower == 'drops' or link_title_lower == 'more' or link_title_lower == 'info' or link_title_lower == 'help'
+                        assign show_all_link = false
+                      endif
+                    -%}
+                    {%- if show_all_link -%}
                       <li
                         class="menu-drawer__list-item"
+                        style="--menu-drawer-animation-index: 0;"
+                      >
+                        <a
+                          href="{{ link.url }}"
+                          class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element focus-inset"
+                        >
+                          {% if render_link_image %}
+                            {% render 'link-featured-image',
+                              link: link,
+                              class: 'menu-drawer__link-image',
+                              sizes: 'auto, 400px'
+                            %}
+                          {% endif %}
+                          <span class="menu-drawer__menu-item-text">
+                            {{- 'collections.general.all_collection' | t: title: link.title -}}
+                          </span>
+                        </a>
+                      </li>
+                    {%- endif -%}
+                    {%- for childlink in link.links -%}
+                      <li
+                        class="menu-drawer__list-item {% if childlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
                         style="--menu-drawer-animation-index: {{ animation_index }};"
                       >
                         <a
                           href="{{ childlink.url }}"
-                          class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                          class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}{% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
+                          {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                         >
                           {% if render_link_image %}
                             {% render 'link-featured-image',
@@ -221,7 +285,7 @@
                               sizes: 'auto, 400px'
                             %}
                           {% endif %}
-                          <span class="menu-drawer__menu-item-text">{{ childlink.title | escape }}</span>
+                          <span class="menu-drawer__menu-item-text" {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{ childlink.title | escape }}</span>
                         </a>
                       </li>
                     {%- endfor -%}
@@ -233,12 +297,13 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
+                    {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                   >
-                    <span class="menu-drawer__menu-item-text">{{ link.title | escape }}</span>
+                    <span class="menu-drawer__menu-item-text" {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{ link.title | escape }}</span>
                   </a>
                 {% endif %}
               </li>
@@ -251,7 +316,7 @@
             {%- for link in linklist.links -%}
               {% assign animation_index = animation_index | plus: 1 %}
               <li
-                class="menu-drawer__list-item"
+                class="menu-drawer__list-item {% if link.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
                 style="--menu-drawer-animation-index: {{ animation_index }};"
               >
                 {%- if link.links != blank -%}
@@ -312,17 +377,48 @@
                               assign render_link_image = true
                             endif
                           endif
+                          
+                          assign link_title_lower = link.title | downcase
                         %}
                         <ul
                           class="menu-drawer__menu menu-drawer__menu--childlist{% if render_link_image and link.levels == 1 %} menu-drawer__menu--grid{% endif %}"
                           role="list"
                           tabindex="-1"
                         >
+                          {%- liquid
+                            assign show_all_link = true
+                            if link_title_lower == 'drops' or link_title_lower == 'more' or link_title_lower == 'info' or link_title_lower == 'help'
+                              assign show_all_link = false
+                            endif
+                          -%}
+                          {%- if show_all_link -%}
+                            <li
+                              class="menu-drawer__list-item {% if link.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
+                            >
+                              <a
+                                id="HeaderDrawer-{{ link.handle }}-all"
+                                href="{{ link.url }}"
+                                class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset"
+                              >
+                                {% if render_link_image and link.levels == 1 %}
+                                  {% render 'link-featured-image',
+                                    link: link,
+                                    class: 'menu-drawer__link-image',
+                                    sizes: 'auto, 400px'
+                                  %}
+                                {% endif %}
+                                <span class="menu-drawer__menu-item-text">
+                                  {{- 'collections.general.all_collection' | t: title: link.title -}}
+                                </span>
+                              </a>
+                            </li>
+                          {%- endif -%}
                           {% assign first_accordion_open = false -%}
                           {%- for childlink in link.links -%}
                             <li
                               class="
                                 menu-drawer__list-item
+                                {% if childlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}
                                 {% if childlink.links != blank -%}
                                   {% if block_settings.drawer_accordion -%} menu-drawer__list-item--deep{% else -%} menu-drawer__list-item--flat{%- endif -%}
                                 {%- endif -%}
@@ -337,10 +433,11 @@
                                 <a
                                   id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                                   href="{{ childlink.url }}"
-                                  class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                  class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}{% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                                   {% if childlink.current %}
                                     aria-current="page"
                                   {% endif %}
+                                  {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                                 >
                                   {% if render_link_image and link.levels == 1 %}
                                     {% render 'link-featured-image',
@@ -349,9 +446,7 @@
                                       sizes: 'auto, 400px'
                                     %}
                                   {% endif %}
-                                  <span class="menu-drawer__menu-item-text">
-                                    {{- childlink.title | escape -}}
-                                  </span>
+                                  <span class="menu-drawer__menu-item-text" {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{- childlink.title | escape -}}</span>
                                 </a>
                               {%- else -%}
                                 {% liquid
@@ -389,24 +484,55 @@
                                             assign render_link_image = true
                                           endif
                                         endif
+                                        
+                                        assign childlink_title_lower = childlink.title | downcase
+                                        assign show_badges_for_grandchildren = false
+                                        if childlink_title_lower == 'drops'
+                                          assign show_badges_for_grandchildren = true
+                                        endif
                                       %}
                                       <ul
                                         class="menu-drawer__menu menu-drawer__menu--grandchildlist details-content{% if render_link_image %} menu-drawer__menu--grid{% endif %}"
                                         role="list"
                                         tabindex="-1"
+                                        style="padding-left: 8px;"
                                       >
+                                        {%- liquid
+                                          assign childlink_title_lower = childlink.title | downcase
+                                          assign show_all_link = true
+                                          if childlink_title_lower == 'drops' or childlink_title_lower == 'more' or childlink_title_lower == 'info' or childlink_title_lower == 'help'
+                                            assign show_all_link = false
+                                          endif
+                                        -%}
+                                        {%- if show_all_link -%}
+                                          <li
+                                            class="menu-drawer__list-item {% if childlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
+                                            style="--menu-drawer-animation-index: 0;"
+                                          >
+                                            <a
+                                              id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-all"
+                                              href="{{ childlink.url }}"
+                                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+                                            >
+                                              <span class="menu-drawer__menu-item-text">
+                                                {{- 'collections.general.all_collection' | t: title: childlink.title -}}
+                                              </span>
+                                            </a>
+                                          </li>
+                                        {%- endif -%}
                                         {%- for grandchildlink in childlink.links -%}
                                           <li
-                                            class="menu-drawer__list-item"
+                                            class="menu-drawer__list-item {% if grandchildlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
                                             style="--menu-drawer-animation-index: {{ forloop.index }};"
                                           >
                                             <a
                                               id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
                                               href="{{ grandchildlink.url }}"
-                                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}{% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                                               {% if grandchildlink.current %}
                                                 aria-current="page"
                                               {% endif %}
+                                              {% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                                             >
                                               {% if render_link_image %}
                                                 {% render 'link-featured-image',
@@ -415,8 +541,11 @@
                                                   sizes: 'auto, 400px'
                                                 %}
                                               {% endif %}
-                                              <span class="menu-drawer__menu-item-text">
+                                              <span class="menu-drawer__menu-item-text" {% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>
                                                 {{- grandchildlink.title | escape -}}
+                                                {% if show_badges_for_grandchildren %}
+                                                  {% render 'nav-badge', link_title: grandchildlink.title, new_links: new_links_array, coming_soon_links: coming_soon_links_array, early_access_links: early_access_links_array %}
+                                                {% endif %}
                                               </span>
                                             </a>
                                           </li>
@@ -431,9 +560,10 @@
                                   <a
                                     id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                                     href="{{ childlink.url }}"
-                                    class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                    class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}{% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
+                                    {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                                   >
-                                    <span class="menu-drawer__menu-item-text">{{ childlink.title | escape }}</span>
+                                    <span class="menu-drawer__menu-item-text" {% if childlink.type == 'collection_link' and childlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{ childlink.title | escape }}</span>
                                   </a>
                                   {% liquid
                                     assign render_link_image = false
@@ -445,24 +575,54 @@
                                         assign render_link_image = true
                                       endif
                                     endif
+                                    
+                                    assign childlink_title_lower = childlink.title | downcase
+                                    assign show_badges_for_grandchildren = false
+                                    if childlink_title_lower == 'drops'
+                                      assign show_badges_for_grandchildren = true
+                                    endif
                                   %}
                                   <ul
                                     class="menu-drawer__menu menu-drawer__menu--grandchildlist details-content{% if render_link_image %} menu-drawer__menu--grid{% endif %}"
                                     role="list"
                                     tabindex="-1"
+                                    style="padding-left: 8px;"
                                   >
+                                    {%- liquid
+                                      assign show_all_link = true
+                                      if childlink_title_lower == 'drops' or childlink_title_lower == 'more' or childlink_title_lower == 'info' or childlink_title_lower == 'help'
+                                        assign show_all_link = false
+                                      endif
+                                    -%}
+                                    {%- if show_all_link -%}
+                                      <li
+                                        class="menu-drawer__list-item {% if childlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
+                                        style="--menu-drawer-animation-index: 0;"
+                                      >
+                                        <a
+                                          id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-all"
+                                          href="{{ childlink.url }}"
+                                          class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+                                        >
+                                          <span class="menu-drawer__menu-item-text">
+                                            {{- 'collections.general.all_collection' | t: title: childlink.title -}}
+                                          </span>
+                                        </a>
+                                      </li>
+                                    {%- endif -%}
                                     {%- for grandchildlink in childlink.links -%}
                                       <li
-                                        class="menu-drawer__list-item"
+                                        class="menu-drawer__list-item {% if grandchildlink.title == 'Drops' %}menu-drawer__list-item--drops{% endif %}"
                                         style="--menu-drawer-animation-index: {{ forloop.index }};"
                                       >
                                         <a
                                           id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
                                           href="{{ grandchildlink.url }}"
-                                          class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                          class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}{% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                                           {% if grandchildlink.current %}
                                             aria-current="page"
                                           {% endif %}
+                                          {% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                                         >
                                           {% if render_link_image %}
                                             {% render 'link-featured-image',
@@ -471,8 +631,11 @@
                                               sizes: 'auto, 400px'
                                             %}
                                           {% endif %}
-                                          <span class="menu-drawer__menu-item-text">
+                                          <span class="menu-drawer__menu-item-text" {% if grandchildlink.type == 'collection_link' and grandchildlink.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>
                                             {{- grandchildlink.title | escape -}}
+                                            {% if show_badges_for_grandchildren %}
+                                              {% render 'nav-badge', link_title: grandchildlink.title, new_links: new_links_array, coming_soon_links: coming_soon_links_array, early_access_links: early_access_links_array %}
+                                            {% endif %}
                                           </span>
                                         </a>
                                       </li>
@@ -502,7 +665,7 @@
                         {% if featured_collections.size > 0 or featured_products_collection.products_count > 0 %}
                           <div
                             class="menu-drawer__featured-content menu-drawer__featured-content--childlist"
-                            style="--menu-drawer-animation-index: {{ linklist.links.size | plus: 1 }};"
+                            style="--menu-drawer-animation-index: {{ linklist.links.size | plus: menu_size }};"
                           >
                             <ul class="menu-drawer__featured-content-list list-unstyled">
                               {% if featured_collections.size > 0 %}
@@ -544,18 +707,36 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} menu-drawer__menu-item--last-chance{% endif %}"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
+                    {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
                   >
-                    <span class="menu-drawer__menu-item-text">{{ link.title | escape }}</span>
+                    <span class="menu-drawer__menu-item-text" {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{ link.title | escape }}</span>
                   </a>
                 {%- endif -%}
               </li>
             {%- endfor -%}
           {% endif %}
         </ul>
+
+        {%- if section.settings.secondary_menu != blank -%}
+          <ul class="menu-drawer__secondary-menu">
+            {%- for link in section.settings.secondary_menu.links -%}
+              <li class="menu-drawer__secondary-menu-item menu-drawer__animated-element" style="--menu-drawer-animation-index: {{ forloop.index | plus: main_menu_size }};">
+                <a
+                  href="{{ link.url }}"
+                  class="menu-drawer__secondary-menu-link{% if link.active %} menu-drawer__secondary-menu-link--active{% endif %}"
+                  {% if link.current %}aria-current="page"{% endif %}
+                >
+                  <span class="menu-drawer__secondary-menu-item-text">{{ link.title | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        
       </nav>
       <div
         class="menu-drawer__utility-links menu-drawer__animated-element"
@@ -788,6 +969,7 @@
     flex-direction: column;
     height: 100%;
     overflow-y: auto;
+    background-color: white;
 
     @media screen and (min-width: 750px) {
       margin-top: var(--drawer-header-desktop-top);
@@ -798,6 +980,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--padding-md);
+    padding-inline: var(--padding-md);
   }
 
   .menu-drawer__menu {
@@ -830,9 +1014,9 @@
     }
   }
 
-  .menu-drawer__list-item--divider {
+  /* .menu-drawer__list-item--divider {
     border-block-end: 1px solid var(--color-border);
-  }
+  } */
 
   .menu-drawer__list-item--deep:not(.menu-drawer__list-item--divider) .menu-drawer__menu {
     margin-block-start: -0.3rem;
@@ -842,9 +1026,9 @@
     margin-block-start: -0.4rem;
   }
 
-  .menu-drawer__menu-container--divider {
+  /* .menu-drawer__menu-container--divider {
     border-block-end: 1px solid var(--color-border);
-  }
+  } */
 
   .menu-drawer__menu > .menu-drawer__list-item {
     display: flex;
@@ -938,6 +1122,14 @@
     &:hover {
       color: var(--menu-child-font-color);
     }
+  }
+
+  .menu-drawer__menu--childlist {
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-drawer__list-item--drops {
+    order: 1;
   }
 
   .menu-drawer__menu--childlist summary.menu-drawer__menu-item {
@@ -1040,6 +1232,8 @@
   .menu-drawer__menu-item-text {
     overflow: hidden;
     text-overflow: ellipsis;
+    /* efe */
+    letter-spacing: 0.03rem;
   }
 
   /** Styles when the country selector is hidden */
@@ -1056,7 +1250,9 @@
     width: fit-content;
     height: fit-content;
     margin: 0;
-    padding-block: var(--padding-lg);
+    padding-block: 0;
+    /* efe */
+    /* padding-block: var(--padding-lg); */
     padding-inline-start: var(--padding-xl);
     flex-shrink: 0;
   }
@@ -1071,6 +1267,7 @@
   }
 
   .menu-drawer__submenu {
+    background-color: white;
     position: absolute;
     width: 100%;
     top: 0;
@@ -1081,7 +1278,28 @@
     transform: translateX(-5%);
     visibility: hidden;
     overflow-y: auto;
+    overflow-x: hidden;
     opacity: 0;
+  }
+
+  details[open] > .menu-drawer__submenu {
+    transform: translateX(0);
+    visibility: visible;
+    opacity: 1 !important;
+    display: flex;
+    flex-direction: column;
+    z-index: 9999 !important;
+    background-color: rgb(var(--color-background)) !important;
+    position: absolute;
+    overflow-x: hidden;
+  }
+
+  /* Ensure localization submenu has solid background and is above all content */
+  .drawer-localization details[open] > .menu-drawer__submenu {
+    z-index: 9999 !important;
+    background-color: rgb(var(--color-background)) !important;
+    opacity: 1 !important;
+    overflow-x: hidden;
   }
 
   .menu-drawer__back-button > .svg-wrapper {
@@ -1097,7 +1315,18 @@
     margin-block: auto var(--padding-sm);
     margin-inline-start: var(--padding-xl);
     background-color: rgb(var(--color-foreground) 0.03);
+    /* efe */
+    margin-top: 0px;
+    opacity: 1;
   }
+    /* efe */
+  .drawer-localization__button--label {
+    opacity: 0.7;
+  }
+  /* efe */
+  /* .icon-flag {
+    display: none
+  } */
 
   .menu-drawer__account {
     display: inline-flex;
@@ -1126,6 +1355,44 @@
   .menu-drawer__featured-collection-image,
   .menu-drawer__featured-collection-link::before {
     border-radius: var(--menu-image-border-radius);
+  }
+
+  /* Navigation badges for mobile drawer */
+  .menu-drawer .nav-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 2px 6px;
+    font-size: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .menu-drawer .nav-badge--new {
+    background-color: #290803;
+    color: #ffffff;
+    border-radius: 2px;
+  }
+
+  .menu-drawer .nav-badge--coming-soon {
+    background-color: #ffffff;
+    color: #290803;
+    border: 1px solid #290803;
+    border-radius: 0;
+  }
+
+  .menu-drawer .nav-badge--early-access {
+    background-color: #422e2a;
+    color: #ffffff;
+    border-radius: 2px;
+  }
+
+  .menu-drawer .nav-badge--early-access {
+    background-color: #422e2a;
+    color: #ffffff;
+    border-radius: 2px;
   }
 
   @keyframes menu-drawer-nav-open {

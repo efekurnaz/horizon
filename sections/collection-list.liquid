@@ -1,3 +1,5 @@
+
+
 {% liquid
   if section.settings.collection_list != blank
     assign section_collections = section.settings.collection_list
@@ -12,7 +14,7 @@
     assign max_items = section.settings.columns
   endif
 %}
-
+{% unless section_collections == blank %}
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 
 <div
@@ -67,6 +69,7 @@
     test_id: 'collections-list-grid'
   %}
 </div>
+{% endunless %}
 
 {% schema %}
 {
@@ -187,6 +190,22 @@
         {
           "value": "44cqw",
           "label": "t:options.two_number"
+        },
+        {
+          "value": "32cqw",
+          "label": "3"
+        },
+        {
+          "value": "22cqw",
+          "label": "4"
+        },
+        {
+          "value": "18cqw",
+          "label": "5"
+        },
+        {
+          "value": "14cqw",
+          "label": "6"
         }
       ],
       "default": "60cqw",
@@ -596,8 +615,8 @@
         "section_width": "page-width",
         "gap": 12,
         "color_scheme": "",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 40,
+        "padding-block-end": 40
       }
     },
     {
@@ -722,8 +741,8 @@
         "section_width": "page-width",
         "gap": 12,
         "color_scheme": "",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 40,
+        "padding-block-end": 40
       }
     },
     {
@@ -877,8 +896,8 @@
         "section_width": "page-width",
         "gap": 64,
         "color_scheme": "",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 40,
+        "padding-block-end": 40
       }
     }
   ]

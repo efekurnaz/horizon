@@ -1,7 +1,7 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Horizon",
+    "theme_name": "Fabric",
     "theme_version": "2.1.6",
     "theme_author": "Shopify",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
@@ -410,6 +410,26 @@
           }
         ],
         "default": "body-normal"
+      },
+      {
+        "type": "select",
+        "id": "type_letter_spacing_paragraph",
+        "label": "t:settings.letter_spacing",
+        "options": [
+          {
+            "value": "paragraph-tight",
+            "label": "t:options.tight"
+          },
+          {
+            "value": "paragraph-normal",
+            "label": "t:options.normal"
+          },
+          {
+            "value": "paragraph-loose",
+            "label": "t:options.loose"
+          }
+        ],
+        "default": "paragraph-loose"
       },
       {
         "type": "header",
@@ -1779,6 +1799,12 @@
         "visible_if": "{{ settings.cart_type == 'drawer' }}"
       },
       {
+        "type": "url",
+        "id": "continue_shopping_url",
+        "label": "Continue shopping URL",
+        "info": "URL for the continue shopping button when cart is empty. Defaults to all products collection if not set."
+      },
+      {
         "type": "checkbox",
         "id": "show_cart_note",
         "label": "t:settings.seller_note",
@@ -1809,6 +1835,23 @@
         "label": "t:settings.checkout_buttons",
         "info": "t:info.checkout_buttons",
         "default": true
+      },
+      {
+        "type": "header",
+        "content": "Free Shipping Tiers"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_tier_2_threshold",
+        "label": "Free Shipping Tier 2 Threshold (cents)",
+        "default": 30000,
+        "info": "Threshold in cents for second free shipping tier (30000 = $300). Tier 1 threshold is now dynamically calculated based on country (US uses metaobject, international uses product price)."
+      },
+      {
+        "type": "product",
+        "id": "free_shipping_tier_2_product",
+        "label": "Tier 2 Bonus Product",
+        "info": "Product to automatically add when cart reaches tier 2 threshold"
       },
       {
         "type": "header",

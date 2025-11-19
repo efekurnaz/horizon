@@ -1,0 +1,68 @@
+{% liquid
+  assign product_image = nil
+  if product.media and product.media.size > 0
+    assign product_image = product.media | last
+  elsif product.featured_image
+    assign product_image = product.featured_image
+  endif
+%}
+
+<div class="make-it-a-set-product-item {% if is_complementary %}complementary-product-item{% endif %} {% if is_related %}related-product-item{% endif %}">
+  {% if product_image %}
+    <div class="product-image">
+      {{ product_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: product_image.alt | default: product.title | escape }}
+    </div>
+  {% endif %}
+
+  {% if is_current %}
+    <!-- Detailed view for currently viewed product -->
+    <div class="product-details product-details--detailed">
+      <div class="product-header">
+        <h3 class="product-title">{{ product.title }}</h3>
+        <div class="price">{% render 'price', product_resource: product %}</div>
+      </div>
+
+      <!-- Enhanced variant picker for current product -->
+      {% liquid
+        assign drawer_block = nil
+        assign drawer_block = block
+        if drawer_block == blank
+          assign drawer_block = section.blocks.first
+        endif
+
+        unless drawer_block
+          assign drawer_block = section.settings
+        endunless
+      %}
+
+      {% render 'variant-main-picker',
+        product_resource: product,
+        block: drawer_block %}
+    </div>
+  {% else %}
+    <!-- Carousel products with variant pickers -->
+    <div class="product-details product-details--carousel">
+      <div class="product-header">
+        <h3 class="product-title">{{ product.title }}</h3>
+        <div class="price">{% render 'price', product_resource: product %}</div>
+      </div>
+
+      <!-- Enhanced variant picker for carousel products -->
+      {% liquid
+        assign drawer_block = nil
+        assign drawer_block = block
+        if drawer_block == blank
+          assign drawer_block = section.blocks.first
+        endif
+
+        unless drawer_block
+          assign drawer_block = section.settings
+        endunless
+      %}
+
+      {% render 'variant-main-picker',
+        product_resource: product,
+        block: drawer_block %}
+    </div>
+  {% endif %}
+</div>

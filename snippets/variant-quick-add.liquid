@@ -27,11 +27,24 @@
       class="variant-option variant-option--buttons {% if variant_style == 'swatch' %}variant-option--swatches{% endif %}"
       {{ option_id_attribute }}
     >
-      <legend>
-        {{ product_option.name | escape -}}
-        {%- if variant_style == 'swatch' and product_resource.options_with_values.size > 1 -%}
-          <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
-        {%- endif %}
+      <legend class="variant-option__legend-row">
+        <span>
+          {{ product_option.name | escape -}}
+          {%- if variant_style == 'swatch' and product_resource.options_with_values.size > 1 -%}
+            <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
+          {%- endif %}
+        </span>
+        {% assign option_name_downcase = product_option.name | downcase %}
+        {% if option_name_downcase == 'size' %}
+          <button
+            type="button"
+            class="variant-picker__size-guide-link button-unstyled"
+            on:click="#SizeGuideDrawer-quick-add/open"
+            aria-haspopup="dialog"
+          >
+            {{ block.settings.size_guide_link_label | default: 'Size Guide' | escape }}
+          </button>
+        {% endif %}
       </legend>
       {%- for product_option_value in product_option.values -%}
         {% if product_option_value.size > longest_value and option_id_attribute %}
@@ -99,3 +112,128 @@
     {{ product_resource.selected_or_first_available_variant | json }}
   </script>
 </variant-picker>
+
+<size-guide-drawer id="SizeGuideDrawer-quick-add" class="size-guide-drawer">
+  <dialog ref="dialog" class="size-guide__dialog dialog-modal dialog-drawer" scroll-lock>
+    <div class="size-guide__inner">
+      <div class="size-guide__header">
+        {% liquid
+          assign size_guide_meta = product_resource.metafields.custom.size_guides
+          assign size_guide_title = block.settings.size_guide_title | default: 'How to measure'
+          assign sg_entry = nil
+          if size_guide_meta != blank
+            assign sg_value = size_guide_meta.value
+            if sg_value != blank
+              if sg_value.first
+                assign sg_entry = sg_value.first
+              else
+                assign sg_entry = sg_value
+              endif
+            endif
+          endif
+          if sg_entry
+            assign title_candidate = sg_entry.size_guide.title | default: sg_entry.title
+            if title_candidate != blank
+              assign size_guide_title = title_candidate
+            endif
+          endif
+        %}
+        <h3 class="size-guide__title">{{ size_guide_title | escape }}</h3>
+        <button type="button" class="button close-button size-guide__close button-unstyled" aria-label="{{ 'actions.close_dialog' | t }}" on:click="size-guide-drawer/close"
+          style="position: absolute; top: 0.25rem; right: 0;"
+        >
+          <span class="svg-wrapper">{{- 'icon-close.svg' | inline_asset_content -}}</span>
+        </button>
+      </div>
+
+      <div class="size-guide__content">
+        <div class="size-guide__divider" aria-hidden="true"></div>
+        <h4 class="size-guide__section-title">{{ 'How to measure' | escape }}</h4>
+
+        <div class="size-guide__measurements">
+          <div class="size-guide__measure">
+            <h4>{{ block.settings.size_guide_bust_heading | escape }}</h4>
+            <div class="rte">{{ block.settings.size_guide_bust_text }}</div>
+          </div>
+          <div class="size-guide__measure">
+            <h4>{{ block.settings.size_guide_waist_heading | escape }}</h4>
+            <div class="rte">{{ block.settings.size_guide_waist_text }}</div>
+          </div>
+          <div class="size-guide__measure">
+            <h4>{{ block.settings.size_guide_hips_heading | escape }}</h4>
+            <div class="rte">{{ block.settings.size_guide_hips_text }}</div>
+          </div>
+        </div>
+
+        <div class="size-guide__divider" aria-hidden="true"></div>
+        {% liquid
+          assign sg_in = ''
+          assign sg_cm = ''
+          assign sg_image = nil
+          if sg_entry
+            assign sg_in = sg_entry.size_guide.inch | default: sg_entry.inch
+            assign sg_cm = sg_entry.size_guide.cms | default: sg_entry.cms
+            assign sg_image = sg_entry.size_guide.image | default: sg_entry.image
+            assign sg_title = sg_entry.size_guide.title | default: sg_entry.title
+          endif
+        %}
+
+        {% if sg_title %}
+          <h4 class="size-guide__section-title">{{ sg_title | escape }}</h4>
+        {% endif %}
+
+        <div class="size-guide__units">
+          <button type="button" class="size-guide__unit-btn is-active" on:click="size-guide-drawer/setUnit?unit=IN" aria-pressed="true">IN</button>
+          <button type="button" class="size-guide__unit-btn" on:click="size-guide-drawer/setUnit?unit=CM" aria-pressed="false">CM</button>
+        </div>
+
+        {% liquid
+          assign sg_in_html = ''
+          assign sg_cm_html = ''
+
+          assign in_page = nil
+          assign cm_page = nil
+
+          if sg_entry
+            if sg_entry.size_guide.inch.value
+              assign in_page = sg_entry.size_guide.inch.value
+            elsif sg_entry.inch and sg_entry.inch.value
+              assign in_page = sg_entry.inch.value
+            endif
+
+            if sg_entry.size_guide.cms.value
+              assign cm_page = sg_entry.size_guide.cms.value
+            elsif sg_entry.cms and sg_entry.cms.value
+              assign cm_page = sg_entry.cms.value
+            endif
+          endif
+
+          if in_page and in_page.content != blank
+            assign sg_in_html = in_page.content
+          elsif sg_in and sg_in.content != blank
+            assign sg_in_html = sg_in.content
+          elsif sg_in and sg_in.body_html != blank
+            assign sg_in_html = sg_in.body_html
+          else
+            assign sg_in_html = sg_in
+          endif
+
+          if cm_page and cm_page.content != blank
+            assign sg_cm_html = cm_page.content
+          elsif sg_cm and sg_cm.content != blank
+            assign sg_cm_html = sg_cm.content
+          elsif sg_cm and sg_cm.body_html != blank
+            assign sg_cm_html = sg_cm.body_html
+          else
+            assign sg_cm_html = sg_cm
+          endif
+        %}
+
+        <div class="size-guide__tables">
+          <div class="size-guide__table" data-unit="IN">{{ sg_in_html }}</div>
+          <div class="size-guide__table" data-unit="CM" hidden>{{ sg_cm_html }}</div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</size-guide-drawer>

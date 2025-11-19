@@ -33,6 +33,12 @@ export default class PaginatedList extends Component {
   /** @type {PaginatedListAspectRatioHelper} */
   #aspectRatioHelper;
 
+  /** @type {boolean} */
+  #isLoadingNext = false;
+
+  /** @type {boolean} */
+  #isLoadingPrevious = false;
+
   connectedCallback() {
     super.connectedCallback();
 
@@ -79,10 +85,14 @@ export default class PaginatedList extends Component {
               // Use current refs to check which element triggered
               const { viewMorePrevious, viewMoreNext } = this.refs;
 
-              if (entry.target === viewMorePrevious) {
-                this.#renderPreviousPage();
-              } else if (entry.target === viewMoreNext) {
-                this.#renderNextPage();
+              if (entry.target === viewMorePrevious && !this.#isLoadingPrevious) {
+                this.#isLoadingPrevious = true;
+                await this.#renderPreviousPage();
+                this.#isLoadingPrevious = false;
+              } else if (entry.target === viewMoreNext && !this.#isLoadingNext) {
+                this.#isLoadingNext = true;
+                await this.#renderNextPage();
+                this.#isLoadingNext = false;
               }
             }
           }
@@ -95,10 +105,12 @@ export default class PaginatedList extends Component {
 
     // Observe the view more elements
     if (viewMorePrevious) {
+      this.infinityScrollObserver.unobserve(viewMorePrevious);
       this.infinityScrollObserver.observe(viewMorePrevious);
     }
 
     if (viewMoreNext) {
+      this.infinityScrollObserver.unobserve(viewMoreNext);
       this.infinityScrollObserver.observe(viewMoreNext);
     }
   }
@@ -302,6 +314,16 @@ export default class PaginatedList extends Component {
    */
   #handleFilterUpdate = () => {
     this.pages.clear();
+
+    // Reset loading states
+    this.#isLoadingNext = false;
+    this.#isLoadingPrevious = false;
+
+    // Disconnect the old observer completely
+    if (this.infinityScrollObserver) {
+      this.infinityScrollObserver.disconnect();
+      this.infinityScrollObserver = undefined;
+    }
 
     // Resolve any pending promises to unblock waiting renders
     this.#resolveNextPagePromise?.();

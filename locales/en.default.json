@@ -7,7 +7,19 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
-{
+ {
+  "general": {
+    "countdown": {
+      "days": "D",
+      "day": "D",
+      "hours": "H",
+      "hour": "H",
+      "minutes": "M",
+      "minute": "M",
+      "seconds": "S",
+      "second": "S"
+    }
+  },
   "accessibility": {
     "account": "Open account menu",
     "cart": "Cart",
@@ -145,6 +157,11 @@
       "success": "Comment posted"
     }
   },
+  "collections": {
+    "general": {
+      "all_collection": "All {{ title }}"
+    }
+  },
   "content": {
     "discount": "Discount",
     "account_title": "Account",
@@ -276,6 +293,20 @@
     "recipient_form_fields_hidden": "Recipient form fields are now hidden",
     "recipient_form_error": "There was an error with the form submission",
     "product_custom_property_character_count": "{{ used_chars }}/{{ max_chars }} characters used"
+  ,
+    "make_it_a_set": {
+      "title": "Build a Set",
+      "no_products": "We couldn't find complementary products for this item.",
+      "pull_it_all_together": "Pull it all together",
+      "currently_viewing": "Currently Viewing",
+      "complementary_products": "Complementary Products",
+      "related_products": "Related Products",
+      "add_to_cart": "Add to Cart"
+    },
+    "free_shipping": {
+      "add_for_free_shipping": "Add {{ amount }} for free shipping",
+      "you_get_free_shipping": "You get free shipping!"
+    }
   },
   "fields": {
     // Separates min and max values in price range filter
@@ -293,6 +324,13 @@
       "expiration_date": "Expires {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
       "expired": "Expired"
+    }
+  },
+  "navigation": {
+    "badges": {
+      "new": "New",
+      "coming_soon": "Coming Soon",
+      "early_access": "Early Access"
     }
   },
   "placeholders": {

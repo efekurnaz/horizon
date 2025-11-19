@@ -1,0 +1,62 @@
+{%- doc -%}
+  Badge snippet for rendering badges in group blocks.
+
+  @param {object} block - The badge block object
+  
+  @example
+  {% render 'badge', block: block %}
+{%- enddoc -%}
+
+{% liquid
+  assign badge_text = block.settings.badge_text
+  assign background_color = block.settings.background_color | default: '#F7DB99'
+  assign border_color = block.settings.border_color | default: '#290803'
+  assign text_color = block.settings.text_color | default: '#290803'
+  assign border_width = block.settings.border_width | default: 1
+  assign padding_horizontal = block.settings.padding_horizontal | default: 8
+  assign padding_vertical = block.settings.padding_vertical | default: 4
+  assign font_size = block.settings.font_size | default: '0.75rem'
+%}
+
+{% if badge_text != blank %}
+  <div
+    class="group-badge"
+    style="
+      --badge-bg: {{ background_color }};
+      --badge-border-color: {{ border_color }};
+      --badge-text-color: {{ text_color }};
+      --badge-border-width: {{ border_width }}px;
+      --badge-padding-horizontal: {{ padding_horizontal }}px;
+      --badge-padding-vertical: {{ padding_vertical }}px;
+      --badge-font-size: {{ font_size }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    {{ badge_text | upcase }}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .group-badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: calc(var(--layer-flat) + 1);
+    
+    background-color: var(--badge-bg);
+    color: var(--badge-text-color);
+    border: var(--badge-border-width) solid var(--badge-border-color);
+    
+    padding-block: var(--badge-padding-vertical);
+    padding-inline: var(--badge-padding-horizontal);
+    
+    font-size: var(--badge-font-size);
+    font-family: var(--font-body--family);
+    font-weight: var(--font-body--weight);
+    text-transform: uppercase;
+    white-space: nowrap;
+    
+    border-radius: var(--border-radius, 0);
+  }
+{% endstylesheet %}
+

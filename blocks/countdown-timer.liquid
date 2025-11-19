@@ -1,0 +1,154 @@
+{%- assign tomorrow = 'now' | date: '%s' | plus: 86400 | date: '%Y-%m-%d %H:%M' -%}
+
+<script type="module">
+  import '@theme/countdown-timer';
+</script>
+
+<countdown-timer
+  data-date="{{ block.settings.end_date | default: tomorrow }}"
+  data-secondary-date="{{ block.settings.secondary_end_date }}"
+  data-hide_block="{{ block.settings.hide_block_when_timer_expires }}"
+  data-post_timer_text="{{ block.settings.post_timer_text }}"
+  data-animate="{{ block.settings.animate | default: true, allow_false: true }}"
+  class="countdown-timer"
+  {{ block.shopify_attributes }}
+>
+  <div class="countdown-timer__container">
+    <div class="countdown-timer__group">
+      <div class="countdown-timer__digit-wrapper">
+        <div class="countdown-timer__digit-display">
+          <span class="countdown-timer__digit-inner">
+            <span class="countdown-timer__digit-half countdown-timer__digit-half--right js-first-number-output"></span>
+            <span class="countdown-timer__digit-half countdown-timer__digit-half--left js-second-number-output"></span>
+          </span>
+        </div>
+        <span class="countdown-timer__label js-text-output"></span>
+      </div>
+      <div class="countdown-timer__separator js-semicolon">:</div>
+    </div>
+  </div>
+</countdown-timer>
+
+{% stylesheet %}
+  .countdown-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    will-change: transform;
+    transition: all 500ms;
+    transform: translateY(25%);
+  }
+
+  .countdown-timer__container {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .countdown-timer__group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .countdown-timer__digit-wrapper {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .countdown-timer__digit-display {
+    display: flex;
+    align-items: center;
+  }
+
+  .countdown-timer__digit-inner {
+    display: flex;
+    justify-content: center;
+  }
+
+  .countdown-timer__digit-half {
+    flex-basis: 50%;
+  }
+
+  .countdown-timer__digit-half--right {
+    text-align: right;
+  }
+
+  .countdown-timer__digit-half--left {
+    text-align: left;
+  }
+
+  .countdown-timer__label {
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    margin-left: 0.125rem;
+  }
+
+  .countdown-timer__separator {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    margin: 0 0.125rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Countdown timer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "Primary end date",
+      "info": "When this timer ends, it will switch to the secondary timer"
+    },
+    {
+      "type": "text",
+      "id": "secondary_end_date",
+      "label": "Secondary end date",
+      "info": "Timer will count down to this date after the primary timer expires"
+    },
+    {
+      "type": "select",
+      "id": "hide_block_when_timer_expires",
+      "label": "When timer expires...",
+      "options": [
+        {
+          "value": "true",
+          "label": "Hide block"
+        },
+        {
+          "value": "false",
+          "label": "Leave timer at zero"
+        }
+      ],
+      "default": "false"
+    },
+    {
+      "type": "text",
+      "id": "post_timer_text",
+      "label": "Post timer text",
+      "info": "Blank state is '0d:00h:00m:00s'"
+    },
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "Animate",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown timer"
+    }
+  ]
+}
+{% endschema %}

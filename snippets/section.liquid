@@ -3,11 +3,24 @@
 
   @param {section} section - The section object
   @param {string} children - The children of the section
+  @param {string} section_id - Optional ID for the section
 {%- enddoc -%}
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
   class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
+
+  {% if section_id %}id="{{ section_id }}"{% endif %}
+
+
+  {% if section.blocks.size > 0 %}
+    {% for block in section.blocks %}
+      {% if block.settings.class == 'about-gifs-group' %}
+        data-about-gifs-section="true"
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
 
   {% if request.visual_preview_mode %}
     data-shopify-visual-preview
@@ -92,5 +105,59 @@
 
   .custom-section-content {
     z-index: var(--layer-flat);
+  }
+
+  /* About Us page GIFs - 2-column grid on mobile */
+  @media (max-width: 749px) {
+    /* Target section content wrapper using data attribute or :has() */
+    .section[data-about-gifs-section] .section-content-wrapper,
+    .section:has(.about-gifs-group) .section-content-wrapper {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 12px;
+      flex-direction: unset !important;
+      flex-flow: unset !important;
+    }
+
+    /* Flatten group structure - remove wrapper layers */
+    .section[data-about-gifs-section] .about-gifs-group,
+    .section:has(.about-gifs-group) .about-gifs-group {
+      display: contents !important;
+    }
+
+    .section[data-about-gifs-section] .about-gifs-group .group-block-content,
+    .section:has(.about-gifs-group) .about-gifs-group .group-block-content {
+      display: contents !important;
+    }
+
+    .section[data-about-gifs-section] .about-gifs-group .group-block__media-wrapper,
+    .section:has(.about-gifs-group) .about-gifs-group .group-block__media-wrapper {
+      display: none !important;
+    }
+
+    /* Ensure images fit in grid cells and don't expand beyond */
+    .section[data-about-gifs-section] .image-block,
+    .section:has(.about-gifs-group) .image-block {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      --size-style-width: 100% !important;
+      --size-style-width-mobile: 100% !important;
+      flex: none !important;
+      flex-grow: 0 !important;
+      flex-shrink: 1 !important;
+      flex-basis: auto !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Ensure image elements themselves respect grid */
+    .section[data-about-gifs-section] .image-block__image,
+    .section[data-about-gifs-section] .image-block img,
+    .section:has(.about-gifs-group) .image-block__image,
+    .section:has(.about-gifs-group) .image-block img {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+    }
   }
 {% endstylesheet %}

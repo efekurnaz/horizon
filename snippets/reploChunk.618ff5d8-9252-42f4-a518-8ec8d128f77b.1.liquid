@@ -1,0 +1,413 @@
+a-rid="0cfb70cc-e3ae-4c18-aade-97aba8f4b163" class="r-gou9uf"><div id="scratchOffMinimalRoot_reploComponent">
+  <style>
+    #scratchOffMinimalRoot_reploComponent {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      min-width: 1px;
+    }
+
+    .scratch-area-container_replo {
+      width: 100%;
+      position: relative;
+      cursor: grab;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    .scratch-area-container_replo:active {
+      cursor: grabbing;
+    }
+
+    #scratchCanvas_reploComponent,
+    #bottomLayerImage_reploComponent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #scratchLink_reploComponent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #scratchCanvas_reploComponent {
+      z-index: 2;
+    }
+
+    #confetti-container_reploComponent {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10000;
+    }
+
+    .confetti_replo {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+      animation-name: scratchOffFallAnimation_replo;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes scratchOffFallAnimation_replo {
+      0% {
+        transform: translateY(-20vh) translateX(0) rotateZ(0deg) rotateX(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(120vh) translateX(var(--random-x-drift_replo, 0px)) rotateZ(720deg) rotateX(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulseScale {
+      0% { transform: scale(1); }
+      50% { transform: scale(.96); }
+      100% { transform: scale(1); }
+    }
+
+    #bottomLayerImage_reploComponent.pulse {
+      animation: pulseScale 0.7s ease-in-out 3;
+    }
+  </style>
+
+  <div class="scratch-area-container_replo" id="scratchAreaContainer_reploComponent">
+    <a id="scratchLink_reploComponent" href="https://www.nuuds.com/pages/slinky-summer-bundle-1">
+      <img id="bottomLayerImage_reploComponent" src="" alt="Revealed Prize">
+    </a>
+    <canvas id="scratchCanvas_reploComponent" aria-label="Scratch card area"></canvas>
+  </div>
+
+  <div id="confetti-container_reploComponent"></div>
+
+  <script>
+    (function () {
+      const ID_SUFFIX = "_reploComponent";
+
+      const config = {
+        topLayerSrc: "https://cdn.shopify.com/s/files/1/0654/5565/3115/files/Scratcher.png?v=1748021868",
+        bottomLayerSrc: "https://cdn.shopify.com/s/files/1/0654/5565/3115/files/Jackpot.png?v=1748021856",
+        defaultCanvasWidth: 1132,
+        defaultCanvasHeight: 740,
+        scratchThreshold: 0.40,
+        eraserSizeFactor: 0.09,
+        confettiCount: 173, // 15% more confetti
+        confettiColors: ['#E61D2B', '#FFFFFF', '#0052A5', '#FFD700'],
+      };
+
+      let rootComponentElement, scratchAreaContainer, scratchCanvas, ctx, bottomImage;
+      let isDrawing = false, revealed = false, points = [];
+      let loadedTopImage = null;
+      let scratchListenersAttached = false;
+      let currentEraserRadius = 10;
+      let resizeObserverInstance = null;
+
+      function getElem(id) {
+        return document.getElementById(id + ID_SUFFIX);
+      }
+
+      function onDomReady() {
+        initScratchCard();
+      }
+
+      function initScratchCard() {
+        rootComponentElement = getElem('scratchOffMinimalRoot');
+        scratchAreaContainer = getElem('scratchAreaContainer');
+        scratchCanvas = getElem('scratchCanvas');
+        bottomImage = getElem('bottomLayerImage');
+
+        if (!rootComponentElement || !scratchAreaContainer || !scratchCanvas || !bottomImage) {
+          setTimeout(initScratchCard, 100);
+          return;
+        }
+
+        ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+
+        const aspectRatio = config.defaultCanvasHeight / config.defaultCanvasWidth;
+        scratchAreaContainer.style.paddingTop = (aspectRatio * 100) + '%';
+
+        bottomImage.src = config.bottomLayerSrc;
+        bottomImage.style.display = 'block';
+
+        if (resizeObserverInstance) resizeObserverInstance.disconnect();
+
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserverInstance = new ResizeObserver(entries => {
+            if (entries && entries[0] && entries[0].contentRect && entries[0].contentRect.width > 0) {
+              handleResizeOrInit();
+            } else {
+              requestAnimationFrame(handleResizeOrInit);
+            }
+          });
+          resizeObserverInstance.observe(scratchAreaContainer);
+        } else {
+          window.addEventListener('resize', () => setTimeout(handleResizeOrInit, 100));
+        }
+
+        requestAnimationFrame(handleResizeOrInit);
+      }
+
+      function handleResizeOrInit() {
+        if (!rootComponentElement || !scratchAreaContainer || !scratchCanvas || !ctx) return;
+
+        const actualWidth = scratchAreaContainer.offsetWidth;
+        const actualHeight = actualWidth * (config.defaultCanvasHeight / config.defaultCanvasWidth);
+        currentEraserRadius = Math.max(5, actualWidth * config.eraserSizeFactor);
+
+        const canvasNeedsResize = scratchCanvas.width !== actualWidth || scratchCanvas.height !== actualHeight;
+
+        if (canvasNeedsResize) {
+          scratchCanvas.width = actualWidth;
+          scratchCanvas.height = actualHeight;
+        }
+
+        if (revealed) {
+          scratchCanvas.style.display = 'none';
+        } else {
+          scratchCanvas.style.display = 'block';
+          if (!loadedTopImage || canvasNeedsResize) {
+            loadAndDrawTopImage();
+          } else {
+            redrawTopLayerContent();
+          }
+        }
+      }
+
+      function loadAndDrawTopImage() {
+        if (!ctx || !scratchCanvas) return;
+
+        if (loadedTopImage && loadedTopImage.src === config.topLayerSrc && loadedTopImage.complete && loadedTopImage.naturalWidth > 0) {
+          redrawTopLayerContent();
+          if (!scratchListenersAttached) setupScratchListeners();
+          return;
+        }
+
+        const topImage = new Image();
+        topImage.crossOrigin = "anonymous";
+        topImage.onload = () => {
+          loadedTopImage = topImage;
+          redrawTopLayerContent();
+          if (!scratchListenersAttached) setupScratchListeners();
+        };
+        topImage.onerror = () => {
+          loadedTopImage = null;
+          redrawTopLayerContent();
+          if (!scratchListenersAttached) setupScratchListeners();
+        };
+        topImage.src = config.topLayerSrc;
+      }
+
+      function redrawTopLayerContent() {
+        if (!ctx || !scratchCanvas) return;
+        ctx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+
+        if (loadedTopImage) {
+          ctx.drawImage(loadedTopImage, 0, 0, scratchCanvas.width, scratchCanvas.height);
+        } else {
+          ctx.fillStyle = '#D4AF37';
+          ctx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+        }
+      }
+
+      function setupScratchListeners() {
+        if (!scratchCanvas || scratchListenersAttached) return;
+        const eventOptions = { passive: false };
+        scratchCanvas.addEventListener('mousedown', handleInteractionStart, eventOptions);
+        scratchCanvas.addEventListener('mousemove', handleInteractionMove, eventOptions);
+        document.addEventListener('mouseup', handleInteractionEnd);
+        scratchCanvas.addEventListener('touchstart', handleInteractionStart, eventOptions);
+        scratchCanvas.addEventListener('touchmove', handleInteractionMove, eventOptions);
+        scratchCanvas.addEventListener('touchend', handleInteractionEnd);
+        scratchCanvas.addEventListener('touchcancel', handleInteractionEnd);
+        scratchListenersAttached = true;
+      }
+
+      function removeScratchListeners() {
+        if (!scratchCanvas || !scratchListenersAttached) return;
+        scratchCanvas.removeEventListener('mousedown', handleInteractionStart);
+        scratchCanvas.removeEventListener('mousemove', handleInteractionMove);
+        document.removeEventListener('mouseup', handleInteractionEnd);
+        scratchCanvas.removeEventListener('touchstart', handleInteractionStart);
+        scratchCanvas.removeEventListener('touchmove', handleInteractionMove);
+        scratchCanvas.removeEventListener('touchend', handleInteractionEnd);
+        scratchCanvas.removeEventListener('touchcancel', handleInteractionEnd);
+        scratchListenersAttached = false;
+      }
+
+      function getEventCoordinates(event) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        let x, y;
+        if (event.touches && event.touches[0]) {
+          x = event.touches[0].clientX - rect.left;
+          y = event.touches[0].clientY - rect.top;
+        } else {
+          x = event.clientX - rect.left;
+          y = event.clientY - rect.top;
+        }
+        return { x, y };
+      }
+
+      function handleInteractionStart(e) {
+        if (revealed || !scratchCanvas) return;
+        if (e.type === 'mousedown' && e.target !== scratchCanvas) return;
+        e.preventDefault();
+        isDrawing = true;
+        const coords = getEventCoordinates(e);
+        points = [coords];
+        eraseAtPoint(coords.x, coords.y);
+      }
+
+      function eraseAtPoint(x, y) {
+        if (!ctx) return;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, currentEraserRadius, 0, Math.PI * 2, false);
+        ctx.fill();
+      }
+
+      function handleInteractionMove(e) {
+        if (!isDrawing || revealed || !scratchCanvas) return;
+        e.preventDefault();
+        const coords = getEventCoordinates(e);
+        points.push(coords);
+        eraseSegment();
+      }
+
+      function handleInteractionEnd(e) {
+        if (!isDrawing || revealed) {
+          isDrawing = false;
+          return;
+        }
+        isDrawing = false;
+        points = [];
+        checkScratchProgress();
+      }
+
+      let lastCheckTime = 0;
+
+      function eraseSegment() {
+        if (points.length < 2 || !ctx) {
+          if (points.length === 1) eraseAtPoint(points[0].x, points[0].y);
+          return;
+        }
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.lineWidth = currentEraserRadius * 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        points = [points[points.length - 1]];
+
+        const now = Date.now();
+        if (now - lastCheckTime > 100) {
+          checkScratchProgress();
+          lastCheckTime = now;
+        }
+      }
+
+      function checkScratchProgress() {
+        if (revealed || !ctx || !scratchCanvas || scratchCanvas.width === 0 || scratchCanvas.height === 0) return;
+        const imageData = ctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height);
+        const pixels = imageData.data;
+        let transparentPixels = 0;
+        const totalPixels = scratchCanvas.width * scratchCanvas.height;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] < 128) {
+            transparentPixels++;
+          }
+        }
+        const scratchedPercentage = totalPixels > 0 ? transparentPixels / totalPixels : 0;
+        if (scratchedPercentage >= config.scratchThreshold) {
+          revealCard();
+        }
+      }
+
+      function revealCard() {
+        if (revealed) return;
+        revealed = true;
+
+        const scratchCanvas = getElem('scratchCanvas');
+        if (scratchCanvas) {
+          scratchCanvas.style.transition = 'opacity 0.5s ease-out';
+          scratchCanvas.style.opacity = '0';
+          setTimeout(() => {
+            scratchCanvas.style.display = 'none';
+          }, 500);
+        }
+
+        const linkElem = getElem('scratchLink');
+        if (linkElem) {
+          linkElem.style.pointerEvents = 'auto';
+          linkElem.addEventListener('click', function trackClick() {
+            console.log("Scratch-off prize clicked");
+          }, { once: true });
+        }
+
+        const scratchAreaContainer = getElem('scratchAreaContainer');
+        if (scratchAreaContainer) {
+          scratchAreaContainer.style.cursor = 'default';
+        }
+
+        triggerConfetti();
+        removeScratchListeners();
+
+        setTimeout(() => {
+          if (bottomImage) {
+            bottomImage.classList.add('pulse');
+          }
+        }, 1000); // Pulse after 1 second
+      }
+
+      function triggerConfetti() {
+        const confettiContainer = getElem('confetti-container');
+        if (!confettiContainer) return;
+        for (let i = 0; i < config.confettiCount; i++) {
+          const confettiPiece = document.createElement('div');
+          confettiPiece.classList.add('confetti_replo');
+          confettiPiece.style.left = Math.random() * 100 + 'vw';
+          confettiPiece.style.backgroundColor = config.confettiColors[Math.floor(Math.random() * config.confettiColors.length)];
+          const animDuration = (Math.random() * 2 + 2.5);
+          confettiPiece.style.animationDuration = animDuration + 's';
+          confettiPiece.style.animationDelay = Math.random() * animDuration * 0.5 + 's';
+          const size = Math.random() * 8 + 6;
+          confettiPiece.style.width = size + 'px';
+          confettiPiece.style.height = size + 'px';
+          confettiPiece.style.setProperty('--random-x-drift_replo', (Math.random() * 150 - 75) + 'px');
+          if (Math.random() > 0.5) confettiPiece.style.borderRadius = '50%';
+          confettiContainer.appendChild(confettiPiece);
+          const delaySeconds = parseFloat(confettiPiece.style.animationDelay || "0") || 0;
+          setTimeout(() => confettiPiece.remove(), (animDuration + delaySeconds) * 1000 + 500);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', onDomReady);
+      } else {
+        onDomReady();
+      }
+    })();
+  </script>
+</div>
+</div></div><div data-rid="e012f4c1-8f0a-47d6-baa1-7ea6c1d00a7d" class="r-16vxbb"></div><div data-rid="f3091358-3584-48b8-8112-bc4f44f168e6" class="r-647yk9"><div data-rid="ebeee488-9caf-4c3f-8cd1-86b9a8ef3292" class="r-1b0txft"><div data-rid="45460a6d-dc09-48c4-a086-b7a9bd26d55e" class="r-ku626s"><div data-rid="5a820e01-0f28-445d-a419-72accb39b006" class="r-ec7v8h"><div data-rid="abce0018-8482-4a66-b256-6e850d5f22a6" class="r-v1am15 alchemy-rte"><span style="width:100%"><p>Featured by</p></span></div><picture data-rid="59647897-5cd5-4a26-a638-3c441fd5955e" class="r-1iqmj0j"><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/96961b2b-8c15-4f88-a848-20f002846448?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/96961b2b-8c15-4f88-a848-20f002846448?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/96961b2b-8c15-4f88-a848-20f002846448?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/96961b2b-8c15-4f88-a848-20f002846448" alt="Black square placeholder image." class="r-xmrt2u" loading="lazy"/></picture><picture data-rid="52b05735-91f8-4d99-8531-0d110e2e7420" class="r-1tuj83w"><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/d3e88d44-a3d9-48d2-8868-61d7013a3a74?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/d3e88d44-a3d9-48d2-8868-61d7013a3a74?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/d3e88d44-a3d9-48d2-8868-61d7013a3a74?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/d3e88d44-a3d9-48d2-8868-61d7013a3a74" alt="Black square placeholder image." class="r-1ur7767" loading="lazy"/></picture><picture data-rid="cd7f55bb-ec7b-4cb5-9b3f-1161a75501c6" class="r-1n5h4wg"><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/cc717f77-750b-4c94-865f-7a018e857287?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/cc717f77-750b-4c94-865f-7a018e857287?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/cc717f77-750b-4c94-865f-7a018e857287?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/1d59688c-4fca-4894-8cd3-23dbe64f87b3/cc717f77-750b-4c94-865f-7a018e857287" alt="Black square placeholder image." class="r-ks9rc2" loading="lazy"/></picture></div></div></div></div><div data-rid="49d283a1-bc5f-45b6-9146-19f60d73cbd1" class="r-dvnc4g" id="replo-carousel::R232:" role="region" aria-label="Carousel" data-replo-carousel="true"><div data-rid="0b084602-9c2e-42ae-b238-0442039f2ea0" class="r-ilblfi alchemy-rte"><span style="width:100%"><p>Testimonials</p></span></div><div data-rid="beae2344-6db9-4e55-bd6f-7cd671b074aa" class="r-hi9cp1"><div data-rid="2aaaf255-a70c-4a58-a897-72b8b99bd5e5" class="r-qn6h0u"><div data-replo-component-root="carousel" data-replo-part="slides" data-replo-root-id="replo-carousel:R6m32:" data-orientation="horizontal" data-active-slide-position="center" role="region" aria-label="Carousel slides" dir="ltr" style="padding-left:0;padding-right:0;width:100%;height:100%;overflow:visible;position:relative" id="replo-carousel:R6m32::track"><div data-replo-component-root="carousel" data-replo-part="slide-track" data-replo-root-id="replo-carousel:R6m32:" data-orientation="horizontal" data-active-slide-position="center" style="--replo-carousel-slides-per-page:1;transform:translate3d(0px, 0px, 0px);display:flex;overflow:visible;backface-visibility:hidden;gap:var(--replo-gap, 0px);height:100%;margin:0;padding:0;transition-duration:0ms;transition-property:none"><div data-replo-component-root="carousel" data-replo-part="slide" data-replo-root-id="replo-carousel:R6m32:" data-slide-index="0" data-slide-source-index="0" data-is-active="true" data-is-cloned="true" data-slide-id="replo-carousel:R6m32::slide:0:0" id="replo-carousel:R6m32::slide:0:0:R1mm32::clone:0" aria-hidden="true" tabindex="-1" role="group" aria-label="Slide 1" style="display:flex;height:100%;padding:0;margin:0;backface-visibility:hidden;flex-shrink:0;position:relative" data-component-id="bec6707f-bfcf-458a-8391-c870d9531675" class="r-54o0rx"><div data-rid="bec6707f-bfcf-458a-8391-c870d9531675" class="r-1qjq1o9 r-1ua1l8y"><picture data-rid="d9b335dc-9b80-49a3-a99c-a6da6ede4fbf" class="r-y9elgl"><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/95643140-93f6-4c41-a3ee-dc924e405c14?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/95643140-93f6-4c41-a3ee-dc924e405c14?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/95643140-93f6-4c41-a3ee-dc924e405c14?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/95643140-93f6-4c41-a3ee-dc924e405c14" class="r-rxcqn1" loading="lazy"/></picture><div data-rid="134f5524-081a-44b5-b7f3-cb712e23c85f" class="r-jchf8s"><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1j0f6le" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1j0f6le" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1j0f6le" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1j0f6le" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1j0f6le" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg></div><div data-rid="22b6c481-67f4-43c7-89ab-c43b017c8d12" class="r-huks97 alchemy-rte"><span style="width:100%"><p>These pajamas are super buttery soft and lightweight! I had a csection a week ago and these are extremely comfortable with my scar. I got a L Tall and they fit perfectly!</p></span></div></div></div><div data-replo-component-root="carousel" data-replo-part="slide" data-replo-root-id="replo-carousel:R6m32:" data-slide-index="1" data-slide-source-index="1" data-is-cloned="true" data-is-target="true" data-slide-id="replo-carousel:R6m32::slide:1:1" id="replo-carousel:R6m32::slide:1:1:R2mm32::clone:1" aria-hidden="true" tabindex="-1" role="group" aria-label="Slide 2" style="display:flex;height:100%;padding:0;margin:0;backface-visibility:hidden;flex-shrink:0;position:relative" data-component-id="647aecc8-8cda-4f29-bafa-2c964e982fa8" class="r-54o0rx"><div data-rid="647aecc8-8cda-4f29-bafa-2c964e982fa8" class="r-8s81c5"><picture data-rid="8a86c123-f8d1-4f58-8ba6-c9a1d35e0cc6" class="r-14osi7y"><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/0e55853b-409e-4b3a-8e98-78ff314b1212?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/0e55853b-409e-4b3a-8e98-78ff314b1212?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/0e55853b-409e-4b3a-8e98-78ff314b1212?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/0e55853b-409e-4b3a-8e98-78ff314b1212" class="r-9j7j44" loading="lazy"/></picture><div data-rid="bf009f31-f177-4eef-b78d-318987dc7186" class="r-1lmukr2"><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1tiocgw" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1tiocgw" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1tiocgw" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1tiocgw" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-1tiocgw" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg></div><div data-rid="24813e13-c56c-4c75-aef7-971bbd4acd3e" class="r-iaevay alchemy-rte"><span style="width:100%"><p>I absolutely love these pajamas. They are so soft and comfortable. Plus, the plum color is gorgeous.</p></span></div></div></div><div data-replo-component-root="carousel" data-replo-part="slide" data-replo-root-id="replo-carousel:R6m32:" data-slide-index="2" data-slide-source-index="2" data-is-cloned="true" data-slide-id="replo-carousel:R6m32::slide:2:2" id="replo-carousel:R6m32::slide:2:2:R3mm32::clone:2" aria-hidden="true" tabindex="-1" role="group" aria-label="Slide 3" style="display:flex;height:100%;padding:0;margin:0;backface-visibility:hidden;flex-shrink:0;position:relative" data-component-id="97c4c685-2623-4655-b591-df8eb6bc4119" class="r-54o0rx"><div data-rid="97c4c685-2623-4655-b591-df8eb6bc4119" class="r-10sr3ef"><picture data-rid="7632f13c-080c-4bb1-8200-b36491955303" class="r-14cz76l"><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/ce53a3c2-515a-4acf-95d7-6492e7c00b5e?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/ce53a3c2-515a-4acf-95d7-6492e7c00b5e?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/ce53a3c2-515a-4acf-95d7-6492e7c00b5e?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/ce53a3c2-515a-4acf-95d7-6492e7c00b5e" class="r-1xfi49r" loading="lazy"/></picture><div data-rid="174135fe-4860-4f94-a589-f384b8d82acb" class="r-1svxmnb"><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-tdby56" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-tdby56" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-tdby56" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-tdby56" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-tdby56" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg></div><div data-rid="bdab4c29-3c1a-4ed9-84bd-99f61b11528f" class="r-51s5nm alchemy-rte"><span style="width:100%"><p>I use to buy another brand, they then changed their product. I couldn’t find anything I liked since loosing almost a hundred pounds! Then I finally placed an order and LOVE everything about these! They are so soft, comfy and the perfect fit!</p></span></div></div></div><div data-replo-component-root="carousel" data-replo-part="slide" data-replo-root-id="replo-carousel:R6m32:" data-slide-index="3" data-slide-source-index="3" data-is-cloned="true" data-slide-id="replo-carousel:R6m32::slide:3:3" id="replo-carousel:R6m32::slide:3:3:R4mm32::clone:3" aria-hidden="true" tabindex="-1" role="group" aria-label="Slide 4" style="display:flex;height:100%;padding:0;margin:0;backface-visibility:hidden;flex-shrink:0;position:relative" data-component-id="ac561959-b9f0-4c69-bd95-2ea2d15d17d6" class="r-54o0rx"><div data-rid="ac561959-b9f0-4c69-bd95-2ea2d15d17d6" class="r-r29bx2"><picture data-rid="b18dea2b-6df1-4b9e-8577-fcac5aa80ca9" class="r-kyvx39"><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/93d1d091-9193-4604-a042-f0a74c94e0c5?width=820" media="(max-width: 640px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/93d1d091-9193-4604-a042-f0a74c94e0c5?width=1024" media="(min-width: 641px) and (max-width: 1024px)"/><source srcSet="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/93d1d091-9193-4604-a042-f0a74c94e0c5?width=1800" media="(min-width: 1025px) and (max-width: 2400px)"/><img src="https://assets.replocdn.com/projects/c0b9b074-8a11-4fb8-a677-c61c4acb97e9/93d1d091-9193-4604-a042-f0a74c94e0c5" class="r-1sg95t8" loading="lazy"/></picture><div data-rid="b38d3a6a-7f15-4b25-a8e2-47639a5030af" class="r-96uh63"><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-7akdyt" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-7akdyt" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-7akdyt" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-7akdyt" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="28px" height="28px" fill="#FFA800FF" class="r-7akdyt" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"></path></svg></div><div data-rid="8b87d96e-294b-4fcd-8584-f76575827bce" class="r-1nhukyy alchemy-rte"><span style="width:100%"><p>Love the fabric! Silky soft would be the best way to describe it! I swear I slept better when I wore these!!</p></span></div></div></div></div></div></div><div data-rid="17f77139-edb8-4221-91cd-626e41558878" class="r-16epe"><div data-rid="8ebe2ee7-cd43-475c-a4e9-c5de3767b3ea" aria-current="true" aria-label="Go to slide 1" role="button" tabindex="0" class="r-1dd85uy r-x4axrq"></div><div data-rid="8ebe2ee7-cd43-475c-a4e9-c5de3767b3ea" aria-current="false" aria-label="Go to slide 2" role="button" tabindex="0" class="r-1dd85uy"></div><div data-rid="8ebe2ee7-cd43-475c-a4e9-c5de3767b3ea" aria-current="false" aria-label="Go to slide 3" role="button" tabindex="0" class="r-1dd85uy"></div><div data-rid="8ebe2ee7-cd43-475c-a4e9-c5de3767b3ea" aria-current="false" aria-label="Go to slide 4" role="button" tabindex="0" class="r-1dd85uy"></div></div></div></div></div></div></div>
+{%- comment -%}replo-liquid-chunk-begin{%- endcomment -%}<script type="application/json" id="replo-deps-shopify-store">{ "shop": { "moneyFormat": {{ shop.money_format | json }}, "moneyWithCurrencyFormat": {{ shop.money_with_currency_format | json }}, } }</script>{%- comment -%}replo-liquid-chunk-end{%- endcomment -%}

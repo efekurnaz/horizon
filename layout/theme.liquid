@@ -4,6 +4,13 @@
   lang="{{ request.locale.iso_code }}"
 >
   <head>
+    
+{% comment %}
+<!-- Start of Shoplift scripts -->
+{% render 'shoplift' %}
+<!-- End of Shoplift scripts -->
+{% endcomment %}
+
     {%- render 'stylesheets' -%}
 
     {%- if settings.favicon != blank -%}
@@ -33,9 +40,13 @@
     {% endif %}
 
     {{ content_for_header }}
+    {% comment %} {% render 'navidium-scripts' %} {% endcomment %}
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {% if settings.password_active %}
+      {% render 'custom-password' %}
+    {% endif %}
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
     <div id="header-group">
       {% sections 'header-group' %}
@@ -66,5 +77,26 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
-  </body>
+
+    {% if settings.password_active %}
+      <script>
+        document.querySelector('._password-activate').addEventListener('click', () => {
+          document.querySelector('password').classList.add('!-translate-y-1/2');
+          document.querySelector('password').classList.add('show-password-input');
+          document.querySelector('._pw-content').classList.add('hidden');
+        });
+
+        if (window.localStorage.getItem('password') == '{{ settings.password_value }}') {
+          document.querySelector('._password-overlay').style.display = 'none';
+        }
+
+        document.querySelector('password ._submit').addEventListener('click', () => {
+          if (document.querySelector('password #Password').value == '{{ settings.password_value }}') {
+            window.localStorage.setItem('password', '{{ settings.password_value }}');
+            window.location.href = '/';
+          }
+        });
+      </script>
+    {% endif %}
+ <script defer src="https://static.shopmy.us/Affiliates/sms_aff_clicktrack.js"></script> </body>
 </html>

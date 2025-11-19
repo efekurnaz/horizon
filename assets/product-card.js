@@ -43,6 +43,20 @@ export class ProductCard extends Component {
     return this.refs.productCardLink || null;
   }
 
+  /**
+   * Builds a product page URL with a specific variant ID
+   * @param {string} variantId - The variant ID to include in the URL
+   * @returns {string} The product page URL with the variant parameter
+   */
+  #buildProductPageUrlWithVariant(variantId) {
+    const productLink = this.refs.productCardLink;
+    if (!productLink?.href) return '';
+
+    const url = new URL(productLink.href);
+    url.searchParams.set('variant', variantId);
+    return url.toString();
+  }
+
   #fetchProductPageHandler = () => {
     this.refs.quickAdd?.fetchProductPage(this.productPageUrl);
   };
@@ -126,7 +140,7 @@ export class ProductCard extends Component {
    * Updates price, checks for unavailable variants, and updates product URL.
    * @param {VariantUpdateEvent} event - The variant update event.
    */
-  #handleVariantUpdate = (event) => {
+  #handleVariantUpdate = async (event) => {
     // Stop the event from bubbling up to the section, variant updates triggered from product cards are fully handled
     // by this component and should not affect anything outside the card.
     event.stopPropagation();
@@ -134,13 +148,25 @@ export class ProductCard extends Component {
     this.updatePrice(event);
     this.#isUnavailableVariantSelected(event);
     this.#updateProductUrl(event);
-    this.refs.quickAdd?.fetchProductPage(this.productPageUrl);
+    
+    // Use the variant ID from the event instead of reading from DOM to ensure we have the correct variant
+    // after swatch changes, as the DOM might not be fully updated yet
+    const variantId = event.detail.resource?.id;
+    const productPageUrl = variantId 
+      ? this.#buildProductPageUrlWithVariant(variantId)
+      : this.productPageUrl;
+    this.refs.quickAdd?.fetchProductPage(productPageUrl);
 
     if (event.target !== this.variantPicker) {
       this.variantPicker?.updateVariantPicker(event.detail.data.html);
     }
 
-    this.#updateVariantImages();
+    // Fetch and replace the entire card gallery with new variant images
+    const productUrl = event.detail.data.newProduct?.url;
+    if (productUrl) {
+      await this.#fetchAndReplaceCardGallery(productUrl);
+    }
+    
     this.#previousSlideIndex = null;
 
     // Remove attribute after re-rendering since a variant selection has been made
@@ -244,26 +270,51 @@ export class ProductCard extends Component {
   }
 
   /**
-   * Hide the variant images that are not for the selected variant.
+   * Fetches and replaces the entire card gallery slideshow with new variant images.
+   * @param {string} productUrl - The product URL to fetch the gallery from.
    */
-  #updateVariantImages() {
-    const { slideshow } = this.refs;
-    if (!this.variantPicker?.selectedOption) {
+  async #fetchAndReplaceCardGallery(productUrl) {
+    const currentGallery = this.refs.cardGallery;
+    
+    if (!currentGallery || !productUrl) {
       return;
     }
 
-    const selectedImageId = this.variantPicker?.selectedOption.dataset.optionMediaId;
+    try {
+      // Build the URL with section_id parameter
+      const url = new URL(productUrl, window.location.origin);
+      url.searchParams.set('section_id', 'api--card-gallery');
 
-    if (slideshow && selectedImageId) {
-      const { slides = [] } = slideshow.refs;
-
-      for (const slide of slides) {
-        if (slide.getAttribute('variant-image') == null) continue;
-
-        slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
+      // Fetch the new card gallery
+      const response = await fetch(url.href);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch card gallery: ${response.status}`);
       }
 
-      slideshow.select({ id: selectedImageId }, undefined, { animate: false });
+      const html = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      
+      // Extract the new slideshow link from the response
+      const newGalleryLink = doc.querySelector('[ref="cardGalleryLink"]');
+
+      if (!newGalleryLink) {
+        console.warn('No card gallery link found in API response');
+        return;
+      }
+
+      // Get current slideshow link
+      const currentGalleryLink = currentGallery.querySelector('[ref="cardGalleryLink"]');
+
+      if (!currentGalleryLink) {
+        console.warn('No current card gallery link found');
+        return;
+      }
+
+      // Only morph the slideshow link to preserve children (quick-add, badges)
+      morph(currentGalleryLink, newGalleryLink);
+    } catch (error) {
+      console.error('Error fetching card gallery:', error);
     }
   }
 
@@ -512,6 +563,63 @@ class SwatchesVariantPickerComponent extends VariantPicker {
 
     // For all other cases, use the default behavior
     super.variantChanged(event);
+  }
+
+  /**
+   * Override updateVariantPicker to preserve overflow list expanded state.
+   * @param {Document} newHtml - The new HTML.
+   * @returns {import('@theme/variant-picker').NewProduct | undefined} Information about the new product if it has changed, otherwise undefined.
+   */
+  updateVariantPicker(newHtml) {
+    // Check if any overflow list is currently expanded before morphing
+    const overflowList = this.querySelector('overflow-list');
+    const wasExpanded = overflowList?.hasAttribute('disabled');
+
+    // Call parent's updateVariantPicker to perform the morph
+    const newProduct = super.updateVariantPicker(newHtml);
+
+    // After morphing, restore the expanded state if it was expanded before
+    if (wasExpanded) {
+      // Use requestAnimationFrame to ensure the DOM has been fully updated
+      requestAnimationFrame(() => {
+        const newOverflowList = this.querySelector('overflow-list');
+        if (newOverflowList && newOverflowList instanceof OverflowList) {
+          // Try to expand immediately if component is ready
+          const tryExpand = () => {
+            try {
+              newOverflowList.showAll();
+            } catch (error) {
+              // Component not initialized yet, retry after a short delay
+              // Maximum 10 attempts (500ms total wait time)
+              let attempts = 0;
+              const maxAttempts = 10;
+              const retryInterval = 50;
+              
+              const retryExpand = () => {
+                attempts++;
+                if (attempts > maxAttempts) {
+                  // Final fallback: set attribute directly
+                  newOverflowList.setAttribute('disabled', 'true');
+                  return;
+                }
+                
+                try {
+                  newOverflowList.showAll();
+                } catch (e) {
+                  setTimeout(retryExpand, retryInterval);
+                }
+              };
+              
+              setTimeout(retryExpand, retryInterval);
+            }
+          };
+          
+          tryExpand();
+        }
+      });
+    }
+
+    return newProduct;
   }
 
   /**

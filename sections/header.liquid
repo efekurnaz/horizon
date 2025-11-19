@@ -1,3 +1,5 @@
+
+
 {% liquid
   assign order = 'logo,menu,localization,search,mobile_search,actions'
 
@@ -46,15 +48,15 @@
   endcapture
 
   capture menu
-    content_for 'block', type: '_header-menu', id: 'header-menu'
+    content_for 'block', type: '_header-menu', id: 'header-menu', badge_new_links: section.settings.badge_new_links, badge_coming_soon_links: section.settings.badge_coming_soon_links
   endcapture
 
   capture mobile_menu
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
+    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile', badge_new_links: section.settings.badge_new_links, badge_coming_soon_links: section.settings.badge_coming_soon_links
   endcapture
 
   capture navigation_bar
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
+    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent, badge_new_links: section.settings.badge_new_links, badge_coming_soon_links: section.settings.badge_coming_soon_links
   endcapture
 
   capture actions
@@ -570,6 +572,10 @@
   .header__icon--menu {
     transition: opacity var(--animation-speed) var(--animation-easing);
   }
+  .currency-code {
+    font-size: 0.875rem;
+    letter-spacing: 0.03rem;
+  }
 
   /* Extend hover area through padding to prevent flickering on actual menu items */
   .menu-list__list-item:where(:not([slot='overflow'])) > .menu-list__link[aria-haspopup],
@@ -613,6 +619,75 @@
   /* When the header is transparent, add a margin to a potential header-section below it */
   .header-section:has(.header[transparent]) + .shopify-section {
     margin-top: var(--header-height);
+  }
+
+  /* Secondary Menu Styles */
+  .secondary-menu {
+    display: flex;
+    align-items: center;
+  }
+
+  .secondary-menu__list {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-lg);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .secondary-menu__link {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: color var(--animation-speed) var(--animation-easing);
+  }
+
+  .secondary-menu__link:hover {
+    color: var(--color-primary-button-background);
+  }
+
+  .secondary-menu__link--active {
+    color: var(--color-primary-button-background);
+  }
+
+  /* Mobile drawer secondary menu styles */
+  .menu-drawer__secondary-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0 18px;
+    opacity: 0.7;
+    margin-top: var(--padding-sm);
+    padding-top: var(--padding-sm);
+    /* efe */
+    margin: 0;
+
+  }
+
+  .menu-drawer__secondary-menu-item {
+    margin-bottom: var(--padding-2xs);
+  }
+
+  .menu-drawer__secondary-menu-link {
+    display: block;
+    /* efe */
+    /* padding: var(--padding-2xs) 0; */
+    letter-spacing: 0.03rem;
+    padding: var(--padding-xs) 0;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: color var(--animation-speed) var(--animation-easing);
+  }
+
+  .menu-drawer__secondary-menu-link:hover {
+    color: var(--color-primary-button-background);
+  }
+
+  .menu-drawer__secondary-menu-link--active {
+    color: var(--color-primary-button-background);
   }
 
   /* When the header is transparent, and when there is no header-section below it, offset the first main-section with
@@ -699,6 +774,30 @@
         }
       ],
       "default": "left"
+    },
+    {
+      "type": "link_list",
+      "id": "secondary_menu",
+      "label": "Secondary menu",
+      "info": "Smaller menu items like 'Sign In', 'Find a Store', etc."
+    },
+    {
+      "type": "text",
+      "id": "badge_new_links",
+      "label": "New badge links",
+      "info": "Comma-separated list of link names to show 'New' badge (e.g., Shop, Collections, Products)"
+    },
+    {
+      "type": "text",
+      "id": "badge_coming_soon_links",
+      "label": "Coming Soon badge links",
+      "info": "Comma-separated list of link names to show 'Coming Soon' badge"
+    },
+    {
+      "type": "text",
+      "id": "badge_early_access_links",
+      "label": "Early Access badge links",
+      "info": "Comma-separated list of link names to show 'Early Access' badge"
     },
     {
       "type": "select",

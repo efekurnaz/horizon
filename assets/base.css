@@ -735,7 +735,7 @@ slideshow-component [data-placeholder='true'] * {
 body,
 .paragraph:not(.button),
 .paragraph > * {
-  font-family: var(--font-paragraph--family);
+  font-family: Inter Tight;
   font-style: var(--font-paragraph--style);
   font-weight: var(--font-paragraph--weight);
   font-size: var(--font-paragraph--size);
@@ -764,7 +764,7 @@ body,
 h1,
 .h1.h1,
 .text-block.h1 > * {
-  font-family: var(--font-h1--family);
+  font-family: Inter Tight;
   font-style: var(--font-h1--style);
   font-weight: var(--font-h1--weight);
   font-size: var(--font-h1--size);
@@ -785,7 +785,7 @@ h1,
 h2,
 .h2.h2,
 .text-block.h2 > * {
-  font-family: var(--font-h2--family);
+  font-family: Inter Tight;
   font-style: var(--font-h2--style);
   font-weight: var(--font-h2--weight);
   font-size: var(--font-h2--size);
@@ -807,7 +807,7 @@ h3,
 .h3,
 .h3.h3,
 .text-block.h3 > * {
-  font-family: var(--font-h3--family);
+  font-family: Inter Tight;
   font-style: var(--font-h3--style);
   font-weight: var(--font-h3--weight);
   font-size: var(--font-h3--size);
@@ -828,7 +828,7 @@ h3,
 h4,
 .h4.h4,
 .text-block.h4 > * {
-  font-family: var(--font-h4--family);
+  font-family: Inter Tight;
   font-style: var(--font-h4--style);
   font-weight: var(--font-h4--weight);
   font-size: var(--font-h4--size);
@@ -849,7 +849,7 @@ h4,
 h5,
 .h5.h5,
 .text-block.h5 > * {
-  font-family: var(--font-h5--family);
+  font-family: Inter Tight;
   font-style: var(--font-h5--style);
   font-weight: var(--font-h5--weight);
   font-size: var(--font-h5--size);
@@ -870,7 +870,7 @@ h5,
 h6,
 .h6.h6,
 .text-block.h6 > * {
-  font-family: var(--font-h6--family);
+  font-family: Inter Tight;
   font-style: var(--font-h6--style);
   font-weight: var(--font-h6--weight);
   font-size: var(--font-h6--size);
@@ -1065,7 +1065,7 @@ ul[product-grid-view='zoom-out'] .card-gallery > img {
 .product-grid-view-zoom-out--details span,
 .product-grid-view-zoom-out--details s {
   font-size: var(--font-size--xs);
-  font-family: var(--font-paragraph--family);
+  font-family: Inter Tight;
 }
 
 .product-grid-view-zoom-out--details span {
@@ -1274,7 +1274,7 @@ button.shopify-payment-button__button--unbranded {
   appearance: none;
   background-color: var(--button-background-color);
   border: none;
-  font-family: var(--font-paragraph--family);
+  font-family: Inter Tight;
   font-style: var(--font-paragraph--style);
   font-size: var(--font-paragraph--size);
   line-height: var(--font-paragraph--line-height);
@@ -1290,7 +1290,7 @@ button.shopify-payment-button__button--unbranded {
 }
 
 .button {
-  font-family: var(--button-font-family-primary);
+  font-family: Inter Tight;
   font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
   border-radius: var(--style-border-radius-buttons-primary);
@@ -1301,14 +1301,14 @@ button.shopify-payment-button__button--unbranded {
 }
 
 .button-secondary {
-  font-family: var(--button-font-family-secondary);
+  font-family: Inter Tight;
   font-weight: var(--button-font-weight-secondary);
   text-transform: var(--button-text-case-secondary);
   border-radius: var(--style-border-radius-buttons-secondary);
 }
 
 button.shopify-payment-button__button--unbranded {
-  font-family: var(--button-font-family-primary);
+  font-family: Inter Tight;
   font-weight: var(--button-font-weight-primary);
   text-transform: var(--button-text-case-primary);
 }
@@ -1383,7 +1383,7 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
   border-radius: 0;
   overflow: hidden;
   box-shadow: none;
-  font-family: var(--font-paragraph--family);
+  font-family: Inter Tight;
   font-style: var(--font-paragraph--style);
   font-size: var(--font-paragraph--size);
 }
@@ -1420,7 +1420,7 @@ button.shopify-payment-button__button--unbranded:hover:not([disabled]) {
 .show-more__label {
   text-align: start;
   font-size: var(--font-size--body-md);
-  font-family: var(--font-paragraph--family);
+  font-family: Inter Tight;
 }
 
 .show-more__button .svg-wrapper {
@@ -2239,7 +2239,7 @@ product-price.text-block:is(.h1, .h2, .h3, .h4, .h5, .h6) > *:not(.tax-note) {
 /* Custom Typography style */
 .custom-typography,
 .custom-typography > * {
-  font-family: var(--font-family);
+  font-family: Inter Tight;
   font-weight: var(--font-weight);
   text-transform: var(--text-transform);
   text-wrap: var(--text-wrap);
@@ -3202,6 +3202,7 @@ slideshow-slides {
 
   &[size='large'] {
     min-height: 25rem;
+    aspect-ratio: 0.8;
   }
 
   @media screen and (min-width: 750px) {
@@ -3215,6 +3216,7 @@ slideshow-slides {
 
     &[size='large'] {
       min-height: 45rem;
+      aspect-ratio: unset;
     }
   }
 }
@@ -3950,7 +3952,7 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
 
 @container resource-list-carousel (max-width: 749px) {
   .resource-list__carousel .resource-list__slide {
-    --slide-width: clamp(150px, var(--mobile-card-size, 60cqw), var(--slide-width-max));
+    --slide-width: clamp(30px, var(--mobile-card-size, 60cqw), var(--slide-width-max));
   }
 }
 
@@ -4034,6 +4036,11 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
   height: var(--size-style-height);
 }
 
+.group-block--height-aspect-ratio {
+  height: var(--size-style-height);
+  aspect-ratio: var(--size-style-aspect-ratio);
+}
+
 /* Flex behavior for height variants */
 .layout-panel-flex--column > .group-block--height-fit {
   flex: 0 1 auto;
@@ -4045,6 +4052,10 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
 
 .layout-panel-flex--column > .group-block--height-custom {
   flex-basis: var(--size-style-height);
+}
+
+.layout-panel-flex--column > .group-block--height-aspect-ratio {
+  flex: 0 1 auto;
 }
 
 accordion-custom {
@@ -4262,5 +4273,52 @@ text-component {
   .h6.h6 textarea,
   .h6.h6 select {
     font-size: max(1rem, 100%);
+  }
+}
+
+.rivo-slideout__overlay * {
+letter-spacing: 0.03em !important;
+}
+
+.rivo-slideout__container main,
+.rivo-checkbox-container,
+.rivo-login-footer-link,
+.rivo-checkbox-label,
+.rivo-slideout__content .rivo-login-form input,
+.rivo-collection-grid .rivo-collection-item {
+  font-size: 14px !important;
+}
+
+@media (max-width: 749px) {
+  .rivo-step-item {
+    margin-top: 25px;
+    align-items: center !important;
+  }
+  .aspect-ratio-mobile-11 {
+    aspect-ratio: 1.1 !important;
+  }
+  .aspect-ratio-mobile-08 {
+    aspect-ratio: 0.8 !important;
+  }
+  .aspect-ratio-mobile-1 {
+    aspect-ratio: 1 !important;
+  }
+  .pl-4-mobile {
+    padding-left: 16px !important;
+  }
+}
+
+@media (min-width: 750px) {
+  .aspect-ratio-2 {
+    aspect-ratio: 2 !important;
+  }
+  .aspect-ratio-06 {
+    aspect-ratio: 0.6 !important;
+  }
+  .aspect-ratio-1 {
+    aspect-ratio: 1 !important;
+  }
+  .aspect-ratio-08 {
+    aspect-ratio: 0.8 !important;
   }
 }

@@ -1,0 +1,85 @@
+{% comment %}
+  This snippet replaces a standard filter with a toggle switch.
+  It creates a "Combined Listings" vs "Style Colors" view.
+{% endcomment %}
+<div class="facets__disclosure js-filter" data-index="toggle">
+  <div class="facets__summary">
+    <div class="facets__heading-div">
+      <h2 class="facets__heading heading-level-4">Display</h2>
+    </div>
+  </div>
+  <div class="facets__display">
+    <div class="facets__display-view-options">
+      <span class="facet-checkbox__label">Combined</span>
+      <label class="toggle-switch">
+        <input id="view-toggle" type="checkbox" class="toggle-switch__input" {% if request.params.view == 'style_colors' %}checked{% endif %}>
+        <span class="toggle-switch__slider"></span>
+      </label>
+      <span class="facet-checkbox__label">Styles</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .facets__display-view-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+  }
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .toggle-switch__input { opacity: 0; width: 0; height: 0; }
+  .toggle-switch__slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 28px;
+  }
+  .toggle-switch__slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+  .toggle-switch__input:checked + .toggle-switch__slider {
+    background-color: var(--color-button);
+  }
+  .toggle-switch__input:checked + .toggle-switch__slider:before {
+    transform: translateX(22px);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const viewToggle = document.getElementById('view-toggle');
+    if (viewToggle) {
+      viewToggle.addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        if (this.checked) {
+          url.searchParams.set('view', 'style_colors');
+        } else {
+          url.searchParams.delete('view');
+        }
+        // Go to page 1 to avoid showing an empty page
+        url.searchParams.delete('page');
+        window.location.href = url.href;
+      });
+    }
+  });
+</script>

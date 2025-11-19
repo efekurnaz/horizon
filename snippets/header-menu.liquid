@@ -36,15 +36,16 @@
       <a
         href="{{ link.url }}"
         data-skip-node-update="true"
-        class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}"
+        class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} menu-list__link--last-chance{% endif %}"
         {%- if link.links != blank -%}
           aria-controls="submenu-{{ forloop.index }}"
           aria-haspopup="true"
           aria-expanded="false"
         {%- endif -%}
         ref="menuitem"
+        {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}
       >
-        <span class="menu-list__link-title">{{- link.title -}}</span>
+        <span class="menu-list__link-title{% if link.type == 'collection_link' and link.object.handle == 'last-chance' %} menu-list__link-title--last-chance{% endif %}" {% if link.type == 'collection_link' and link.object.handle == 'last-chance' %}style="color: #911B1B !important;"{% endif %}>{{- link.title -}}</span>
       </a>
       {%- if link.links != blank -%}
         <div class="menu-list__submenu{{ color_scheme_classes }}" ref="submenu[]">
@@ -60,7 +61,10 @@
               id: list_id,
               menu_content_type: menu_content_type,
               content_aspect_ratio: ratio,
-              image_border_radius: image_border_radius
+              image_border_radius: image_border_radius,
+              new_links_array: new_links_array,
+              coming_soon_links_array: coming_soon_links_array,
+              early_access_links_array: early_access_links_array
             %}
           </div>
         </div>

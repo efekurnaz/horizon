@@ -157,6 +157,12 @@
 
               {% capture rendered_filters %}
                 {%- for filter in filters -%}
+                  {%- liquid
+	                  if filter.values.size < 2
+                      continue
+                    endif
+                  -%}
+
                   {% case filter.type %}
                     {% when 'price_range' %}
                       {%- liquid
@@ -390,6 +396,11 @@
 
               {%- for filter in filters -%}
                 {%- liquid
+                  # efe
+                  if filter.values.size < 2
+                    continue
+                  endif
+
                   assign should_autofocus = false
                   if forloop.first and total_active_values == 0
                     assign should_autofocus = true
@@ -1051,6 +1062,18 @@
     @media screen and (min-width: 750px) {
       z-index: var(--facets-open-z-index);
     }
+  }
+
+  /* New rule to remove all rounded corners */
+  .facets-block-wrapper,
+  .facets-toggle,
+  .facets--drawer,
+  .facets--horizontal .facets__panel-content,
+  .sorting-filter__options,
+  .variant-option__swatch-wrapper,
+  .price-filter .price__inputs,
+  .clear-all__button {
+    border-radius: 0 !important;
   }
 {% endstylesheet %}
 

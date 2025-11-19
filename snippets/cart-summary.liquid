@@ -9,7 +9,7 @@
       <span class="cart__summary-item cart__original-total">
         <span class="cart__original-total-label">{{ 'content.cart_subtotal' | t }}</span>
         <span class="cart__original-total-value cart-secondary-typography">
-          {{- cart.original_total_price | money -}}
+          {{- cart.original_total_price | money_without_trailing_zeros -}}
         </span>
       </span>
       <div class="cart__summary-discounts">
@@ -25,7 +25,7 @@
                 {{ discount.title | escape }}
               </span>
               <span class="cart__discount-value cart-secondary-typography"
-                >-{{ discount.total_allocated_amount | money -}}
+                >-{{ discount.total_allocated_amount | money_without_trailing_zeros -}}
               </span>
             </li>
           {%- endfor -%}
@@ -39,9 +39,12 @@
       {% if settings.show_cart_note %}
         {% render 'cart-note' %}
       {% endif %}
+
+{% comment %} Membership {% endcomment %}
       {% if settings.show_cart_note and settings.show_add_discount_code %}
         <div class="cart-actions__divider"></div>
       {% endif %}
+      
       {% if settings.show_add_discount_code %}
         {% render 'cart-discount', section_id: section.id %}
       {% endif %}
@@ -52,7 +55,7 @@
     if settings.currency_code_enabled_cart_total
       assign total_price = cart.total_price | money_with_currency
     else
-      assign total_price = cart.total_price | money
+      assign total_price = cart.total_price | money_without_trailing_zeros
     endif
   -%}
 
@@ -66,7 +69,6 @@
         ref="cartTotal"
         value="{{ total_price | strip_html }}"
         class="cart__total-value cart-secondary-typography"
-        {% comment %} Used by payment_terms web component {% endcomment %}
         data-cart-subtotal
       >
         {{ total_price }}
@@ -86,6 +88,8 @@
 </div>
 
 <div class="cart__ctas">
+
+  {% comment %} {%render 'navidium-widget' %} {% endcomment %}
   <button
     type="submit"
     id="checkout"
@@ -95,6 +99,7 @@
       disabled
     {% endif %}
     form="cart-form"
+    style="display: flex; justify-content: center; align-items: center;"
   >
     {{ 'content.checkout' | t }}
   </button>
@@ -128,5 +133,76 @@
 
   .cart__installments {
     color: var(--color-foreground);
+  }
+  
+  .cart-membership-button {
+    background-color: #e3e3e3;
+    color: #290803;
+    border: 1px solid #290803;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .cart-membership-button:hover {
+    background-color: #290803;
+    color: #ffffff;
+  }
+  
+  .cart-membership-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .membership-benefits {
+    color: var(--color-foreground);
+  }
+
+  .membership-benefits__head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--gap-md);
+    align-items: center;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: var(--margin-sm);
+  }
+
+  .membership-benefits__title {
+    letter-spacing: .02em;
+  }
+
+  .membership-benefits__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--gap-xs);
+  }
+
+  .membership-benefits__row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+  }
+
+  .membership-benefits__label {
+    font-weight: 500;
+  }
+
+  .membership-benefits__icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .membership-benefits__fineprint {
+    margin-top: var(--margin-sm);
+    font-size: var(--font-size--xs);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+  }
+
+  .membership-benefits__link {
+    text-decoration: underline;
   }
 {% endstylesheet %}

@@ -1,0 +1,879 @@
+{% doc %}
+  @prompt
+    Goal: Create a reusable Shopify section membership-benefits-table.liquid that compares two membership tiers with a feature table. It must be fully editable in the theme customizer (no hard-coded text), responsive, and accessible.
+    
+    Requirements (please follow exactly):
+    
+    Structure & semantics
+    
+    Use a semantic <table> for desktop with:
+    
+    <caption> bound to a “Table heading” setting.
+    
+    <thead> with <th scope="col"> for the two tier names.
+    
+    <tbody> with rows where the first cell is <th scope="row"> for the feature label, and the next two cells show each tier’s value or a check/“—”.
+    
+    For small screens, render an alternate layout that stacks by feature into accordions (one accordion per feature row). Each accordion shows the feature label as the summary and both tier values inside. Hide the desktop table at small screens, show accordion instead.
+    
+    Provide a visually hidden heading for screen readers where appropriate.
+    
+    Content model (section schema)
+    
+    Section settings
+    
+    table_heading (text) — defaults to “Brilliant benefits. Bar none.”
+    
+    table_subheading (richtext, optional)
+    
+    Tier A group:
+    
+    tier_a_name (text) — default “FREE MEMBER”
+    
+    tier_a_cta_label (text) — default “Join for free”
+    
+    tier_a_cta_link (url)
+    
+    Tier B group:
+    
+    tier_b_name (text) — default “BEROMASTER”
+    
+    tier_b_cta_label (text) — default “Join $55/Year”
+    
+    tier_b_cta_link (url)
+    
+    Icons toggle: use_check_icons (checkbox) — if true, render ✓ for “yes” and “—” for empty values.
+    
+    Blocks (repeatable, type = “feature_row”) — each block is one table row:
+    
+    feature_label (text) — e.g., “Fee”
+    
+    tier_a_value (text) — allow blank
+    
+    tier_b_value (text) — allow blank
+    
+    Optional footnote
+    
+    footnote (richtext) — appears below the table.
+    
+    Starter content (defaults)
+    
+    Pre-seed blocks to mirror the reference layout (editable later):
+    
+    Fee: A $0/yr, B $55/yr
+    
+    Credit Lifespan: both 12 months
+    
+    Free Shipping: A $50 minimum, B Free shipping, always
+    
+    Instant Welcome Gift: A $5 welcome credit, B $10 welcome credit
+    
+    First Order Welcome Gift: A BERO tote wi
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .membership-benefits-table-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .membership-benefits-table__header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .membership-benefits-table__heading-{{ ai_gen_id }} {
+    margin: 0 0 16px;
+    font-size: 32px;
+    font-weight: 600;
+    color: #270802;
+  }
+
+  .membership-benefits-table__subheading-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: 16px;
+    color: #270802;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #a8a19c;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} thead {
+    background-color: #f7f7f7;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} th {
+    padding: 24px 16px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid #a8a19c;
+    color: #270802;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} tbody th {
+    text-align: left;
+    font-weight: 500;
+    background-color: #ffffff;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} td {
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid #a8a19c;
+    background-color: #ffffff;
+    color: #270802;
+  }
+
+  .membership-benefits-table__desktop-{{ ai_gen_id }} tbody tr:nth-child(even) td,
+  .membership-benefits-table__desktop-{{ ai_gen_id }} tbody tr:nth-child(even) th {
+    background-color: #f7f7f7;
+  }
+
+  .membership-benefits-table__cta-cell-{{ ai_gen_id }} {
+    padding: 24px 16px;
+  }
+
+  .membership-benefits-table__cta-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: #270802;
+    color: #f7f7f7;
+    text-decoration: none;
+    border-radius: 0;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 1px solid #270802;
+  }
+
+  .membership-benefits-table__cta-{{ ai_gen_id }}:hover {
+    background-color: transparent;
+    color: #270802;
+  }
+
+  .membership-benefits-table__check-{{ ai_gen_id }} {
+    color: #270802;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .membership-benefits-table__mobile-{{ ai_gen_id }} {
+    display: none;
+  }
+
+  .membership-benefits-table__accordion-{{ ai_gen_id }} {
+    border: 1px solid #a8a19c;
+    margin-bottom: 8px;
+    background-color: #ffffff;
+  }
+
+  .membership-benefits-table__accordion-summary-{{ ai_gen_id }} {
+    padding: 16px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+    color: #270802;
+    background-color: #f7f7f7;
+  }
+
+  .membership-benefits-table__accordion-summary-{{ ai_gen_id }}::-webkit-details-marker {
+    display: none;
+  }
+
+  .membership-benefits-table__accordion-icon-{{ ai_gen_id }} {
+    transition: transform 0.3s ease;
+    font-size: 18px;
+  }
+
+  .membership-benefits-table__accordion-{{ ai_gen_id }}[open] .membership-benefits-table__accordion-icon-{{ ai_gen_id }} {
+    transform: rotate(180deg);
+  }
+
+  .membership-benefits-table__accordion-content-{{ ai_gen_id }} {
+    padding: 16px;
+  }
+
+  .membership-benefits-table__tier-value-{{ ai_gen_id }} {
+    padding: 12px 0;
+    border-bottom: 1px solid #a8a19c;
+  }
+
+  .membership-benefits-table__tier-value-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .membership-benefits-table__tier-name-{{ ai_gen_id }} {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    color: #270802;
+  }
+
+  .membership-benefits-table__tier-text-{{ ai_gen_id }} {
+    color: #270802;
+  }
+
+  .membership-benefits-table__mobile-cta-{{ ai_gen_id }} {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #a8a19c;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .membership-benefits-table__footnote-{{ ai_gen_id }} {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #a8a19c;
+    font-size: 14px;
+    color: #270802;
+  }
+
+  @media screen and (max-width: 749px) {
+    .membership-benefits-table__desktop-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .membership-benefits-table__mobile-{{ ai_gen_id }} {
+      display: block;
+    }
+
+    .membership-benefits-table__heading-{{ ai_gen_id }} {
+      font-size: 24px;
+    }
+  }
+{% endstyle %}
+
+<div class="membership-benefits-table-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.table_heading != blank or block.settings.table_subheading != blank %}
+    <div class="membership-benefits-table__header-{{ ai_gen_id }}">
+      {% if block.settings.table_heading != blank %}
+        <h2 class="membership-benefits-table__heading-{{ ai_gen_id }}">
+          {{ block.settings.table_heading }}
+        </h2>
+      {% endif %}
+      {% if block.settings.table_subheading != blank %}
+        <div class="membership-benefits-table__subheading-{{ ai_gen_id }}">
+          {{ block.settings.table_subheading }}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <table class="membership-benefits-table__desktop-{{ ai_gen_id }}">
+    <caption>{{ block.settings.table_heading | default: 'Membership benefits comparison' }}</caption>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">{{ block.settings.tier_a_name }}</th>
+        <th scope="col">{{ block.settings.tier_b_name }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if block.settings.feature_1_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_1_label }}</th>
+          <td>
+            {% if block.settings.feature_1_tier_a != blank %}
+              {{ block.settings.feature_1_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_1_tier_b != blank %}
+              {{ block.settings.feature_1_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if block.settings.feature_2_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_2_label }}</th>
+          <td>
+            {% if block.settings.feature_2_tier_a != blank %}
+              {{ block.settings.feature_2_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_2_tier_b != blank %}
+              {{ block.settings.feature_2_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if block.settings.feature_3_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_3_label }}</th>
+          <td>
+            {% if block.settings.feature_3_tier_a != blank %}
+              {{ block.settings.feature_3_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_3_tier_b != blank %}
+              {{ block.settings.feature_3_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if block.settings.feature_4_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_4_label }}</th>
+          <td>
+            {% if block.settings.feature_4_tier_a != blank %}
+              {{ block.settings.feature_4_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_4_tier_b != blank %}
+              {{ block.settings.feature_4_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if block.settings.feature_5_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_5_label }}</th>
+          <td>
+            {% if block.settings.feature_5_tier_a != blank %}
+              {{ block.settings.feature_5_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_5_tier_b != blank %}
+              {{ block.settings.feature_5_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if block.settings.feature_6_label != blank %}
+        <tr>
+          <th scope="row">{{ block.settings.feature_6_label }}</th>
+          <td>
+            {% if block.settings.feature_6_tier_a != blank %}
+              {{ block.settings.feature_6_tier_a }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if block.settings.feature_6_tier_b != blank %}
+              {{ block.settings.feature_6_tier_b }}
+            {% elsif block.settings.use_check_icons %}
+              <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      <tr>
+        <td></td>
+        <td class="membership-benefits-table__cta-cell-{{ ai_gen_id }}">
+          {% if block.settings.tier_a_cta_link != blank %}
+            <a href="{{ block.settings.tier_a_cta_link }}" class="membership-benefits-table__cta-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_cta_label }}
+            </a>
+          {% endif %}
+        </td>
+        <td class="membership-benefits-table__cta-cell-{{ ai_gen_id }}">
+          {% if block.settings.tier_b_cta_link != blank %}
+            <a href="{{ block.settings.tier_b_cta_link }}" class="membership-benefits-table__cta-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_cta_label }}
+            </a>
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="membership-benefits-table__mobile-{{ ai_gen_id }}">
+    <h2 class="visually-hidden">{{ block.settings.table_heading | default: 'Membership benefits comparison' }}</h2>
+    {% if block.settings.feature_1_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_1_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_1_tier_a != blank %}
+                {{ block.settings.feature_1_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_1_tier_b != blank %}
+                {{ block.settings.feature_1_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+    {% if block.settings.feature_2_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_2_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_2_tier_a != blank %}
+                {{ block.settings.feature_2_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_2_tier_b != blank %}
+                {{ block.settings.feature_2_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+    {% if block.settings.feature_3_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_3_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_3_tier_a != blank %}
+                {{ block.settings.feature_3_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_3_tier_b != blank %}
+                {{ block.settings.feature_3_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+    {% if block.settings.feature_4_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_4_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_4_tier_a != blank %}
+                {{ block.settings.feature_4_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_4_tier_b != blank %}
+                {{ block.settings.feature_4_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+    {% if block.settings.feature_5_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_5_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_5_tier_a != blank %}
+                {{ block.settings.feature_5_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_5_tier_b != blank %}
+                {{ block.settings.feature_5_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+    {% if block.settings.feature_6_label != blank %}
+      <details class="membership-benefits-table__accordion-{{ ai_gen_id }}">
+        <summary class="membership-benefits-table__accordion-summary-{{ ai_gen_id }}">
+          <span>{{ block.settings.feature_6_label }}</span>
+          <span class="membership-benefits-table__accordion-icon-{{ ai_gen_id }}">▼</span>
+        </summary>
+        <div class="membership-benefits-table__accordion-content-{{ ai_gen_id }}">
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_a_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_6_tier_a != blank %}
+                {{ block.settings.feature_6_tier_a }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="membership-benefits-table__tier-value-{{ ai_gen_id }}">
+            <div class="membership-benefits-table__tier-name-{{ ai_gen_id }}">
+              {{ block.settings.tier_b_name }}
+            </div>
+            <div class="membership-benefits-table__tier-text-{{ ai_gen_id }}">
+              {% if block.settings.feature_6_tier_b != blank %}
+                {{ block.settings.feature_6_tier_b }}
+              {% elsif block.settings.use_check_icons %}
+                <span class="membership-benefits-table__check-{{ ai_gen_id }}">—</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </details>
+    {% endif %}
+
+    <div class="membership-benefits-table__mobile-cta-{{ ai_gen_id }}">
+      {% if block.settings.tier_a_cta_link != blank %}
+        <a href="{{ block.settings.tier_a_cta_link }}" class="membership-benefits-table__cta-{{ ai_gen_id }}">
+          {{ block.settings.tier_a_cta_label }}
+        </a>
+      {% endif %}
+      {% if block.settings.tier_b_cta_link != blank %}
+        <a href="{{ block.settings.tier_b_cta_link }}" class="membership-benefits-table__cta-{{ ai_gen_id }}">
+          {{ block.settings.tier_b_cta_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if block.settings.footnote != blank %}
+    <div class="membership-benefits-table__footnote-{{ ai_gen_id }}">
+      {{ block.settings.footnote }}
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Membership benefits table",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Table heading"
+    },
+    {
+      "type": "text",
+      "id": "table_heading",
+      "label": "Table heading",
+      "default": "Brilliant benefits. Bar none."
+    },
+    {
+      "type": "richtext",
+      "id": "table_subheading",
+      "label": "Table subheading"
+    },
+    {
+      "type": "header",
+      "content": "Tier A"
+    },
+    {
+      "type": "text",
+      "id": "tier_a_name",
+      "label": "Tier name",
+      "default": "FREE MEMBER"
+    },
+    {
+      "type": "text",
+      "id": "tier_a_cta_label",
+      "label": "CTA label",
+      "default": "Join for free"
+    },
+    {
+      "type": "url",
+      "id": "tier_a_cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Tier B"
+    },
+    {
+      "type": "text",
+      "id": "tier_b_name",
+      "label": "Tier name",
+      "default": "BEROMASTER"
+    },
+    {
+      "type": "text",
+      "id": "tier_b_cta_label",
+      "label": "CTA label",
+      "default": "Join $55/Year"
+    },
+    {
+      "type": "url",
+      "id": "tier_b_cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Feature 1"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_label",
+      "label": "Feature label",
+      "default": "Fee"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_tier_a",
+      "label": "Tier A value",
+      "default": "$0/yr"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_tier_b",
+      "label": "Tier B value",
+      "default": "$55/yr"
+    },
+    {
+      "type": "header",
+      "content": "Feature 2"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_label",
+      "label": "Feature label",
+      "default": "Credit Lifespan"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_tier_a",
+      "label": "Tier A value",
+      "default": "12 months"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_tier_b",
+      "label": "Tier B value",
+      "default": "12 months"
+    },
+    {
+      "type": "header",
+      "content": "Feature 3"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_label",
+      "label": "Feature label",
+      "default": "Free Shipping"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_tier_a",
+      "label": "Tier A value",
+      "default": "$50 minimum"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_tier_b",
+      "label": "Tier B value",
+      "default": "Free shipping, always"
+    },
+    {
+      "type": "header",
+      "content": "Feature 4"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_label",
+      "label": "Feature label",
+      "default": "Instant Welcome Gift"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_tier_a",
+      "label": "Tier A value",
+      "default": "$5 welcome credit"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_tier_b",
+      "label": "Tier B value",
+      "default": "$10 welcome credit"
+    },
+    {
+      "type": "header",
+      "content": "Feature 5"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_label",
+      "label": "Feature label",
+      "default": "First Order Welcome Gift"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_tier_a",
+      "label": "Tier A value",
+      "default": "BERO tote with first order"
+    },
+    {
+      "type": "text",
+      "id": "feature_5_tier_b",
+      "label": "Tier B value",
+      "default": "BERO tote with first order"
+    },
+    {
+      "type": "header",
+      "content": "Feature 6"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_label",
+      "label": "Feature label"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_tier_a",
+      "label": "Tier A value"
+    },
+    {
+      "type": "text",
+      "id": "feature_6_tier_b",
+      "label": "Tier B value"
+    },
+    {
+      "type": "header",
+      "content": "Display options"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_check_icons",
+      "label": "Use check icons for empty values",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Footnote"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "Footnote"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Membership benefits table"
+    }
+  ]
+}
+{% endschema %}

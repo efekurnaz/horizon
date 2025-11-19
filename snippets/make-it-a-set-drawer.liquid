@@ -1,0 +1,568 @@
+{% liquid
+  comment
+    Displays the "Make it a Set" drawer with:
+    - Currently viewed product
+    - First product from complementary_products metafield
+    - Optional third product from related_products metafield (shown after "Pull it all together")
+  endcomment
+
+  # Get complementary products - handle ProductListDrop and GID arrays properly
+  assign complementary_products = '' | split: ','
+  assign related_products = '' | split: ','
+
+  # Get complementary products - prioritize .value to get the actual values
+  assign metafield_ref = product.metafields.shopify--discovery--product_recommendation.complementary_products
+  if metafield_ref
+    assign complementary_products = metafield_ref.value
+  endif
+
+  # If .value doesn't return products (check if metafield exists and has content), try fallback parsing
+  assign needs_fallback = true
+  if metafield_ref and complementary_products
+    # Try to check if we have at least one product by accessing first
+    assign first_product = complementary_products.first
+    if first_product and first_product.id
+      assign needs_fallback = false
+    endif
+  endif
+
+  if needs_fallback
+    assign raw_metafield = product.metafields.shopify--discovery--product_recommendation.complementary_products
+
+    if raw_metafield and raw_metafield != blank
+      # Method 2: Try parsing as JSON string (if metafield contains JSON array of GIDs)
+      assign metafield_string = raw_metafield | string
+      if metafield_string contains '[' and metafield_string contains 'gid://shopify/Product/'
+        # This is likely a JSON array of GIDs - try to parse it
+        # Split by GID pattern and extract IDs
+        assign gid_parts = metafield_string | split: '"gid://shopify/Product/'
+        for part in gid_parts
+          if forloop.first
+            continue  # Skip first empty part
+          endif
+          # Extract product ID (everything before the next quote)
+          assign product_id_raw = part | split: '"' | first
+          assign product_id_clean = product_id_raw | strip
+
+          if product_id_clean != blank and product_id_clean != 'null'
+            assign fetched_product = all_products[product_id_clean]
+            if fetched_product and fetched_product.id
+              assign complementary_products = complementary_products | concat: fetched_product
+            endif
+          endif
+        endfor
+      endif
+
+      # Method 3: Check if the raw metafield is iterable (array of GIDs)
+      # Only try this if we haven't found products yet
+      if complementary_products.size == 0
+        assign gid_array = raw_metafield
+
+        # Check if we can iterate through it
+        if gid_array.size > 0
+          for gid in gid_array
+            # Extract product ID from GID format: gid://shopify/Product/1234567890123
+            assign product_id = gid | split: 'gid://shopify/Product/' | last | split: '/' | last
+            assign product_id_clean = product_id | strip
+
+            # Fetch the actual product using Liquid's all_products
+            if product_id_clean != blank and product_id_clean != 'null' and product_id_clean != 'undefined'
+              assign fetched_product = all_products[product_id_clean]
+              if fetched_product and fetched_product.id
+                assign complementary_products = complementary_products | concat: fetched_product
+              endif
+            endif
+          endfor
+        endif
+      endif
+    endif
+  endif
+
+  # Final fallback to other products if metafields are truly empty (for testing)
+  if complementary_products.size == 0
+    assign complementary_products = product.metafields.custom.recommended_products.value
+  endif
+
+  if complementary_products.size == 0
+    # Use products from the same collection as fallback
+    for collection in product.collections limit: 1
+      assign complementary_products = collection.products | where: 'available', true | first: 3
+      break
+    endfor
+  endif
+
+  # Get related products - prioritize .value to get the actual values
+  assign related_metafield_ref = product.metafields.custom.mix_match_pjs
+  if related_metafield_ref
+    assign related_products = related_metafield_ref.value
+  endif
+
+  # If .value doesn't return products, try fallback parsing
+  assign needs_related_fallback = true
+  if related_metafield_ref and related_products
+    assign first_related_product = related_products.first
+    if first_related_product and first_related_product.id
+      assign needs_related_fallback = false
+    endif
+  endif
+
+  if needs_related_fallback
+    assign related_raw_metafield = product.metafields.custom.mix_match_pjs
+
+    if related_raw_metafield and related_raw_metafield != blank
+      assign related_metafield_string = related_raw_metafield | string
+      if related_metafield_string contains '[' and related_metafield_string contains 'gid://shopify/Product/'
+        # Parse as JSON array of GIDs
+        assign gid_parts = related_metafield_string | split: '"gid://shopify/Product/'
+        for part in gid_parts
+          if forloop.first
+            continue  # Skip first empty part
+          endif
+          assign product_id_raw = part | split: '"' | first
+          assign product_id_clean = product_id_raw | strip
+
+          if product_id_clean != blank and product_id_clean != 'null'
+            assign fetched_product = all_products[product_id_clean]
+            if fetched_product and fetched_product.id
+              assign related_products = related_products | concat: fetched_product
+            endif
+          endif
+        endfor
+      else
+        # Try direct iteration if it's an array of GIDs
+        for gid in related_raw_metafield
+          assign product_id = gid | split: 'gid://shopify/Product/' | last | split: '/' | last
+          assign product_id_clean = product_id | strip
+
+          if product_id_clean != blank and product_id_clean != 'null' and product_id_clean != 'undefined'
+            assign fetched_product = all_products[product_id_clean]
+            if fetched_product and fetched_product.id
+              assign related_products = related_products | concat: fetched_product
+            endif
+          endif
+        endfor
+      endif
+    endif
+  endif
+
+  if related_products.size == 0
+    assign related_products = product.metafields.custom.related_products.value
+  endif
+
+  if related_products.size == 0
+    # Use products from the same collection as fallback
+    for collection in product.collections limit: 1
+      assign related_products = collection.products | where: 'available', true | first: 3
+      break
+    endfor
+  endif
+
+  assign first_complementary = complementary_products.first
+  assign first_related = related_products.first
+
+  # Check if related products should be hidden via metafield
+  assign hide_related_products = false
+  if product.metafields.custom.hide_related_products_in_set
+    assign hide_related_products = product.metafields.custom.hide_related_products_in_set.value
+  endif
+%}
+
+<script
+  src="{{ 'make-it-a-set-drawer.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+<make-it-a-set-drawer-component
+  class="make-it-a-set-drawer"
+  id="MakeItASetDrawer-{{ section.id }}"
+  data-show-pull-together="{{ block.settings.show_pull_it_all_together }}"
+  data-hide-related-products="{{ hide_related_products }}"
+>
+  <dialog
+    ref="dialog"
+    class="make-it-a-set-drawer__dialog dialog-modal dialog-drawer"
+    scroll-lock
+    style="max-height: 100% !important;"
+  >
+    <div class="make-it-a-set-drawer__inner">
+      <cart-items-component
+        class="cart-items-component"
+        data-section-id="{{ section.id }}"
+      >
+        <!-- Header (matches cart drawer structure) -->
+        <div class="make-it-a-set-drawer__header">
+          <span class="make-it-a-set-drawer__heading h3">
+            Build a Set
+          </span>
+
+          <button
+            ref="closeButton"
+            on:click="make-it-a-set-drawer-component/close"
+            class="button close-button make-it-a-set-drawer__close-button button-unstyled"
+            aria-label="{{ 'actions.close_dialog' | t }}"
+          >
+            <span class="svg-wrapper">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        </div>
+
+        <!-- Content (matches cart drawer structure) -->
+        <div
+          class="make-it-a-set-drawer__content motion-reduce"
+          aria-label="Build a Set"
+          style="--header-height: 60px;"
+        >
+        <div class="make-it-a-set-drawer__items">
+
+          <!-- Currently Viewing Product -->
+          <div class="make-it-a-set-product-section">
+            {% render 'make-it-a-set-product-item-simple',
+              product: product,
+              is_current: true,
+              show_arrows: false %}
+          </div>
+
+          <!-- Complementary Products -->
+          <div class="make-it-a-set-product-section make-it-a-set-complementary-section">
+            {% comment %}Check if we have complementary products - handle ProductListDrop properly{% endcomment %}
+            {% assign has_complementary_products = false %}
+
+            {% comment %}For ProductListDrop, we need to check if we can iterate, not just size{% endcomment %}
+            {% if complementary_products %}
+              {% comment %}Try to access first product to see if this is a valid ProductListDrop{% endcomment %}
+              {% for test_product in complementary_products limit: 1 %}
+                {% if test_product and test_product.id %}
+                  {% assign has_complementary_products = true %}
+                {% endif %}
+              {% endfor %}
+
+              {% comment %}Also check traditional size method as backup{% endcomment %}
+              {% if complementary_products.size > 0 %}
+                {% assign has_complementary_products = true %}
+              {% endif %}
+            {% endif %}
+
+            {% if has_complementary_products %}
+              {% render 'make-it-a-set-product-carousel',
+                products: complementary_products,
+                section_type: 'complementary' %}
+            {% else %}
+              
+              {% comment %}
+              <p class="make-it-a-set-product-section__label">Complementary Products</p>
+              <p>No complementary products found.</p>
+              {% comment %}Debug information - remove in production{% endcomment %}
+              {% assign debug_metafield = product.metafields.shopify--discovery--product_recommendation.complementary_products %}
+              {% assign debug_metafield_string = debug_metafield | string %}
+              <small style="color: #999; font-size: 12px;">
+                <strong>Debug Info:</strong><br>
+                Complementary products type: {{ complementary_products | type }}<br>
+                Products count: {{ complementary_products.size | default: 0 }}<br>
+                Can iterate test: {% for test_product in complementary_products limit: 1 %}{% if test_product.id %}yes - {{ test_product.title }}{% else %}no valid products{% endif %}{% else %}no iteration possible{% endfor %}<br>
+                Raw metafield exists: {% if debug_metafield %}yes{% else %}no{% endif %}<br>
+                Metafield .value type: {{ debug_metafield.value | type }}<br>
+                Metafield .size: {{ debug_metafield.size | default: 'no size property' }}<br>
+                Metafield string contains GIDs: {% if debug_metafield_string contains 'gid://shopify/Product/' %}yes{% else %}no{% endif %}<br>
+              </small>
+              {% endcomment %}
+            {% endif %}
+          </div>
+
+          {% if block.settings.show_pull_it_all_together == true and hide_related_products == false %}
+          <!-- Pull it all together button -->
+          <div class="make-it-a-set-pull-together">
+            <button type="button" class="make-it-a-set-pull-together__button" id="pull-it-all-together">
+              <span>Pull it all together</span>
+            </button>
+          </div>
+          {% endif %}
+
+          <!-- Related products section will be dynamically inserted here when "Pull it all together" is clicked -->
+
+          <!-- Hidden template for related products - used by JavaScript to extract processed HTML -->
+          {% unless hide_related_products %}
+            <template id="related-products-template">
+              {% comment %}Check if we have related products - handle ProductListDrop properly{% endcomment %}
+              {% assign has_related_products = false %}
+
+              {% comment %}For ProductListDrop, we need to check if we can iterate, not just size{% endcomment %}
+              {% if related_products %}
+                {% comment %}Try to access first product to see if this is a valid ProductListDrop{% endcomment %}
+                {% for test_product in related_products limit: 1 %}
+                  {% if test_product and test_product.id %}
+                    {% assign has_related_products = true %}
+                  {% endif %}
+                {% endfor %}
+
+                {% comment %}Also check traditional size method as backup{% endcomment %}
+                {% if related_products.size > 0 %}
+                  {% assign has_related_products = true %}
+                {% endif %}
+              {% endif %}
+
+              <div class="make-it-a-set-product-section make-it-a-set-related-section">
+                {% if has_related_products %}
+                  {% render 'make-it-a-set-product-carousel',
+                    products: related_products,
+                    section_type: 'related' %}
+                {% else %}
+                  <div class="make-it-a-set-product-carousel" data-section-type="related">
+                    <p>No related products found.</p>
+                    {% comment %}Debug information - remove in production{% endcomment %}
+                    {% assign debug_related_metafield = product.metafields.custom.mix_match_pjs %}
+                    {% assign debug_related_metafield_string = debug_related_metafield | string %}
+                    <small style="color: #999; font-size: 12px;">
+                      <strong>Debug Info:</strong><br>
+                      Related products type: {{ related_products | type }}<br>
+                      Products count: {{ related_products.size | default: 0 }}<br>
+                      Can iterate test: {% for test_product in related_products limit: 1 %}{% if test_product.id %}yes - {{ test_product.title }}{% else %}no valid products{% endif %}{% else %}no iteration possible{% endfor %}<br>
+                      Raw metafield exists: {% if debug_related_metafield %}yes{% else %}no{% endif %}<br>
+                      Metafield .value type: {{ debug_related_metafield.value | type }}<br>
+                      Metafield .size: {{ debug_related_metafield.size | default: 'no size property' }}<br>
+                      Metafield string contains GIDs: {% if debug_related_metafield_string contains 'gid://shopify/Product/' %}yes{% else %}no{% endif %}<br>
+                    </small>
+                  </div>
+                {% endif %}
+              </div>
+            </template>
+          {% endunless %}
+
+        </div>
+
+        <!-- Summary/Actions (matches cart drawer summary) -->
+        <div class="make-it-a-set-drawer__summary">
+          <div class="cart__ctas">
+            <button class="cart__checkout-button button" disabled>
+              Add Set to Cart — <span class="total-price ">$0.00</span>
+            </button>
+          </div>
+        </div>
+      </cart-items-component>
+    </div>
+  </dialog>
+</make-it-a-set-drawer-component>
+
+{% stylesheet %}
+  /* Make it a Set drawer - matches cart drawer and size guide drawer exactly */
+  .cart-items-component {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .make-it-a-set-drawer__close-button {
+    height: 20px;
+    width: 20px;
+    top: unset;
+    right: unset;
+    position: relative
+  }
+
+  .make-it-a-set-drawer__inner .variant-option__button-label--has-swatch {
+    max-height: 20px !important
+  }
+
+  /* Dialog positioning and dimensions - matches drawer system */
+  .make-it-a-set-drawer__dialog {
+    position: fixed;
+    border-radius: 0;
+    width: var(--sidebar-width);
+    max-width: 95vw;
+    height: 100%;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-left: var(--style-border-drawer);
+    box-shadow: var(--shadow-drawer);
+    background-color: var(--color-background);
+    overflow: hidden;
+  }
+
+  .make-it-a-set-drawer__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header - matches cart drawer header exactly */
+  .make-it-a-set-drawer__header {
+    background-color: var(--color-background);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    border-bottom: var(--style-border-width) solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    @media screen and (min-width: 750px) {
+      padding: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  .make-it-a-set-drawer__heading {
+    margin: 0;
+  }
+
+  /* Content - matches cart drawer content */
+  .make-it-a-set-drawer__content {
+    height: calc(100% - var(--header-height));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .make-it-a-set-drawer__items {
+    padding-inline: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    padding-bottom: var(--padding-md);
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-lg);
+
+    @media screen and (min-width: 750px) {
+      padding-inline: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  /* Summary section - matches cart drawer summary */
+  .make-it-a-set-drawer__summary {
+    background-color: var(--color-background);
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: var(--cart-drawer-padding, var(--padding-lg) var(--padding-xl));
+    border-top: 1px solid var(--color-border);
+
+    @media screen and (min-width: 750px) {
+      padding: var(--cart-drawer-padding-desktop, var(--padding-xl) var(--padding-2xl));
+    }
+  }
+
+  .make-it-a-set-product-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--margin-md);
+  }
+
+  .make-it-a-set-product-section__label {
+    font-size: var(--font-size-sm);
+    color: rgb(var(--color-foreground-rgb) / 0.7);
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .make-it-a-set-pull-together {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--padding-md) 0;
+  }
+
+  .make-it-a-set-pull-together__button {
+    background: none;
+    border: none;
+    color: var(--color-foreground);
+    font-size: var(--font-size-base);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: var(--padding-sm);
+    transition: opacity var(--animation-speed) var(--animation-easing);
+  }
+
+  .make-it-a-set-pull-together__button:hover {
+    opacity: 0.7;
+  }
+
+  /* Section divider */
+  .make-it-a-set-section-divider {
+    height: 1px;
+    background-color: var(--color-border);
+    width: 100%;
+    margin: var(--margin-lg) 0 var(--margin-xl) 0;
+  }
+
+  /* Related section - consistent spacing with complementary */
+  .make-it-a-set-related-section {
+    position: relative;
+    margin-top: 0;
+    padding-bottom: var(--padding-xl);
+  }
+
+  /* Add to cart button animation - matches theme's standard animation */
+  .cart__checkout-button.atc-added {
+    /* Remove green styling - keep original button appearance */
+    /* Animation handled by theme's existing .atc-added class */
+  }
+
+  /* Fly to cart animation element - uses theme's existing fly-to-cart styling */
+  fly-to-cart {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(var(--scale, 1));
+    transition: opacity 0.3s ease;
+  }
+
+  /* Price display styling - matches theme's price components */
+  .make-it-a-set-drawer .compare-at-price + .compare-at-price,
+  .make-it-a-set-drawer .compare-at-price + .price,
+  .make-it-a-set-drawer .price + .price {
+    margin-left: 0.5rem;
+  }
+
+  /* Ensure price elements in drawer match theme typography */
+  .make-it-a-set-drawer .price,
+  .make-it-a-set-drawer .compare-at-price {
+    white-space: nowrap;
+  }
+
+  .make-it-a-set-drawer .compare-at-price {
+    opacity: 0.4;
+    text-decoration-line: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  /* Product item price styling */
+  .make-it-a-set-product-item__price .compare-at-price + .price {
+    margin-left: 0.25em;
+  }
+
+  /* Total price in button styling */
+  .cart__checkout-button .compare-at-price + .price {
+    margin-left: 0.25em;
+  }
+
+  /* Add to cart button spacing */
+  .make-it-a-set-drawer__summary .cart__checkout-button {
+    padding-inline: var(--padding-4xl);
+    padding-block: var(--padding-lg);
+    white-space: nowrap;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 0 !important;
+  }
+
+  @media screen and (min-width: 750px) {
+    .make-it-a-set-drawer__summary .cart__checkout-button {
+      padding-inline: var(--padding-4xl);
+    }
+
+    .make-it-a-set-drawer__summary .cart__checkout-button .add-to-cart-text {
+      gap: var(--gap-xs);
+    }
+  }
+{% endstylesheet %}

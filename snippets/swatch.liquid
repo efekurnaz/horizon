@@ -19,7 +19,13 @@
     assign swatch_image_url = swatch.image | image_url: width: 80
     assign swatch_value = 'url(' | append: swatch_image_url | append: ')'
   elsif swatch.color
-    assign swatch_value = 'rgb(' | append: swatch.color.rgb | append: ')'
+    assign swatch_name_handle = name | handleize
+    assign base_color_entry = shop.metaobjects['base_color_hex_values'][swatch_name_handle]
+    if base_color_entry and base_color_entry.color
+      assign swatch_value = base_color_entry.color
+    else
+      assign swatch_value = 'rgb(' | append: swatch.color.rgb | append: ')'
+    endif
   endif
 
   case mode

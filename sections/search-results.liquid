@@ -1,3 +1,5 @@
+
+
 <script
   src="{{ 'results-list.js' | asset_url }}"
   type="module"
@@ -28,15 +30,25 @@
 
       {% capture children %}
         {% for product in products %}
-          <li
-            id="{{ section.id }}-{{ product.id }}"
-            class="product-grid__item product-grid__item--{{ forloop.index0 }}"
-            data-page="{{ paginate.current_page }}"
-            data-product-id="{{ product.id }}"
-            ref="cards[]"
-          >
-            {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
-          </li>
+          {% liquid
+            # Filter out GWP products from search results
+            assign product_tags_joined = product.tags | join: '|' | downcase
+            assign is_gwp = false
+            if product_tags_joined contains 'birthday_2025_gwp'
+              assign is_gwp = true
+            endif
+          %}
+          {% unless is_gwp %}
+            <li
+              id="{{ section.id }}-{{ product.id }}"
+              class="product-grid__item product-grid__item--{{ forloop.index0 }}"
+              data-page="{{ paginate.current_page }}"
+              data-product-id="{{ product.id }}"
+              ref="cards[]"
+            >
+              {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+            </li>
+          {% endunless %}
         {% endfor %}
       {% endcapture %}
 

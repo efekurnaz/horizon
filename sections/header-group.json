@@ -9,8 +9,162 @@
  */
 {
   "type": "header",
-  "name": "t:names.header",
+  "name": "Header",
   "sections": {
+    "header_announcements_TmeXXa": {
+      "type": "header-announcements",
+      "blocks": {
+        "announcement_ekrDEC": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Free Shipping on Orders Over $148",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_gABHMf": {
+          "type": "_announcement",
+          "disabled": true,
+          "settings": {
+            "text": "<strong>Free Shipping on All US Orders</strong>",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_YPn9mp": {
+          "type": "_announcement",
+          "disabled": true,
+          "settings": {
+            "text": "<strong>Gift With Purchase on Orders Over $300</strong>",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_kzBjaR": {
+          "type": "_announcement",
+          "name": "t:names.announcement",
+          "settings": {
+            "text": "Free Returns within 60 Day Return Window",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_aThek9": {
+          "type": "_announcement",
+          "name": "t:names.announcement",
+          "settings": {
+            "text": "Now Shipping Internationally!",
+            "link": "",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_countdown_test": {
+          "type": "_announcement-countdown",
+          "name": "Announcement + Timer",
+          "disabled": true,
+          "settings": {
+            "text": "🎉 Birthday Sale - Up to 40% Off Everything!",
+            "link": "",
+            "side_text": "",
+            "show_countdown": false,
+            "end_date": "2025-12-25 23:59",
+            "secondary_end_date": "2054-12-31 23:59",
+            "hide_block_when_timer_expires": "false",
+            "post_timer_text": "Sale Ended!",
+            "animate": true,
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "announcement_ekrDEC",
+        "announcement_gABHMf",
+        "announcement_YPn9mp",
+        "announcement_kzBjaR",
+        "announcement_aThek9",
+        "announcement_countdown_test"
+      ],
+      "name": "t:names.announcement_bar",
+      "settings": {
+        "speed": 4,
+        "section_width": "full-width",
+        "color_scheme": "scheme-2",
+        "divider_width": 0,
+        "padding-block-start": 8,
+        "padding-block-end": 8
+      }
+    },
+    "header_announcements_R6brXA": {
+      "type": "header-announcements",
+      "blocks": {
+        "announcement_countdown_4eAtan": {
+          "type": "_announcement-countdown",
+          "name": "Announcement + Timer",
+          "settings": {
+            "text": "UNTIL BIRTHDAY SALE ENDS",
+            "link": "",
+            "icon_image": "shopify://shop_images/n.png",
+            "side_text": "OUR BIGGEST SALE OF THE YEAR",
+            "show_countdown": true,
+            "end_date": "2025-11-02 23:59",
+            "secondary_end_date": "2025-11-03 23:59",
+            "hide_block_when_timer_expires": "true",
+            "post_timer_text": "",
+            "animate": true,
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "500",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "announcement_countdown_4eAtan"
+      ],
+      "disabled": true,
+      "custom_css": [],
+      "name": "t:names.announcement_bar",
+      "settings": {
+        "speed": 5,
+        "section_width": "page-width",
+        "color_scheme": "scheme-62ed0737-d73c-45a6-b2ca-7d16f56b43b3",
+        "divider_width": 0,
+        "padding-block-start": 8,
+        "padding-block-end": 8
+      }
+    },
     "header_section": {
       "type": "header",
       "blocks": {
@@ -19,12 +173,12 @@
           "static": true,
           "settings": {
             "hide_logo_on_home_page": false,
-            "custom_height": 12,
-            "custom_height_mobile": 12,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "custom_height": 30,
+            "custom_height_mobile": 30,
+            "padding-block-start": 16,
+            "padding-block-end": 16,
+            "padding-inline-start": 10,
+            "padding-inline-end": 10
           },
           "blocks": {}
         },
@@ -32,41 +186,50 @@
           "type": "_header-menu",
           "static": true,
           "settings": {
-            "menu": "main-menu",
-            "menu_style": "featured_products",
-            "featured_products_aspect_ratio": "4 / 5",
-            "featured_collections_aspect_ratio": "16 / 9",
+            "menu": "new-nav-stretch",
+            "menu_style": "featured_collections",
+            "featured_products_aspect_ratio": "2 / 3",
+            "featured_collections_aspect_ratio": "2 / 3",
             "image_border_radius": 0,
+            "product_title_case": "default",
+            "collection_title_case": "default",
             "color_scheme": "",
-            "menu_font_style": "inverse",
-            "type_font_primary_link": "primary",
+            "menu_font_style": "regular",
+            "type_font_primary_link": "body",
             "type_font_primary_size": "0.875rem",
             "type_case_primary_link": "none",
-            "type_font_secondary_link": "secondary",
+            "type_font_secondary_link": "body",
             "type_case_secondary_link": "none",
-            "type_font_tertiary_link": "secondary",
+            "type_font_tertiary_link": "body",
             "type_case_tertiary_link": "none",
             "navigation_bar": false,
             "color_scheme_navigation_bar": "",
-            "drawer_accordion": false,
+            "drawer_accordion": true,
             "drawer_accordion_expand_first": false,
-            "drawer_dividers": false
+            "drawer_dividers": true
           },
           "blocks": {}
         }
       },
+      "custom_css": [
+        ".menu-drawer__menu--grandchildlist {}"
+      ],
       "settings": {
-        "logo_position": "left",
+        "logo_position": "center",
         "menu_position": "left",
+        "secondary_menu": "secondary-menu",
+        "badge_new_links": "Holiday Lounge",
+        "badge_coming_soon_links": "",
+        "badge_early_access_links": "",
         "menu_row": "top",
         "show_search": true,
         "search_position": "right",
         "search_row": "top",
         "show_country": true,
-        "country_selector_style": false,
+        "country_selector_style": true,
         "show_language": true,
         "localization_font": "heading",
-        "localization_font_size": "0.875rem",
+        "localization_font_size": "1rem",
         "localization_position": "right",
         "localization_row": "top",
         "section_width": "page-width",
@@ -75,7 +238,7 @@
         "divider_width": 0,
         "divider_size": "page-width",
         "border_width": 0,
-        "color_scheme_top": "",
+        "color_scheme_top": "scheme-1",
         "color_scheme_bottom": "",
         "color_scheme_transparent": "scheme-6",
         "enable_transparent_header_home": true,
@@ -88,6 +251,8 @@
     }
   },
   "order": [
+    "header_announcements_TmeXXa",
+    "header_announcements_R6brXA",
     "header_section"
   ]
 }

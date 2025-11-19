@@ -1,8 +1,25 @@
+
+
+{% liquid
+  assign has_reviews = false
+  for block in section.blocks
+    # Check for Okendo reviews widget blocks
+    if block.type contains 'okendo' or block.id contains 'okendo_reviews_widget'
+      assign has_reviews = true
+      break
+    endif
+  endfor
+-%}
+
 {% capture children %}
   {% content_for 'blocks' %}
 {% endcapture %}
 
-{% render 'section', section: section, children: children %}
+{% if has_reviews %}
+  {% render 'section', section: section, children: children, section_id: 'reviews' %}
+{% else %}
+  {% render 'section', section: section, children: children %}
+{% endif %}
 
 {% schema %}
 {

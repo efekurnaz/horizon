@@ -39,7 +39,7 @@
     when 'landscape'
       assign ratio = '16 / 9'
     when 'portrait'
-      assign ratio = '4 / 5'
+      assign ratio = '2 / 3'
     when 'square'
       assign ratio = '1'
     when 'adapt'
@@ -189,7 +189,8 @@
             render 'product-media', media: media, sizes: sizes, loading: loading, preview_image_only: true
           endcapture
 
-          render 'slideshow-slide', slide_id: media.id, index: forloop.index, hidden: hidden, class: class, attributes: attributes, children: slideshow_children, media_fit: media_fit
+          echo forloop.index
+          render 'slideshow-slide', slide_id: media.id, index: forloop.index0, hidden: hidden, class: class, attributes: attributes, children: slideshow_children, media_fit: media_fit
         endfor
       endcapture
 
@@ -197,6 +198,7 @@
       if settings.product_card_carousel == false
         assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
       endif
+        assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
     %}
     <a
       class="contents"

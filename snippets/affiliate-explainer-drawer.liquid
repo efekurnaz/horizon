@@ -1,0 +1,147 @@
+<script src="{{ 'size-guide.js' | asset_url }}" type="module"></script>
+
+<size-guide-drawer
+  id="AffiliateExplainerDrawer-{{ section_id }}"
+  class="affiliate-explainer-drawer"
+>
+  <dialog
+    ref="dialog"
+    class="affiliate-explainer__dialog dialog-modal dialog-drawer"
+    scroll-lock
+  >
+    <div class="affiliate-explainer__inner">
+      <div class="affiliate-explainer__header">
+        <h3 class="affiliate-explainer__title">Affiliate Program</h3>
+        <button
+          type="button"
+          class="button close-button affiliate-explainer__close button-unstyled"
+          aria-label="{{ 'actions.close_dialog' | t }}"
+          on:click="size-guide-drawer/close"
+        >
+          <span class="svg-wrapper">{{- 'icon-close.svg' | inline_asset_content -}}</span>
+        </button>
+      </div>
+
+      <div class="affiliate-explainer__content">
+        <div class="affiliate-explainer__section">
+          <h4>How It Works</h4>
+          <p>Share your unique affiliate link with your audience and earn commission on every sale made through your link.</p>
+        </div>
+
+        <div class="affiliate-explainer__divider" aria-hidden="true"></div>
+
+        <div class="affiliate-explainer__section">
+          <h4>Step 1: Copy Your Link</h4>
+          <p>Click the "Copy Commissionable Link" button to copy your unique affiliate URL for this product.</p>
+        </div>
+
+        <div class="affiliate-explainer__divider" aria-hidden="true"></div>
+
+        <div class="affiliate-explainer__section">
+          <h4>Step 2: Share & Earn</h4>
+          <p>Share your link on social media, your website, or with friends. When someone makes a purchase using your link, you'll earn a commission.</p>
+        </div>
+
+        <div class="affiliate-explainer__divider" aria-hidden="true"></div>
+
+        <div class="affiliate-explainer__section">
+          <h4>Track Your Performance</h4>
+          <p>Visit your <a href="https://affiliates.socialsnowball.io/auth/affiliate/login" target="_blank" rel="noopener noreferrer">affiliate dashboard</a> to see your earnings, clicks, and conversions in real-time.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</size-guide-drawer>
+
+<style>
+  .affiliate-explainer-drawer dialog {
+    background-color: var(--color-background);
+    border: var(--style-border-drawer);
+    box-shadow: var(--shadow-drawer);
+    position: fixed;
+    margin: 0 0 0 auto;
+    border-radius: 0;
+    width: var(--sidebar-width);
+    max-width: 95vw;
+    height: 100%;
+    padding: var(--padding-2xl);
+  }
+
+  .affiliate-explainer-drawer dialog:modal {
+    max-height: 100dvh;
+  }
+
+  .affiliate-explainer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .affiliate-explainer__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--margin-2xl);
+    padding-bottom: var(--padding-lg);
+    border-bottom: var(--style-border-width) solid var(--color-border);
+  }
+
+  .affiliate-explainer__title {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .affiliate-explainer__close {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity var(--animation-speed) var(--animation-easing);
+  }
+
+  .affiliate-explainer__close:hover {
+    opacity: 0.7;
+  }
+
+  .affiliate-explainer__content {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .affiliate-explainer__section {
+    margin-bottom: var(--margin-lg);
+  }
+
+  .affiliate-explainer__section h4 {
+    margin: 0 0 var(--margin-sm) 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .affiliate-explainer__section p {
+    margin: 0;
+    color: rgb(var(--color-foreground-rgb) / 0.8);
+    line-height: 1.6;
+  }
+
+  .affiliate-explainer__section a {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    transition: opacity var(--animation-speed) var(--animation-easing);
+  }
+
+  .affiliate-explainer__section a:hover {
+    opacity: 0.7;
+  }
+
+  .affiliate-explainer__divider {
+    height: var(--style-border-width);
+    background-color: var(--color-border);
+    margin: var(--margin-lg) 0;
+  }
+</style>

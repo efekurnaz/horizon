@@ -81,16 +81,16 @@
     --letter-spacing-md: 0.13em;
 
     /* Font families */
-    --font-body--family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+    --font-body--family: Inter Tight, {{ settings.type_body_font.fallback_families }};
     --font-body--style: {{ settings.type_body_font.style }};
     --font-body--weight: {{ settings.type_body_font.weight }};
-    --font-subheading--family: {{ settings.type_subheading_font.family }}, {{ settings.type_subheading_font.fallback_families }};
+    --font-subheading--family: Inter Tight, {{ settings.type_subheading_font.fallback_families }};
     --font-subheading--style: {{ settings.type_subheading_font.style }};
     --font-subheading--weight: {{ settings.type_subheading_font.weight }};
-    --font-heading--family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --font-heading--family: Inter Tight, {{ settings.type_heading_font.fallback_families }};
     --font-heading--style: {{ settings.type_heading_font.style }};
     --font-heading--weight: {{ settings.type_heading_font.weight }};
-    --font-accent--family: {{ settings.type_accent_font.family }}, {{ settings.type_accent_font.fallback_families }};
+    --font-accent--family: Inter Tight, {{ settings.type_accent_font.fallback_families }};
     --font-accent--style: {{ settings.type_accent_font.style }};
     --font-accent--weight: {{ settings.type_accent_font.weight }};
 
@@ -148,6 +148,10 @@
     --letter-spacing--body-tight: -0.03em;
     --letter-spacing--body-normal: 0em;
     --letter-spacing--body-loose: 0.03em;
+
+    --letter-spacing--paragraph-tight: -0.03em;
+    --letter-spacing--paragraph-normal: 0em;
+    --letter-spacing--paragraph-loose: 0.03em;
 
     /* Line height / Leading */
     --line-height: 1;
@@ -251,7 +255,7 @@
         if preset_name == 'paragraph'
           assign preset_font = '--font-body--family'
           assign preset_style = '--font-body--style'
-          assign preset_weight = '400'
+          assign preset_weight = '500'
           assign preset_case = '--font-body--case'
           assign preset_letter_spacing = 'body-normal'
 
@@ -566,3 +570,41 @@
     --cart-secondary-font-weight: var(--font-{{ settings.cart_price_font }}--weight);
   }
 {% endstyle %}
+
+{%  style %}
+ --cart-primary-font-family: 'Inter Tight';
+ --cart-secondary-font-family: 'Inter Tight';
+
+  --button-font-family-primary: 'Inter Tight';
+  --button-font-family-secondary: 'Inter Tight';
+
+  --font-body--family: 'Inter Tight';
+  --font-subheading--family: 'Inter Tight';
+  --font-heading--family: 'Inter Tight';
+  --font-accent--family: 'Inter Tight';
+
+  
+{% endstyle %}
+
+<style>
+    /* Hide membership links for all non-US visitors */
+    {% if localization.country.iso_code != 'US' %}
+    /* Hide direct links to membership program */
+    a[href*="/pages/membership-program"],
+    a[href*="membership-program"] {
+      display: none !important;
+    }
+
+    /* Hide parent list items if the link is inside one */
+    li:has(> a[href*="/pages/membership-program"]),
+    li:has(> a[href*="membership-program"]) {
+      display: none !important;
+    }
+
+    /* Hide parent elements that only contain membership links */
+    nav:has(> a[href*="/pages/membership-program"]:only-child),
+    div:has(> a[href*="/pages/membership-program"]:only-child) {
+      display: none !important;
+    }
+  {% endif %}
+  </style>

@@ -13,6 +13,11 @@
   type="module"
   fetchpriority="low"
 ></script>
+<script
+  src="{{ 'free-shipping-bonus-product.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
 
 <cart-drawer-component
   class="cart-drawer"
@@ -46,6 +51,8 @@
               on:click="cart-drawer-component/close"
               class="button close-button cart-drawer__close-button button-unstyled"
               aria-label="{{ 'actions.close_dialog' | t }}"
+              style="width: fit-content !important; height: fit-content !important; padding-top: 2px; outline: none !important;"
+
             >
               <span class="svg-wrapper">
                 {{- 'icon-close.svg' | inline_asset_content -}}
@@ -80,6 +87,7 @@
               on:click="cart-drawer-component/close"
               class="button close-button cart-drawer__close-button button-unstyled"
               aria-label="{{ 'actions.close_dialog' | t }}"
+              style="width: fit-content !important; height: fit-content !important; padding-top: 2px; outline: none !important;"
             >
               <span class="svg-wrapper">
                 {{- 'icon-close.svg' | inline_asset_content -}}
@@ -92,10 +100,159 @@
             aria-label="{{ 'accessibility.cart' | t }}"
             style="--header-height: 60px;"
           >
+
+            {%- liquid
+              # Calculate free shipping threshold based on country
+              assign visitorCountry = localization.country.iso_code | handleize
+              assign freeShippingThreshold = shop.metaobjects.country[localization.country.iso_code].free_shipping_threshold | times: 100
+              
+              if visitorCountry != 'us'
+                assign freeShippingThreshold = all_products['international-free-shipping'].price
+              endif
+              
+              # Calculate excluded product total price (if any products should be excluded from threshold calculation)
+              assign excludedProductTotalPrice = 0
+              
+              # Check if locale is US
+              assign is_us_order = false
+              if localization.country.iso_code == 'US'
+                assign is_us_order = true
+              endif
+              
+              # Check if membership product is in cart (grants free shipping for US only)
+              assign has_membership = false
+              if is_us_order
+                for item in cart.items
+                  if item.product_id == 9110425403643
+                    assign has_membership = true
+                    break
+                  endif
+                endfor
+              endif
+              
+              # Calculate current cart total
+              assign cart_total = cart.total_price
+              
+              # If membership is in cart AND order is US, automatically reach threshold
+              if has_membership and is_us_order
+                # Set cart total to at least the threshold to guarantee free shipping
+                if cart_total < freeShippingThreshold
+                  assign cart_total = freeShippingThreshold
+                endif
+              endif
+              
+              # Calculate progress percentage
+              assign progress_percentage = cart_total | times: 100 | divided_by: freeShippingThreshold
+              if progress_percentage > 100
+                assign progress_percentage = 100
+              endif
+              
+              # Determine if threshold is reached
+              assign threshold_reached = false
+              if cart_total >= freeShippingThreshold or has_membership
+                assign threshold_reached = true
+              endif
+              
+              # Calculate remaining amount (use actual cart total, accounting for excluded products)
+              assign remaining_amount = freeShippingThreshold | minus: cart.total_price | plus: excludedProductTotalPrice
+              if remaining_amount < 0
+                assign remaining_amount = 0
+              endif
+            -%}
+
+            {%- unless cart.empty? -%}
+              <div class="free-shipping-bar">
+                <div class="free-shipping-bar__container">
+                  <div 
+                    class="free-shipping-bar__background"
+                    style="background-color: color-mix(in srgb, currentColor 20%, transparent);"
+                  >
+                    {% comment %} Single threshold marker at 100% {% endcomment %}
+                    <div 
+                      class="free-shipping-bar__marker{% if threshold_reached %} free-shipping-bar__marker--reached{% endif %}"
+                      style="left: 100%;"
+                      aria-label="Free shipping threshold"
+                    ></div>
+                    
+                    <div 
+                      class="free-shipping-bar__fill"
+                      style="
+                        width: {{ progress_percentage }}%;
+                        background-color: currentColor;
+                      "
+                    ></div>
+                  </div>
+                </div>
+                <div class="free-shipping-bar__text">
+                  {%- if threshold_reached -%}
+                    <span class="free-shipping-bar__message">You got Free Shipping!</span>
+                  {%- else -%}
+                    <span class="free-shipping-bar__message">
+                      {% assign remaining_amount_formatted = remaining_amount | money_without_trailing_zeros %}
+                      {{ 'content.free_shipping.add_for_free_shipping' | t: amount: remaining_amount_formatted }}
+                    </span>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endunless -%}
+
             <scroll-hint
               class="cart-drawer__items"
             >
               {% render 'cart-products' %}
+              {% liquid
+                # Check if membership product is already in cart
+                assign has_membership = false
+                for item in cart.items
+                  if item.product_id == 9110425403643 and item.selling_plan_allocation.selling_plan.id == 4193943803
+                    assign has_membership = true
+                    break
+                  endif
+                endfor
+              %}
+              
+              {% unless has_membership %}
+                <div class="cart-actions__divider" style="margin-block: var(--padding-sm);"></div>
+                <cart-membership-button
+                  variant-id="47534406205691"
+                  selling-plan-id="4193943803"
+                >
+                  <button
+                    type="button"
+                    class="cart-membership-button button"
+                    style="width: 100%;margin-block-end: var(--padding-sm);"
+                  >
+                    Become a nuuds Insider for $12/month
+                  </button>
+                </cart-membership-button>
+        
+                <div class="membership-benefits" aria-label="Membership benefits comparison">
+                  <ul class="membership-benefits__list" role="list">
+                    <li class="membership-benefits__row">
+                      <span class="membership-benefits__label">Free shipping on all orders (and this order)</span>
+                      <span class="membership-benefits__icon" aria-label="Included">
+                        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                      </span>
+                    </li>
+                    <li class="membership-benefits__row">
+                      <span class="membership-benefits__label">Early access on drops</span>
+                      <span class="membership-benefits__icon" aria-label="Included">
+                        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                      </span>
+                    </li>
+                    <li class="membership-benefits__row">
+                      <span class="membership-benefits__label">$25 welcome credit</span>
+                      <span class="membership-benefits__icon" aria-label="Included">
+                        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                      </span>
+                    </li>
+                  </ul>
+                  <p class="membership-benefits__fineprint">
+                    As a member, you can cancel anytime.
+                    <a href="/pages/membership-program" class="membership-benefits__link">Learn more</a>
+                  </p>
+                </div>
+              {% endunless %}
             </scroll-hint>
 
             <div
@@ -154,6 +311,18 @@
   .cart-drawer__inner {
     height: 100%;
     overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+
+  .cart-drawer__inner.cart-drawer--loading {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: wait;
+  }
+
+  .cart-drawer__inner.cart-drawer--loading * {
+    pointer-events: none;
+    cursor: wait;
   }
 
   .cart-drawer__content {
@@ -167,5 +336,103 @@
     position: sticky;
     bottom: 0;
     z-index: 1;
+  }
+
+  .free-shipping-bar {
+    padding: 1rem var(--cart-drawer-padding);
+    border-bottom: var(--style-border-width) solid var(--color-border);
+    
+    @media screen and (min-width: 750px) {
+      padding: 1rem var(--cart-drawer-padding-desktop);
+    }
+  }
+
+  .free-shipping-bar__container {
+    margin-bottom: 0.5rem;
+  }
+
+  .free-shipping-bar__background {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .free-shipping-bar__fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    position: relative;
+  }
+
+  .free-shipping-bar__text {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .free-shipping-bar__message {
+    color: var(--color-foreground);
+  }
+
+  .free-shipping-bar__marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.3;
+    border: 2px solid var(--color-background);
+    z-index: 2;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .free-shipping-bar__marker--reached {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  .free-shipping-bar__marker--tier2 {
+    right: 0;
+    left: auto !important;
+    transform: translate(50%, -50%);
+  }
+
+  .free-shipping-bar__marker--tier2.free-shipping-bar__marker--reached {
+    transform: translate(50%, -50%) scale(1.2);
+  }
+
+  /* Bonus Product Offer Row Styles */
+  .cart-items__bonus-offer-row {
+    /* Uses same styles as cart-items__table-row from cart-products.liquid */
+  }
+
+  .cart-items__bonus-offer-row .cart-items__badge {
+    font-size: var(--font-size--xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-foreground);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .cart-items__bonus-offer-row .bonus-product-offer__variant-select {
+    width: 100%;
+    max-width: 124px;
+    padding: var(--padding-xs) var(--padding-sm);
+    border: var(--style-border-width) solid var(--color-border);
+    border-radius: var(--style-border-radius);
+    background-color: var(--color-background);
+    font-size: var(--font-size--sm);
+    cursor: pointer;
+  }
+
+  .cart-items__bonus-offer-row .bonus-product-offer__add-button {
+    width: 100%;
+    max-width: 124px;
   }
 {% endstylesheet %}

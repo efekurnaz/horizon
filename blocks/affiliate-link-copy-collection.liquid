@@ -1,0 +1,108 @@
+{%- doc -%}
+  This block displays an affiliate link copy button for logged-in users with Social Snowball affiliate codes.
+  Intended for collection pages and landing pages.
+  Only visible to customers with the social_snowball.affiliate_code metafield.
+{%- enddoc -%}
+
+{% if customer and customer.metafields.social_snowball.affiliate_code %}
+  {% liquid
+    assign affiliate_code = customer.metafields.social_snowball.affiliate_code
+    assign discount_amount = customer.metafields.social_snowball.affiliate_discount_amount
+    assign commission_amount = customer.metafields.social_snowball.affiliate_commission_amount
+  %}
+
+  <div class="affiliate-link-wrapper" {{ block.shopify_attributes }}>
+    <button type="button" class="affiliate-copy-button button button-secondary" data-affiliate-code="{{ affiliate_code }}" title="Copy Commissionable Link">
+      <span class="svg-wrapper affiliate-copy-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </span>
+      <span class="svg-wrapper affiliate-check-icon" style="display: none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <style>
+    .affiliate-link-wrapper {
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: none;
+      display: inline-block;
+    }
+
+    .affiliate-copy-button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .affiliate-copy-button .svg-wrapper {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .affiliate-copy-button .svg-wrapper svg {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+
+  <script>
+    (function() {
+      const button = document.querySelector('.affiliate-copy-button[data-affiliate-code="{{ affiliate_code }}"]');
+      if (!button) return;
+
+      const copyIcon = button.querySelector('.affiliate-copy-icon');
+      const checkIcon = button.querySelector('.affiliate-check-icon');
+
+      button.addEventListener('click', function() {
+        const affiliateCode = this.dataset.affiliateCode;
+        const currentUrl = window.location.href.split('?')[0];
+        const affiliateUrl = `${currentUrl}?snowball=${affiliateCode}`;
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(affiliateUrl).then(function() {
+          // Change icon
+          copyIcon.style.display = 'none';
+          checkIcon.style.display = 'flex';
+
+          // Revert back to original icon after 2 seconds
+          setTimeout(function() {
+            checkIcon.style.display = 'none';
+            copyIcon.style.display = 'flex';
+          }, 2000);
+        }).catch(function(err) {
+          console.error('Failed to copy: ', err);
+        });
+      });
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Affiliate Link Button",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Affiliate Link Button",
+      "category": "t:categories.collection"
+    }
+  ]
+}
+{% endschema %}

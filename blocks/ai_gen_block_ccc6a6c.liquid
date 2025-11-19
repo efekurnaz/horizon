@@ -1,0 +1,61 @@
+{% doc %}
+  @prompt
+    a straight horizontal line that just fills the available space, 1 px thickness, currentColor as background color. Vertically centered., Color of it doesn't seem to be currentColor, it should resemble the text color of the container it's in., it doesn't work. can you give us a color scheme input?
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-horizontal-line-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: {{ block.settings.vertical_spacing }}px 0;
+  }
+
+  .ai-horizontal-line__divider-{{ ai_gen_id }} {
+    width: 100%;
+    height: 1px;
+    background-color: rgb(var(--color-foreground));
+    border: none;
+    margin: 0;
+    opacity: 1;
+  }
+{% endstyle %}
+
+<div
+  class="ai-horizontal-line-{{ ai_gen_id }} color-{{ block.settings.color_scheme }}"
+  {{ block.shopify_attributes }}
+>
+  <hr class="ai-horizontal-line__divider-{{ ai_gen_id }}">
+</div>
+
+{% schema %}
+{
+  "name": "Horizontal line",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "vertical_spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Vertical spacing",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Horizontal line"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

@@ -9,27 +9,31 @@
  */
 {
   "type": "footer",
-  "name": "t:names.footer",
+  "name": "Footer",
   "sections": {
     "footer": {
-      "type": "footer",
+      "type": "Footer",
       "blocks": {
-        "group_wErUQf": {
+        "group_fUEpCW": {
           "type": "group",
-          "name": "Join the club",
+          "name": "t:names.group",
           "settings": {
+            "link": "",
+            "open_in_new_tab": false,
             "content_direction": "row",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
-            "vertical_alignment": "flex-end",
+            "vertical_alignment": "flex-start",
+            "align_baseline": false,
             "horizontal_alignment_flex_direction_column": "flex-start",
             "vertical_alignment_flex_direction_column": "center",
-            "gap": 24,
+            "gap": 48,
             "width": "fill",
             "custom_width": 100,
             "width_mobile": "fill",
             "custom_width_mobile": 100,
-            "height": "fit",
+            "height": "fill",
+            "aspect_ratio_height": 1.6,
             "custom_height": 100,
             "inherit_color_scheme": true,
             "color_scheme": "",
@@ -40,28 +44,38 @@
             "border_width": 1,
             "border_opacity": 100,
             "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "class": ""
           },
           "blocks": {
-            "group_TwfRJd": {
+            "group_rgbygH": {
               "type": "group",
               "name": "t:names.group",
               "settings": {
+                "link": "",
+                "open_in_new_tab": false,
                 "content_direction": "column",
                 "vertical_on_mobile": true,
                 "horizontal_alignment": "flex-start",
                 "vertical_alignment": "center",
+                "align_baseline": false,
                 "horizontal_alignment_flex_direction_column": "flex-start",
                 "vertical_alignment_flex_direction_column": "center",
-                "gap": 8,
+                "gap": 12,
                 "width": "fill",
                 "custom_width": 100,
                 "width_mobile": "fill",
                 "custom_width_mobile": 100,
                 "height": "fit",
+                "aspect_ratio_height": 1.6,
                 "custom_height": 100,
                 "inherit_color_scheme": true,
                 "color_scheme": "",
@@ -72,171 +86,508 @@
                 "border_width": 1,
                 "border_opacity": 100,
                 "border_radius": 0,
+                "placeholder": "",
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "class": ""
               },
               "blocks": {
-                "text_pF6rVi": {
+                "text_xbwPtP": {
                   "type": "text",
-                  "name": "Heading",
+                  "name": "t:names.text",
                   "settings": {
-                    "text": "<h2>Join the club</h2>",
-                    "width": "100%",
+                    "text": "<p>Sign up to be notified on discounts, drops and more.</p>",
+                    "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
-                    "type_preset": "h3",
+                    "type_preset": "custom",
                     "font": "var(--font-body--family)",
-                    "font_size": "",
+                    "font_size": "0.875rem",
                     "line_height": "normal",
-                    "letter_spacing": "normal",
+                    "letter_spacing": "loose",
                     "case": "none",
                     "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
                     "padding-block-start": 0,
                     "padding-block-end": 0,
                     "padding-inline-start": 0,
                     "padding-inline-end": 0
-                  }
+                  },
+                  "blocks": {}
                 },
-                "text_HafH7P": {
-                  "type": "text",
-                  "name": "Text",
+                "email_signup_9J4EG3": {
+                  "type": "email-signup",
+                  "name": "t:names.email_signup",
                   "settings": {
-                    "text": "<p>Sign up for exclusive deals and early access to new products.</p>",
-                    "width": "100%",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "font": "var(--font-body--family)",
-                    "font_size": "",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
+                    "width": "custom",
+                    "custom_width": 80,
+                    "inherit_color_scheme": true,
+                    "heading": "",
+                    "heading_preset": "h3",
+                    "color_scheme": "scheme-7",
+                    "border_style": "all",
+                    "border_width": 1,
+                    "border_radius": 0,
+                    "input_type_preset": "paragraph",
+                    "style_class": "button",
+                    "display_type": "text",
+                    "label": "Stay in the know",
+                    "integrated_button": false,
+                    "button_type_preset": "paragraph",
                     "padding-block-start": 0,
                     "padding-block-end": 0,
                     "padding-inline-start": 0,
                     "padding-inline-end": 0
-                  }
+                  },
+                  "blocks": {}
+                },
+                "text_6YzQtQ": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p><a href=\"https://onetext.com/link/574340029240\" target=\"_blank\" title=\"https://onetext.com/link/574340029240\"><span style=\"text-decoration:underline\">Click </span><span style=\"text-decoration:underline\"><strong>HERE</strong></span><span style=\"text-decoration:underline\"> to text us & never miss a drop!</span></a></p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "0.875rem",
+                    "line_height": "normal",
+                    "letter_spacing": "loose",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "text_nMNcUV": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p>By signing up via text, you agree to receive recurring automated promotional and personalized marketing text messages (e.g. cart reminders) from nuuds at the cell number used when signing up. Consent is not a condition of any purchase. Reply HELP for help and STOP to cancel. Msg frequency varies. Msg & data rates may apply. <a href=\"/policies/terms-of-service\" title=\"Terms of Service\">View Terms</a> & <a href=\"/policies/privacy-policy\" title=\"Privacy Policy\">Privacy</a>.</p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "0.625rem",
+                    "line_height": "normal",
+                    "letter_spacing": "loose",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "border": false,
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
-                "text_pF6rVi",
-                "text_HafH7P"
+                "text_xbwPtP",
+                "email_signup_9J4EG3",
+                "text_6YzQtQ",
+                "text_nMNcUV"
               ]
             },
-            "email_signup_C94MfE": {
-              "type": "email-signup",
-              "name": "t:names.email_signup",
+            "group_E6eGyJ": {
+              "type": "group",
+              "name": "t:names.group",
               "settings": {
-                "width": "custom",
-                "custom_width": 50,
+                "link": "",
+                "open_in_new_tab": false,
+                "content_direction": "row",
+                "vertical_on_mobile": true,
+                "horizontal_alignment": "flex-start",
+                "vertical_alignment": "flex-start",
+                "align_baseline": false,
+                "horizontal_alignment_flex_direction_column": "flex-start",
+                "vertical_alignment_flex_direction_column": "center",
+                "gap": 10,
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fill",
+                "aspect_ratio_height": 1.6,
+                "custom_height": 100,
                 "inherit_color_scheme": true,
-                "color_scheme": "scheme-1",
-                "border_style": "all",
+                "color_scheme": "",
+                "background_media": "none",
+                "video_position": "cover",
+                "background_image_position": "cover",
+                "border": "none",
                 "border_width": 1,
-                "border_radius": 39,
-                "input_type_preset": "paragraph",
-                "style_class": "button-secondary",
-                "display_type": "arrow",
-                "label": "Sign up",
-                "integrated_button": true,
-                "button_type_preset": "paragraph",
+                "border_opacity": 100,
+                "border_radius": 0,
+                "placeholder": "",
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "class": ""
+              },
+              "blocks": {
+                "menu_C9bHK3": {
+                  "type": "menu",
+                  "name": "t:names.menu",
+                  "settings": {
+                    "menu": "about-footer-menu",
+                    "heading": "More",
+                    "menu_spacing": 10,
+                    "show_as_accordion": true,
+                    "accordion_icon": "caret",
+                    "accordion_dividers": true,
+                    "inherit_color_scheme": true,
+                    "color_scheme": "",
+                    "heading_preset": "h2",
+                    "link_preset": "paragraph",
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "menu_tFXeVf": {
+                  "type": "menu",
+                  "name": "t:names.menu",
+                  "settings": {
+                    "menu": "help-footer-menu",
+                    "heading": "Help",
+                    "menu_spacing": 10,
+                    "show_as_accordion": true,
+                    "accordion_icon": "caret",
+                    "accordion_dividers": true,
+                    "inherit_color_scheme": true,
+                    "color_scheme": "",
+                    "heading_preset": "h2",
+                    "link_preset": "paragraph",
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "menu_C9bHK3",
+                "menu_tFXeVf"
+              ]
+            }
+          },
+          "block_order": [
+            "group_rgbygH",
+            "group_E6eGyJ"
+          ]
+        },
+        "group_MwNbVz": {
+          "type": "group",
+          "name": "Navigation",
+          "disabled": true,
+          "settings": {
+            "link": "",
+            "open_in_new_tab": false,
+            "content_direction": "row",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "flex-start",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "aspect_ratio_height": 1.6,
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "padding-block-start": 40,
+            "padding-block-end": 40,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "class": ""
+          },
+          "blocks": {
+            "menu_yyxUYc": {
+              "type": "menu",
+              "name": "t:names.menu",
+              "settings": {
+                "menu": "about-footer-menu",
+                "heading": "More",
+                "menu_spacing": 8,
+                "show_as_accordion": false,
+                "accordion_icon": "caret",
+                "accordion_dividers": false,
+                "inherit_color_scheme": true,
+                "color_scheme": "",
+                "heading_preset": "h3",
+                "link_preset": "h5",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "menu_qxhQKM": {
+              "type": "menu",
+              "name": "t:names.menu",
+              "settings": {
+                "menu": "help-footer-menu",
+                "heading": "Help",
+                "menu_spacing": 8,
+                "show_as_accordion": false,
+                "accordion_icon": "caret",
+                "accordion_dividers": false,
+                "inherit_color_scheme": true,
+                "color_scheme": "",
+                "heading_preset": "h3",
+                "link_preset": "h5",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "menu_yyxUYc",
+            "menu_qxhQKM"
+          ]
+        },
+        "group_cDNKmm": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "link": "",
+            "open_in_new_tab": false,
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 0,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "aspect_ratio_height": 1.6,
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "placeholder": "",
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "class": ""
+          },
+          "blocks": {
+            "fuego_mobile_app_builder_buttons_YzCemb": {
+              "type": "shopify://apps/fuego-mobile-app-builder/blocks/buttons/9bee76c4-2c1c-4ba7-be11-e927971c6506",
+              "settings": {
+                "direction": "row",
+                "align": "center",
+                "height": 48
               }
             }
           },
           "block_order": [
-            "group_TwfRJd",
-            "email_signup_C94MfE"
+            "fuego_mobile_app_builder_buttons_YzCemb"
           ]
         },
-        "footer_utilities_zVWazC": {
+        "logo_6X68Gd": {
+          "type": "logo",
+          "name": "t:names.logo",
+          "settings": {
+            "inverse": false,
+            "font": "heading",
+            "unit": "percent",
+            "percent_width": 100,
+            "pixel_height": 120,
+            "custom_mobile_size": false,
+            "unit_mobile": "percent",
+            "percent_width_mobile": 100,
+            "pixel_height_mobile": 120,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "footer_utilities_Gbke9W": {
           "type": "footer-utilities",
           "name": "t:names.footer_utilities",
           "settings": {
-            "divider_thickness": 1,
-            "padding-block-start": 12,
-            "padding-block-end": 0
+            "divider_thickness": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 16
           },
           "blocks": {
+            "copyright": {
+              "type": "_footer-copyright",
+              "static": true,
+              "settings": {
+                "show_powered_by": true,
+                "font_size": "0.75rem",
+                "case": "none"
+              },
+              "blocks": {}
+            },
+            "policy_list": {
+              "type": "_footer-policy-list",
+              "static": true,
+              "settings": {
+                "font_size": "0.75rem",
+                "case": "none"
+              },
+              "blocks": {}
+            },
             "social_icons": {
               "type": "_footer-social-icons",
               "static": true,
               "settings": {},
               "blocks": {
-                "social_link_insta": {
+                "social_link_mwtLVB": {
+                  "type": "_social-link",
+                  "name": "Facebook",
+                  "settings": {
+                    "link": "https://www.facebook.com/nuudsofficial/"
+                  },
+                  "blocks": {}
+                },
+                "social_link_MGWfiq": {
                   "type": "_social-link",
                   "name": "Instagram",
                   "settings": {
-                    "link": "https://www.instagram.com/shopify"
-                  }
+                    "link": "https://www.instagram.com/nuuds/"
+                  },
+                  "blocks": {}
                 },
-                "social_link_threads": {
+                "social_link_9ELxnn": {
                   "type": "_social-link",
-                  "name": "Threads",
+                  "name": "t:names.social_link",
                   "settings": {
-                    "link": "https://www.threads.net/@shopify"
-                  }
+                    "link": "https://www.pinterest.com/nuudsofficial/"
+                  },
+                  "blocks": {}
                 },
-                "social_link_tiktok": {
+                "social_link_FWePrD": {
                   "type": "_social-link",
                   "name": "TikTok",
                   "settings": {
-                    "link": "https://www.tiktok.com/@shopify"
-                  }
+                    "link": "https://www.tiktok.com/@nuuds"
+                  },
+                  "blocks": {}
                 },
-                "social_link_twitter": {
+                "social_link_m7qatK": {
                   "type": "_social-link",
-                  "name": "Twitter",
+                  "name": "X / Twitter",
                   "settings": {
-                    "link": "https://www.twitter.com/shopify"
-                  }
-                },
-                "social_link_youtube": {
-                  "type": "_social-link",
-                  "name": "YouTube",
-                  "settings": {
-                    "link": "https://www.youtube.com/shopify"
-                  }
+                    "link": "https://x.com/nuudsofficial"
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
-                "social_link_insta",
-                "social_link_threads",
-                "social_link_tiktok",
-                "social_link_twitter",
-                "social_link_youtube"
+                "social_link_mwtLVB",
+                "social_link_MGWfiq",
+                "social_link_9ELxnn",
+                "social_link_FWePrD",
+                "social_link_m7qatK"
               ]
             }
-          }
+          },
+          "block_order": []
         }
       },
       "block_order": [
-        "group_wErUQf",
-        "footer_utilities_zVWazC"
+        "group_fUEpCW",
+        "group_MwNbVz",
+        "group_cDNKmm",
+        "logo_6X68Gd",
+        "footer_utilities_Gbke9W"
       ],
-      "name": "t:names.footer",
+      "custom_css": [
+        ".section--full-width {padding: 0 var(--page-margin);}"
+      ],
       "settings": {
         "content_direction": "column",
         "vertical_on_mobile": true,
-        "horizontal_alignment": "center",
+        "horizontal_alignment": "flex-start",
         "vertical_alignment": "center",
+        "align_baseline": false,
         "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 64,
-        "section_width": "page-width",
+        "vertical_alignment_flex_direction_column": "flex-start",
+        "gap": 16,
+        "section_width": "full-width",
         "section_height": "",
-        "color_scheme": "scheme-5",
+        "color_scheme": "scheme-1",
         "background_media": "none",
         "video_position": "cover",
         "background_image_position": "cover",
-        "padding-block-start": 64,
-        "padding-block-end": 16
+        "padding-block-start": 16,
+        "padding-block-end": 0
       }
     }
   },

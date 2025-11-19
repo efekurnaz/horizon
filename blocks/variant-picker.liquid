@@ -1,3 +1,5 @@
+
+
 {% liquid
   assign product_resource = closest.product
   if request.visual_preview_mode and product_resource == blank
@@ -5,7 +7,57 @@
   endif
 -%}
 
+{% if closest.product.metafields.custom.connected_style != blank %}
+  <div class="connected-style-buttons connected-style-buttons--{{ block.id }}">
+    {% for style in closest.product.metafields.custom.connected_style.value %}
+      {% if closest.product.id == style.id %}
+        <span class="{% render 'button-variants', variant: 'outline' %} connected-style-buttons__button connected-style-buttons__button--active">
+          {{- style.title | split: ' | ' | first -}}
+        </span>
+      {% else %}
+        <a
+          href="{{ style.url }}"
+          class="{% render 'button-variants', variant: 'outline' %} connected-style-buttons__button"
+        >
+          {{- style.title | split: ' | ' | first -}}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
 {% render 'variant-main-picker', product_resource: product_resource %}
+
+{% stylesheet %}
+  .connected-style-buttons {
+    display: flex;
+    gap: var(--gap-md);
+    padding-inline-start: var(--padding-lg);
+    padding-inline-end: var(--padding-lg);
+    margin-block-end: var(--padding-lg);
+  }
+
+  @media screen and (min-width: 750px) {
+    .connected-style-buttons {
+      padding-inline-start: 0;
+      padding-inline-end: 0;
+    }
+  }
+
+  .connected-style-buttons__button {
+    font-size: 0.75rem;
+    height: var(--button-size-md);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .connected-style-buttons__button--active {
+    --button-color: var(--color-primary-button-text);
+    --button-background-color: var(--color-primary-button-background);
+    --button-border-color: var(--color-primary-button-border);
+    --button-border-width: var(--style-border-width-primary);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -15,6 +67,64 @@
     {
       "type": "paragraph",
       "content": "t:content.resource_reference_product_variant_picker"
+    },
+    {
+      "type": "header",
+      "content": "Size guide"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_guide",
+      "label": "Show size guide link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "size_guide_link_label",
+      "label": "Link label",
+      "default": "Size Guide"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_title",
+      "label": "Drawer title",
+      "default": "How to measure"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_bust_heading",
+      "label": "Bust heading",
+      "default": "Bust"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_bust_text",
+      "label": "Bust text",
+      "default": "<p>Wrap a measuring tape around the fullest part of your bust. Make sure the tape is parallel to the ground.</p>"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_waist_heading",
+      "label": "Waist heading",
+      "default": "Waist"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_waist_text",
+      "label": "Waist text",
+      "default": "<p>Wrap a measuring tape around the smallest part of your waist.</p>"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_hips_heading",
+      "label": "Hips heading",
+      "default": "Hips"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_hips_text",
+      "label": "Hips text",
+      "default": "<p>Standing with your feet together, wrap the measuring tape around the fullest part of your glutes.</p>"
     },
     {
       "type": "paragraph",

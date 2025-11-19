@@ -1,3 +1,23 @@
+{%- comment -%}
+  Collection Search Filtering
+  
+  This section filters out collections that have the `custom.hide_from_search` metafield set to true.
+  
+  Metafield Setup (to be created in Shopify Admin):
+  - Namespace and key: custom.hide_from_search
+  - Owner: Collection
+  - Type: Boolean
+  - Description: When enabled, this collection will be hidden from search results
+  
+  To set up this metafield:
+  1. Go to Settings > Custom data > Collections
+  2. Add a new metafield definition
+  3. Set namespace and key to: custom.hide_from_search
+  4. Set type to: Boolean
+  5. Save the metafield definition
+  6. Edit any collection and set this metafield to true to hide it from search
+{%- endcomment -%}
+
 {%- if predictive_search.performed or search.performed -%}
   <div
     id="predictive-search-results"
@@ -13,10 +33,19 @@
       data-search-results
     >
       {% if predictive_search.performed %}
+        {% liquid
+          assign visible_collections_count = 0
+          for collection in predictive_search.resources.collections
+            if collection.metafields.custom.hide_from_search == true
+              continue
+            endif
+            assign visible_collections_count = visible_collections_count | plus: 1
+          endfor
+        %}
         {% assign search_results_count = predictive_search.resources.products.size
           | plus: predictive_search.resources.pages.size
           | plus: predictive_search.resources.articles.size
-          | plus: predictive_search.resources.collections.size
+          | plus: visible_collections_count
           | plus: predictive_search.resources.queries.size
         %}
       {% else %}
@@ -76,14 +105,15 @@
             -%}
           {% endif %}
 
-          {% if predictive_search.resources.collections.size > 0 %}
+          {% if visible_collections_count > 0 %}
             {% assign shared_results_index = shared_results_index | plus: predictive_search.resources.articles.size %}
             {% assign resource_title = 'content.search_results_resource_collections' | t %}
 
             {% render 'predictive-search-resource-carousel',
               title: resource_title,
               resource_type: 'collection',
-              resources: predictive_search.resources.collections
+              resources: predictive_search.resources.collections,
+              filter_hidden: true
             %}
           {% endif %}
 
@@ -133,7 +163,7 @@
       {% if predictive_search.performed %}
         {%- if search_results_count > 0 -%}
           {% assign total_results = predictive_search.resources.products.size
-            | plus: predictive_search.resources.collections.size
+            | plus: visible_collections_count
             | plus: predictive_search.resources.pages.size
             | plus: predictive_search.resources.articles.size
           %}
@@ -141,8 +171,14 @@
           {% if total_results == 1 %}
             {% if predictive_search.resources.products.size == 1 %}
               {% assign single_result_url = predictive_search.resources.products.first.url %}
-            {% elsif predictive_search.resources.collections.size == 1 %}
-              {% assign single_result_url = predictive_search.resources.collections.first.url %}
+            {% elsif visible_collections_count == 1 %}
+              {% for collection in predictive_search.resources.collections %}
+                {% if collection.metafields.custom.hide_from_search == true %}
+                  {% continue %}
+                {% endif %}
+                {% assign single_result_url = collection.url %}
+                {% break %}
+              {% endfor %}
             {% elsif predictive_search.resources.pages.size == 1 %}
               {% assign single_result_url = predictive_search.resources.pages.first.url %}
             {% elsif predictive_search.resources.articles.size == 1 %}
